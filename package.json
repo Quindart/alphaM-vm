@@ -1,0 +1,18 @@
+{
+  "name": "alpham-vm",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "workspaces": ["alpham-api-v1", "alpham-web-v1"],
+  "scripts": {
+    "dev": "npm run dev -w alpham-api-v1",
+    "dev:google": "npm run dev:google -w alpham-api-v1",
+    "dev:web": "npm run dev -w alpham-web-v1",
+    "fake": "npm run fake -w alpham-api-v1",
+    "lint": "npm run lint --workspaces",
+    "test": "npm test --workspaces",
+    "build": "npm run build -w alpham-web-v1",
+    "api:gen": "npm run api:gen -w alpham-api-v1"
+  }
+}

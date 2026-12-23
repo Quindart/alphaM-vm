@@ -1,0 +1,45 @@
+# Kiến trúc frontend: Feature-Sliced Design (FSD)
+
+Tham khảo: <https://feature-sliced.design>.
+
+## 1. Layer
+
+| Layer | Thư mục | Chứa gì | Có sẵn |
+|---|---|---|---|
+| app | `src/app/` | Khởi động, chọn màn hình theo session, style toàn cục | `app.tsx`, `main.tsx` |
+| pages | `src/pages/` | Một màn hình đầy đủ | `home`, `login` |
+| widgets | `src/widgets/` | Khối UI lớn, có thể tự lấy dữ liệu | `todo-list`, `page-header`, `page-footer` |
+| features | `src/features/` | Một hành động của người dùng (động từ) | `add-todo`, `edit-todo`, `send-feedback`, `sign-in`, `sign-out` |
+| entities | `src/entities/` | Đối tượng nghiệp vụ (danh từ): kiểu, hàm gọi API | `todo`, `session` |
+| shared | `src/shared/` | Hạ tầng không biết nghiệp vụ | `api` |
+
+### Quy tắc import
+
+1. Chỉ import từ layer nằm dưới: `app → pages → widgets → features → entities → shared`.
+2. Không import ngang giữa hai slice cùng layer. Cần kết hợp thì ghép ở layer trên.
+3. Từ ngoài slice chỉ import qua `index.ts`: `@/entities/todo`, không phải `@/entities/todo/api/todo-api`.
+4. Trong một slice dùng đường dẫn tương đối, không đi vòng qua `index.ts` của chính nó.
+5. `shared` không có slice; import theo segment: `@/shared/api`.
+
+`npm run lint` kiểm tra cả 5 quy tắc bằng `scripts/check-layers.ts`.
+
+## 2. Slice và segment
+
+Slice đặt tên kebab-case. Chỉ tạo segment khi cần:
+
+| Segment | Chứa gì |
+|---|---|
+| `ui/` | Component React |
+| `model/` | Kiểu, state, hook nghiệp vụ |
+| `api/` | Hàm gọi API |
+| `lib/` | Hàm hỗ trợ chỉ slice này dùng |
+
+## 3. Đặt code ở đâu
+
+| Bạn đang viết | Đặt ở |
+|---|---|
+| Màn hình mới | `pages/<tên>/`, chọn màn hình trong `app/app.tsx` |
+| Hàm gọi API của một đối tượng | `entities/<đối-tượng>/api/` |
+| Form hoặc nút thực hiện một hành động | `features/<động-từ-danh-từ>/` |
+| Khối màn hình tự lấy dữ liệu | `widgets/<tên>/` |
+| Client HTTP, xử lý envelope | `shared/api/` |

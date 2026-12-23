@@ -1,0 +1,27 @@
+import type { Schemas } from '@/shared/api';
+
+const MESSAGES: Record<Schemas['LoginError'], string> = {
+  cancelled: 'Bạn đã huỷ đăng nhập.',
+  invalid_state: 'Lượt đăng nhập đã hết hạn, hãy thử lại.',
+  email_not_verified: 'Email Google của bạn chưa được xác minh.',
+  failed: 'Đăng nhập thất bại, hãy thử lại.',
+};
+
+const messageFor = (code: string): string => (Object.hasOwn(MESSAGES, code) ? MESSAGES[code as Schemas['LoginError']] : MESSAGES.failed);
+
+interface Props {
+  errorCode: string | null;
+}
+
+export function SignInCard({ errorCode }: Props) {
+  return (
+    <section className="card">
+      <h2>Đăng nhập</h2>
+      <p>Dùng tài khoản Google để xem danh sách việc của bạn.</p>
+      <a className="button-link" href="/api/v1/auth/google/login">
+        Tiếp tục với Google
+      </a>
+      <p id="error" role="alert">{errorCode === null ? '' : messageFor(errorCode)}</p>
+    </section>
+  );
+}

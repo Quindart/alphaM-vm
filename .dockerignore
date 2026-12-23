@@ -1,0 +1,11 @@
+# Chặn tất cả, chỉ cho phép đúng những gì image cần. Nhờ vậy env/ không bao giờ lọt vào image public.
+*
+!package.json
+!package-lock.json
+!release.json
+!alpham-api-v1/package.json
+!alpham-api-v1/src
+!alpham-web-v1/package.json
+!alpham-web-v1/index.html
+!alpham-web-v1/vite.config.ts
+!alpham-web-v1/src

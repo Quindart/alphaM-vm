@@ -1,0 +1,39 @@
+name: Spec check
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spec-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  spec-check:
+    name: Spec workflow gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Install Specify CLI
+        run: |
+          version="$(sed -n 's/^SPECKIT_VERSION="\(.*\)"$/\1/p' scripts/setup.sh)"
+          repo="$(sed -n 's/^SPECKIT_REPO="\(.*\)"$/\1/p' scripts/setup.sh)"
+          uv tool install specify-cli --from "$repo@$version"
+          uv tool dir --bin >> "$GITHUB_PATH"
+
+      - name: Check spec link, tasks and managed files
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: scripts/spec-check.sh

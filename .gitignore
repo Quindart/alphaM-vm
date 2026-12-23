@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+!.env.development
+*.env
+*.pem
+.DS_Store
+.claude/settings.local.json
+node_modules/
+dist/
+data/
+release.json
+*.log

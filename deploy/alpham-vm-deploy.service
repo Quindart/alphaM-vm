@@ -1,0 +1,11 @@
+[Unit]
+Description=Deploy alpham-vm
+After=docker.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/alpham-vm/deployer.env
+ExecStart=/opt/alpham-vm/current/deploy/deploy.sh
+TimeoutStartSec=15min

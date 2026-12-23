@@ -1,0 +1,37 @@
+name: Task
+description: Tính năng, thay đổi hoặc việc cần làm
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Mô tả
+      description: Cần làm gì và vì sao.
+    validations:
+      required: true
+  - type: dropdown
+    id: projects
+    attributes:
+      label: Dự án
+      multiple: true
+      options:
+        - api
+        - web
+        - hạ tầng
+        - chung
+    validations:
+      required: true
+  - type: dropdown
+    id: speckit
+    attributes:
+      label: Thuộc diện spec-kit?
+      description: Bắt buộc khi đổi hành vi người dùng, đổi API contract, hoặc chạm từ 2 dự án trở lên (xem mục Spec-kit trong AGENTS.md).
+      options:
+        - Có
+        - Không
+    validations:
+      required: true
+  - type: input
+    id: no-spec-reason
+    attributes:
+      label: Lý do không cần spec
+      description: Chỉ điền khi chọn "Không".

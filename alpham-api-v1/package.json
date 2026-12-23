@@ -1,0 +1,27 @@
+{
+  "name": "alpham-api-v1",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.ts",
+    "dev": "node --env-file=.env.development --watch src/server.ts",
+    "dev:google": "node --env-file=.env.development --env-file=../env/google.env --watch src/server.ts",
+    "fake": "node scripts/fake-services.ts",
+    "lint": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "api:gen": "npx -y -p openapi-typescript@7.13.0 -p typescript@5.9.3 openapi-typescript api.spec.yaml -o src/api.gen.ts && cp src/api.gen.ts ../alpham-web-v1/src/shared/api/api.gen.ts"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^24.19.5",
+    "ajv": "^8.20.0",
+    "typescript": "^7.1.2",
+    "yaml": "^2.9.1"
+  }
+}

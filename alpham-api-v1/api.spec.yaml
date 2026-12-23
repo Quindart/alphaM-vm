@@ -1,0 +1,424 @@
+openapi: 3.1.0
+info:
+  title: AlphaM VM API
+  version: 1.0.0
+servers:
+  - url: /
+tags:
+  - name: auth
+  - name: todos
+  - name: feedback
+  - name: internal
+    description: Chỉ gọi được từ trong máy ảo. nginx chặn /internal ở link công khai.
+  - name: system
+
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      tags: [system]
+      summary: Kiểm tra app và database. Deployer dùng để quyết định có quay về bản cũ hay không.
+      responses:
+        "200":
+          description: App khoẻ
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Health" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /api/v1/auth/google/login:
+    get:
+      operationId: googleLogin
+      tags: [auth]
+      summary: Chuyển trình duyệt sang màn hình đăng nhập Google
+      responses:
+        "302": { description: Chuyển sang Google }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /api/v1/auth/google/callback:
+    get:
+      operationId: googleCallback
+      tags: [auth]
+      summary: Google gọi lại. Lỗi thì về /?login_error=<LoginError>.
+      parameters:
+        - { name: code, in: query, schema: { type: string } }
+        - { name: state, in: query, schema: { type: string } }
+        - { name: error, in: query, schema: { type: string } }
+      responses:
+        "302": { description: Về trang chủ }
+
+  /api/v1/session:
+    get:
+      operationId: getSession
+      tags: [auth]
+      summary: Tài khoản đang đăng nhập
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200":
+          description: Tài khoản
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "500": { $ref: "#/components/responses/ServerError" }
+    delete:
+      operationId: deleteSession
+      tags: [auth]
+      summary: Đăng xuất trên trình duyệt này
+      security: [{ sessionCookie: [] }]
+      responses:
+        "204": { description: Đã đăng xuất }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/BadOrigin" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /api/v1/sessions:
+    delete:
+      operationId: deleteAllSessions
+      tags: [auth]
+      summary: Đăng xuất trên mọi trình duyệt
+      security: [{ sessionCookie: [] }]
+      responses:
+        "204": { description: Đã đăng xuất }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/BadOrigin" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /api/v1/todos:
+    get:
+      operationId: listTodos
+      tags: [todos]
+      summary: Việc của tài khoản, cũ nhất trước
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200":
+          description: Danh sách việc
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TodoListEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "500": { $ref: "#/components/responses/ServerError" }
+    post:
+      operationId: addTodo
+      tags: [todos]
+      summary: Thêm việc
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewTodo" }
+      responses:
+        "201":
+          description: Việc vừa thêm
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TodoEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/BadOrigin" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /api/v1/todos/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    patch:
+      operationId: updateTodo
+      tags: [todos]
+      summary: Sửa tên hoặc trạng thái, trường không gửi thì giữ nguyên
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/TodoChanges" }
+      responses:
+        "200":
+          description: Việc sau khi sửa
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/TodoEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/BadOrigin" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "500": { $ref: "#/components/responses/ServerError" }
+    delete:
+      operationId: deleteTodo
+      tags: [todos]
+      summary: Xoá việc
+      security: [{ sessionCookie: [] }]
+      responses:
+        "204": { description: Đã xoá }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/BadOrigin" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /api/v1/feedback:
+    post:
+      operationId: sendFeedback
+      tags: [feedback]
+      summary: Gửi góp ý. Tối đa 5 lần mỗi phút cho mỗi tài khoản.
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/NewFeedback" }
+      responses:
+        "201":
+          description: Đã nhận góp ý
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/FeedbackReceiptEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/BadOrigin" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /internal/feedback/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      operationId: getFeedback
+      tags: [internal]
+      summary: Hermes đọc góp ý. Không bao giờ trả thông tin tài khoản của người gửi.
+      security: [{ hermesToken: [] }]
+      responses:
+        "200":
+          description: Góp ý
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Feedback" }
+        "401": { $ref: "#/components/responses/InternalError" }
+        "404": { $ref: "#/components/responses/InternalError" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /internal/releases:
+    post:
+      operationId: reportRelease
+      tags: [internal]
+      summary: Deployer báo kết quả deploy. Gọi lại nhiều lần không báo trùng góp ý đã xong.
+      security: [{ deployerToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReleaseReport" }
+      responses:
+        "200":
+          description: Các góp ý vừa được đánh dấu đã deploy
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReleaseResult" }
+        "400": { $ref: "#/components/responses/InternalError" }
+        "401": { $ref: "#/components/responses/InternalError" }
+        "413": { $ref: "#/components/responses/InternalError" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: alpham_vm_sid
+    hermesToken:
+      type: http
+      scheme: bearer
+      description: INTERNAL_HERMES_TOKEN
+    deployerToken:
+      type: http
+      scheme: bearer
+      description: INTERNAL_DEPLOYER_TOKEN
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, minimum: 1 }
+
+  responses:
+    BadRequest:
+      description: Dữ liệu sai
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    Unauthenticated:
+      description: Chưa đăng nhập hoặc session hết hạn
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    BadOrigin:
+      description: Request ghi đến từ trang web khác
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    NotFound:
+      description: Không tìm thấy trong dữ liệu của tài khoản
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    TooLarge:
+      description: Body lớn hơn 16 KB
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    RateLimited:
+      description: Gửi quá nhanh
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    ServerError:
+      description: Lỗi máy chủ
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    InternalError:
+      description: Lỗi của API nội bộ
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/InternalError" }
+
+  schemas:
+    ErrorEnvelope:
+      type: object
+      additionalProperties: false
+      required: [success, error]
+      properties:
+        success: { type: boolean, const: false }
+        error:
+          type: object
+          additionalProperties: false
+          required: [code, message]
+          properties:
+            code: { type: string, pattern: "^[A-Z][A-Z_]*$" }
+            message: { type: string, description: "Thông báo tiếng Việt, hiện thẳng cho người dùng" }
+    InternalError:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error: { type: string }
+    LoginError:
+      type: string
+      enum: [cancelled, invalid_state, email_not_verified, failed]
+    Health:
+      type: object
+      additionalProperties: false
+      required: [status, version]
+      properties:
+        status: { type: string, const: ok }
+        version: { type: string }
+    User:
+      type: object
+      additionalProperties: false
+      required: [id, email, name]
+      properties:
+        id: { type: integer, minimum: 1 }
+        email: { type: string }
+        name: { type: string }
+    UserEnvelope:
+      type: object
+      additionalProperties: false
+      required: [success, data]
+      properties:
+        success: { type: boolean, const: true }
+        data: { $ref: "#/components/schemas/User" }
+    TodoTitle:
+      type: string
+      description: Độ dài tính sau khi bỏ khoảng trắng ở hai đầu
+      minLength: 1
+      maxLength: 200
+    Todo:
+      type: object
+      additionalProperties: false
+      required: [id, title, done]
+      properties:
+        id: { type: integer, minimum: 1 }
+        title: { $ref: "#/components/schemas/TodoTitle" }
+        done: { type: boolean }
+    TodoEnvelope:
+      type: object
+      additionalProperties: false
+      required: [success, data]
+      properties:
+        success: { type: boolean, const: true }
+        data: { $ref: "#/components/schemas/Todo" }
+    TodoListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [success, data]
+      properties:
+        success: { type: boolean, const: true }
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/Todo" }
+    NewTodo:
+      type: object
+      required: [title]
+      properties:
+        title: { $ref: "#/components/schemas/TodoTitle" }
+    TodoChanges:
+      type: object
+      minProperties: 1
+      properties:
+        title: { $ref: "#/components/schemas/TodoTitle" }
+        done: { type: boolean }
+    FeedbackId:
+      type: string
+      pattern: "^FB-[1-9][0-9]*$"
+      examples: [FB-12]
+    NewFeedback:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string, minLength: 1, maxLength: 2000 }
+        page: { type: string, description: "Đường dẫn trang đang mở, dài hơn 200 ký tự thì bị cắt" }
+    FeedbackReceiptEnvelope:
+      type: object
+      additionalProperties: false
+      required: [success, data]
+      properties:
+        success: { type: boolean, const: true }
+        data:
+          type: object
+          additionalProperties: false
+          required: [id]
+          properties:
+            id: { $ref: "#/components/schemas/FeedbackId" }
+    Feedback:
+      type: object
+      additionalProperties: false
+      required: [id, message, page, appVersion, status, createdAt]
+      properties:
+        id: { $ref: "#/components/schemas/FeedbackId" }
+        message: { type: string }
+        page: { type: string }
+        appVersion: { type: string }
+        status: { type: string, enum: [pending, notified, done] }
+        createdAt: { type: string, format: date-time }
+    ReleaseReport:
+      oneOf:
+        - type: object
+          required: [status]
+          properties:
+            status: { type: string, const: success }
+        - type: object
+          required: [status, version]
+          properties:
+            status: { type: string, const: failed }
+            version: { type: string, minLength: 1, maxLength: 200 }
+    ReleaseResult:
+      type: object
+      additionalProperties: false
+      required: [completed]
+      properties:
+        completed:
+          type: array
+          items: { $ref: "#/components/schemas/FeedbackId" }

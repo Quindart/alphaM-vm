@@ -1,0 +1,21 @@
+name: alpham-vm
+services:
+  app:
+    # deployer gắn tag này cho image cần chạy
+    image: alpham-vm:live
+    pull_policy: never
+    env_file:
+      - ${APP_ENV_DIR:-/etc/alpham-vm}/app.env
+      - ${APP_ENV_DIR:-/etc/alpham-vm}/google.env
+    ports: ["${APP_PORT:-3000}:3000"]
+    volumes: ["data:/data"]
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+volumes:
+  data:
