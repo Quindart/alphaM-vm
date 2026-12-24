@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlphaM VM: góp ý thành bản sửa</title>
+<meta name="description" content="Cách AlphaM VM biến góp ý của người dùng thành bản sửa đã deploy, và Hermes chạy ở đâu.">
+<style>
+:root { color-scheme: light dark; --page: light-dark(#f3f5fa, #111318); --surface: light-dark(#fff, #1a1d24); --ink: light-dark(#1b1f2a, #e8eaf0); --muted: light-dark(#555d6e, #a6adbb); --line: light-dark(#c9ced8, #444b5a); --accent: light-dark(#1240e0, #93a9ff); --tint: light-dark(#e8edff, #20294a); }
+* { box-sizing: border-box; }
+body { margin: 0; font: 17px/1.6 system-ui, sans-serif; background: var(--page); color: var(--ink); }
+main { max-width: 860px; margin: 0 auto; padding: 56px 20px 72px; }
+h1 { margin: 0 0 12px; font-size: clamp(30px, 6vw, 46px); line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
+h2 { margin: 56px 0 16px; font-size: 24px; line-height: 1.3; }
+p { max-width: 66ch; margin: 0 0 16px; }
+a { color: var(--accent); }
+code { font: .9em ui-monospace, Menlo, monospace; }
+.lead { font-size: 19px; color: var(--muted); }
+.box { padding: 18px; border: 1px solid var(--line); border-radius: 14px; }
+.box > strong { display: block; }
+.box > span { color: var(--muted); font-size: 15px; }
+.slack { background: var(--surface); }
+.link { margin: 0 0 0 28px; padding: 12px 16px; border-left: 2px solid var(--accent); font-size: 15px; color: var(--muted); }
+.mac { background: transparent; border-style: dashed; }
+.vm { margin-top: 14px; background: var(--surface); }
+.parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 14px; }
+.hermes { background: var(--tint); border-color: var(--accent); }
+.sandbox { margin-top: 12px; padding: 12px; background: var(--surface); }
+ol { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+ol li { counter-increment: step; display: grid; grid-template-columns: 36px 1fr; gap: 4px 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+ol li::before { content: counter(step); grid-row: span 2; font-size: 22px; font-weight: 700; line-height: 1.3; color: var(--accent); }
+ol li span { color: var(--muted); }
+.you b { color: var(--accent); }
+dl { margin: 0; }
+dt { margin-top: 16px; font-weight: 700; }
+dd { margin: 2px 0 0; max-width: 66ch; color: var(--muted); }
+footer { margin-top: 56px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Hermes sống trong máy ảo, Slack chỉ là nơi nói chuyện với nó</h1>
+  <p class="lead">AlphaM VM là todolist có đăng nhập Google. Người dùng gửi góp ý trên web, Hermes sửa code và mở pull request, con người duyệt, máy ảo tự cập nhật bản mới.</p>
+
+  <h2>Mỗi phần chạy ở đâu</h2>
+  <div class="box slack"><strong>Slack</strong><span>Kênh nhận góp ý, ra lệnh và xem kết quả</span></div>
+  <div class="link">Hermes tự nối ra Slack, nên máy ảo không cần mở cổng</div>
+  <div class="box mac">
+    <strong>Máy Mac</strong><span>Phải bật thì máy ảo mới chạy</span>
+    <div class="box vm">
+      <strong>Máy ảo <code>alpham-vm</code></strong><span>Tách biệt với file cá nhân và project khác trên máy</span>
+      <div class="parts">
+        <div class="box"><strong>App</strong><span>Giao diện React, API Express, database SQLite</span></div>
+        <div class="box"><strong>Deployer</strong><span>Mỗi phút kiểm tra bản mới, hỏng thì quay về bản cũ</span></div>
+        <div class="box hermes"><strong>Hermes</strong><span>Nhận lệnh, sửa code, mở pull request</span>
+          <div class="box sandbox"><strong>Sandbox</strong><span>Nơi Hermes chạy lệnh</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2>Từ góp ý tới bản sửa</h2>
+  <ol>
+    <li><b>Người dùng gửi góp ý trên web</b><span>App cấp một mã, ví dụ <code>FB-12</code>.</span></li>
+    <li><b>Feedback Bot đăng góp ý vào Slack</b><span>Slack lỗi thì app giữ tin lại và gửi sau.</span></li>
+    <li class="you"><b>Chủ dự án ra lệnh</b><span>Nhắn <code>@AlphaM Hermes fix FB-12</code> trong thread của góp ý.</span></li>
+    <li><b>Hermes sửa code và mở pull request</b><span>Viết test tái hiện lỗi, sửa, rồi chờ kết quả kiểm tra tự động.</span></li>
+    <li class="you"><b>Chủ dự án duyệt và merge</b><span>Hermes không tự merge được.</span></li>
+    <li><b>Máy ảo tự cập nhật, Slack báo kết quả</b><span>Tin “đã deploy” nằm đúng thread của góp ý.</span></li>
+  </ol>
+
+  <h2>Vì sao đặt Hermes trong máy ảo</h2>
+  <p>Hermes là AI tự chạy lệnh dựa trên góp ý do người khác viết. Nội dung đó có thể chứa chỉ dẫn xấu, nên phạm vi của Hermes được giới hạn:</p>
+  <dl>
+    <dt>Lệnh chạy trong sandbox</dt><dd>Key Slack, key AI và private key của GitHub App nằm ngoài sandbox.</dd>
+    <dt>Quyền GitHub ngắn hạn, một repo</dt><dd>Token hết hạn sau một giờ và chỉ dùng được cho repo của dự án.</dd>
+    <dt>Chỉ người trong danh sách ra lệnh được</dt><dd>Góp ý mới không tự kích hoạt việc sửa code.</dd>
+    <dt>Không thấy danh tính người gửi</dt><dd>Hermes chỉ nhận nội dung góp ý, không nhận email hay tài khoản.</dd>
+  </dl>
+
+  <footer>Mã nguồn: <a href="https://github.com/Quindart/alphaM-vm">Quindart/alphaM-vm</a></footer>
+</main>
+</body>
+</html>
