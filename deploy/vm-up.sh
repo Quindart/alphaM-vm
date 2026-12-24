@@ -18,6 +18,8 @@ if ! multipass info "$VM" >/dev/null 2>&1; then
 fi
 multipass start "$VM"
 multipass exec "$VM" -- cloud-init status --wait
+vm install -m 600 /dev/stdin /etc/netplan/60-mtu.yaml < deploy/netplan-mtu.yaml
+vm netplan apply
 
 # Gửi qua stdin để secret không nằm trong tham số lệnh hay file tạm.
 for f in app.env google.env deployer.env hermes.env github-app.env github-app.pem tunnel.env; do vm install -m 600 /dev/stdin "/etc/alpham-vm/$f" < "env/$f"; done
