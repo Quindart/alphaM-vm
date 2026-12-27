@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: User description: "Workflow và UI/UX của frontend trình bày không được dễ nhìn lắm, hãy update workflow hiện đại hơn, ngoài ra màu header với màu background không khớp, hãy chỉnh UI/UX đẹp hơn và nhìn chuyên nghiệp hơn". Bổ sung: "giao diện cần linh động và có thể kéo thả móc nối linh hoạt, cấu trúc workflow từng node rõ ràng". Đã chốt: kéo thả và nối dây chỉ đổi cách hiển thị; nền trắng; nút có tooltip; mô tả từng phase rõ hơn; đổi tên "Tiến độ góp ý"; bố cục bớt rườm rà.
 
@@ -121,7 +121,8 @@ Màn hình chỉ có sơ đồ và danh sách góp ý. Form gửi và cấu hìn
 - **FR-013**: Form gửi góp ý và form tạo workflow MUST mở trong hộp thoại; mỗi màn hình có tối đa một nút nổi bật.
 - **FR-014**: Nút chỉ có biểu tượng hoặc có tác dụng không hiển nhiên MUST có tooltip, hiện khi rê chuột và khi nhận con trỏ bàn phím, không bị cắt ở mép màn hình.
 - **FR-015**: Tên và mô tả phase MUST dùng lời dễ hiểu với người không làm kỹ thuật.
-- **FR-016**: Mọi chức năng, quyền và dữ liệu hiện có MUST giữ nguyên.
+- **FR-016**: Animation MUST giúp hiểu trạng thái hoặc thao tác, không làm chậm việc đang làm, và tắt khi người dùng đặt giảm chuyển động.
+- **FR-017**: Mọi chức năng, quyền và dữ liệu hiện có MUST giữ nguyên.
 
 ## Success Criteria *(mandatory)*
 
@@ -129,7 +130,7 @@ Màn hình chỉ có sơ đồ và danh sách góp ý. Form gửi và cấu hìn
 
 - **SC-001**: Trên màn hình 1440×900, cả 7 node hiện đủ mà không cần cuộn.
 - **SC-002**: Người mới nhìn sơ đồ chỉ ra được phase đang lỗi trong dưới 5 giây.
-- **SC-003**: Tới được cấu hình của phase bất kỳ bằng một lần bấm.
+- **SC-003**: Tới được cấu hình của phase bất kỳ trong tối đa hai lần bấm.
 - **SC-004**: 100% cặp màu chữ và nền đạt tương phản tối thiểu 4,5:1.
 - **SC-005**: Không có cuộn ngang ngoài ý muốn của trang ở bề rộng từ 320 đến 1920.
 - **SC-006**: Gửi được góp ý trong tối đa 2 lần bấm kể từ lúc mở app, không tính chọn loại.
@@ -139,6 +140,7 @@ Màn hình chỉ có sơ đồ và danh sách góp ý. Form gửi và cấu hìn
 
 - Sơ đồ chỉ có 7 node thật, không thêm hay xoá node: node không có tác dụng sẽ làm người xem hiểu sai.
 - Cách sắp xếp là sở thích cá nhân nên lưu ở trình duyệt, không cần đổi API hay database.
-- Không thêm thư viện sơ đồ, giao diện, font hay icon.
+- Chỉ thêm một thư viện là `motion` (Framer Motion) cho animation, đã được chủ dự án duyệt; không thêm thư viện sơ đồ, giao diện, font hay icon.
+- Animation được duyệt riêng qua bản xem thử trước khi đưa vào app.
 - Giữ nền tối theo cài đặt của máy, không thêm nút chuyển.
 - Ngoài phạm vi: dây nối làm đổi luồng chạy, thêm loại node, điều kiện rẽ nhánh, Hermes tự sửa khi có góp ý.
