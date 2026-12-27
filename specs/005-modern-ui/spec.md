@@ -6,7 +6,7 @@
 
 **Status**: Draft
 
-**Input**: User description: "Workflow và UI/UX của frontend trình bày không được dễ nhìn lắm, hãy update workflow hiện đại hơn, ngoài ra màu header với màu background không khớp, hãy chỉnh UI/UX đẹp hơn và nhìn chuyên nghiệp hơn". Bổ sung: "giao diện cần linh động và có thể kéo thả móc nối linh hoạt, cấu trúc workflow từng node rõ ràng". Đã chốt: kéo thả và nối dây chỉ đổi cách hiển thị.
+**Input**: User description: "Workflow và UI/UX của frontend trình bày không được dễ nhìn lắm, hãy update workflow hiện đại hơn, ngoài ra màu header với màu background không khớp, hãy chỉnh UI/UX đẹp hơn và nhìn chuyên nghiệp hơn". Bổ sung: "giao diện cần linh động và có thể kéo thả móc nối linh hoạt, cấu trúc workflow từng node rõ ràng". Đã chốt: kéo thả và nối dây chỉ đổi cách hiển thị; nền trắng; nút có tooltip; mô tả từng phase rõ hơn; đổi tên "Tiến độ góp ý"; bố cục bớt rườm rà.
 
 **Issue**: Không có (yêu cầu trực tiếp)
 
@@ -29,9 +29,10 @@ Người dùng mở app và thấy 7 phase là 7 node nối nhau theo luồng ch
 **Acceptance Scenarios**:
 
 1. **Given** mở app lần đầu, **When** xem sơ đồ, **Then** thấy đủ 7 node nối đúng thứ tự luồng chạy thật
-2. **Given** một node, **When** nhìn vào, **Then** thấy biểu tượng, tên, loại (Web, Slack, AI, GitHub, Con người, Máy ảo) và số góp ý đang ở đó
+2. **Given** một node, **When** nhìn vào, **Then** thấy biểu tượng, tên, ai thực hiện (người dùng, tự động, AI, cần người duyệt), một câu mô tả việc diễn ra, và số góp ý đang ở đó nếu có
 3. **Given** một phase có góp ý lỗi, **When** xem sơ đồ, **Then** node đó báo lỗi bằng cả chữ lẫn màu
-4. **Given** góp ý chuyển phase, **When** app tự làm mới, **Then** số trên node đổi, vị trí node giữ nguyên
+4. **Given** chọn một node, **When** đọc phần chi tiết, **Then** biết việc gì diễn ra, xong khi nào và chuyện gì xảy ra nếu có trục trặc, không cần biết kỹ thuật
+5. **Given** góp ý chuyển phase, **When** app tự làm mới, **Then** số trên node đổi, vị trí node giữ nguyên
 
 ---
 
@@ -57,7 +58,7 @@ Người dùng kéo node tới chỗ mình muốn, nối hoặc cắt dây để
 
 ### User Story 3 - Xem và sửa cấu hình ngay tại node (Priority: P1)
 
-Chọn một node thì phần chi tiết bên cạnh hiện mô tả và cấu hình của riêng node đó. Admin sửa và lưu tại chỗ.
+Chọn một node thì phần chi tiết mở ra bên cạnh, gồm mô tả và cấu hình của riêng node đó; không chọn node nào thì phần này không hiện. Admin sửa và lưu tại chỗ.
 
 **Why this priority**: Làm rõ key nào thuộc bước nào; form hiện tại gom mọi key vào một chỗ và đẩy sơ đồ xuống dưới.
 
@@ -73,19 +74,22 @@ Chọn một node thì phần chi tiết bên cạnh hiện mô tả và cấu h
 
 ---
 
-### User Story 4 - Màu sắc và bố cục nhất quán (Priority: P2)
+### User Story 4 - Màn hình gọn, dễ dùng (Priority: P1)
 
-Header, nền, nút và trạng thái cùng một bộ màu. Header gọn, danh sách góp ý và form gửi nằm cạnh nhau dưới sơ đồ.
+Màn hình chỉ có sơ đồ và danh sách góp ý. Form gửi và cấu hình mở ra khi cần. Nền trắng, header, nút và trạng thái cùng một bộ màu.
 
-**Why this priority**: Chủ dự án nêu rõ header không khớp nền. Header xanh dương có từ đầu, còn nền xanh lá nhạt đến từ góp ý FB-1.
+**Why this priority**: Chủ dự án nêu rõ bố cục rườm rà, khó dùng và màu không khớp.
 
-**Independent Test**: So từng màn hình với bản mẫu ở nền sáng và nền tối.
+**Independent Test**: So từng màn hình với bản mẫu ở nền sáng và nền tối; người mới tìm được chỗ gửi góp ý mà không cần chỉ dẫn.
 
 **Acceptance Scenarios**:
 
-1. **Given** nền xanh lá nhạt của FB-1, **When** mở app, **Then** nền giữ nguyên; header, nút và link không còn xanh dương
-2. **Given** góp ý trong danh sách, **When** đọc nhãn, **Then** biết đang chờ gì, ví dụ "Chờ ra lệnh trong Slack", "Chờ người duyệt"; chi tiết thời gian từng phase vẫn mở ra xem được
-3. **Given** máy đặt nền tối hoặc đang ở màn hình đăng nhập, **When** mở app, **Then** dùng cùng bộ màu
+1. **Given** mở app, **When** xem màn hình, **Then** nền trắng, có đúng một nút nổi bật là "Gửi góp ý"; không còn header xanh dương và nền xanh lá
+2. **Given** bấm "Gửi góp ý", **When** gửi xong, **Then** hộp thoại đóng, thấy mã góp ý và góp ý mới ở đầu danh sách
+3. **Given** một nút bất kỳ, **When** rê chuột hoặc đưa con trỏ bàn phím tới, **Then** có tooltip nói nút đó làm gì, trừ nút mà chữ trên nút đã nói đủ
+4. **Given** danh sách "Góp ý đang xử lý", **When** xem, **Then** mỗi góp ý một dòng, nhãn nói rõ đang chờ gì; góp ý đã xong nằm trong mục "Đã hoàn thành" thu gọn
+5. **Given** một góp ý, **When** mở chi tiết, **Then** vẫn xem được thời điểm của từng phase
+6. **Given** máy đặt nền tối hoặc đang ở màn hình đăng nhập, **When** mở app, **Then** dùng cùng bộ màu
 
 ### Edge Cases
 
@@ -94,6 +98,7 @@ Header, nền, nút và trạng thái cùng một bộ màu. Header gọn, danh 
 - Dữ liệu sắp xếp đã lưu bị hỏng hoặc của bản cũ → dùng sơ đồ mặc định, không báo lỗi.
 - Trình duyệt không cho lưu → sơ đồ vẫn dùng được trong lần mở đó.
 - Không dùng chuột → di chuyển node bằng phím mũi tên; nối và cắt dây được bằng bàn phím.
+- Thiết bị cảm ứng → không có rê chuột, nên mọi nút chỉ có biểu tượng vẫn phải có tên đọc được, và chức năng chính luôn có chữ.
 - Nhiều workflow, tên hoặc email dài → không vỡ header.
 - App tự làm mới lúc đang kéo hoặc đang gõ → không làm mất thao tác.
 
@@ -102,18 +107,21 @@ Header, nền, nút và trạng thái cùng một bộ màu. Header gọn, danh 
 ### Functional Requirements
 
 - **FR-001**: System MUST hiện mỗi workflow thành sơ đồ gồm đúng 7 node ứng với 7 phase, mặc định nối theo luồng chạy thật.
-- **FR-002**: Mỗi node MUST có biểu tượng, tên, loại và tình trạng góp ý; lỗi được thể hiện bằng cả chữ và màu.
+- **FR-002**: Mỗi node MUST có biểu tượng, tên, người hoặc hệ thống thực hiện, một câu mô tả và tình trạng góp ý; lỗi được thể hiện bằng cả chữ và màu.
 - **FR-003**: Users MUST be able to kéo node, nối dây và cắt dây trên màn hình rộng.
 - **FR-004**: Kéo thả và nối dây MUST chỉ đổi cách hiển thị, không đổi luồng xử lý, tin Slack hay cấu hình.
 - **FR-005**: System MUST báo khi dây nối khác luồng thật.
 - **FR-006**: System MUST có Hoàn tác, Sắp xếp lại và Về mặc định.
 - **FR-007**: System MUST nhớ cách sắp xếp theo từng workflow trên trình duyệt đang dùng; không chia sẻ cho người khác.
-- **FR-008**: Chọn node MUST hiện mô tả và cấu hình của node đó; admin sửa được phần thuộc workflow, phần dùng chung chỉ xem.
+- **FR-008**: Chọn node MUST mở phần chi tiết gồm: việc diễn ra, xong khi nào, nếu có trục trặc thì sao, và cấu hình của node đó; admin sửa được phần thuộc workflow, phần dùng chung chỉ xem.
 - **FR-009**: System MUST hỏi lại khi rời node có thay đổi chưa lưu.
-- **FR-010**: Mọi màn hình MUST dùng chung bộ màu xanh lá, giữ màu nền sáng đã chọn ở FB-1; xanh dương chỉ dùng cho trạng thái đang chạy.
-- **FR-011**: Danh sách góp ý MUST có nhãn trạng thái bằng lời, thời gian tương đối và chi tiết từng phase.
+- **FR-010**: Mọi màn hình MUST dùng nền trắng và một màu nhấn xanh lá; xanh dương chỉ dùng cho trạng thái đang chạy. Nền trắng thay màu nền của FB-1.
+- **FR-011**: Danh sách MUST tên là "Góp ý đang xử lý", tách mục "Đã hoàn thành" thu gọn, có nhãn trạng thái bằng lời, thời gian tương đối và chi tiết từng phase.
 - **FR-012**: Chữ và thành phần tương tác MUST đạt tương phản WCAG AA ở nền sáng và nền tối, và dùng được bằng bàn phím.
-- **FR-013**: Mọi chức năng, quyền và dữ liệu hiện có MUST giữ nguyên.
+- **FR-013**: Form gửi góp ý và form tạo workflow MUST mở trong hộp thoại; mỗi màn hình có tối đa một nút nổi bật.
+- **FR-014**: Nút chỉ có biểu tượng hoặc có tác dụng không hiển nhiên MUST có tooltip, hiện khi rê chuột và khi nhận con trỏ bàn phím, không bị cắt ở mép màn hình.
+- **FR-015**: Tên và mô tả phase MUST dùng lời dễ hiểu với người không làm kỹ thuật.
+- **FR-016**: Mọi chức năng, quyền và dữ liệu hiện có MUST giữ nguyên.
 
 ## Success Criteria *(mandatory)*
 
@@ -124,7 +132,8 @@ Header, nền, nút và trạng thái cùng một bộ màu. Header gọn, danh 
 - **SC-003**: Tới được cấu hình của phase bất kỳ bằng một lần bấm.
 - **SC-004**: 100% cặp màu chữ và nền đạt tương phản tối thiểu 4,5:1.
 - **SC-005**: Không có cuộn ngang ngoài ý muốn của trang ở bề rộng từ 320 đến 1920.
-- **SC-006**: Thay đổi sơ đồ không tạo ra thay đổi nào ở máy chủ.
+- **SC-006**: Gửi được góp ý trong tối đa 2 lần bấm kể từ lúc mở app, không tính chọn loại.
+- **SC-007**: Thay đổi sơ đồ không tạo ra thay đổi nào ở máy chủ.
 
 ## Assumptions
 

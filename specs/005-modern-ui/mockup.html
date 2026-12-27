@@ -6,8 +6,8 @@
 <title>Bản mẫu 005: sơ đồ workflow</title>
 <style>
 :root { color-scheme: light dark;
-  --page: light-dark(#eaf7ee, #0f1512); --surface: light-dark(#fff, #18201c); --raised: light-dark(#f5faf7, #1f2924); --dots: light-dark(#c3d9cc, #2a3831);
-  --text: light-dark(#16241d, #e6eee9); --muted: light-dark(#52655b, #9db0a5); --line: light-dark(#d3e2d9, #2f3c35); --wire: light-dark(#8aa899, #5d7568);
+  --page: light-dark(#fff, #111513); --surface: light-dark(#fff, #181e1b); --raised: light-dark(#f4f7f5, #202824); --dots: light-dark(#dfe6e2, #2a332e);
+  --text: light-dark(#16241d, #e6eee9); --muted: light-dark(#52655b, #9db0a5); --line: light-dark(#dde4e0, #2f3a34); --wire: light-dark(#8aa899, #5d7568);
   --accent: light-dark(#0b6b43, #6fd6a4); --on-accent: light-dark(#fff, #06231a); --tint: light-dark(#dcf1e5, #1b3a2c);
   --running: light-dark(#1d5fc4, #8db8ff); --failed: light-dark(#b3261e, #ff9c92); --shadow: rgb(0 0 0 / .12); }
 * { box-sizing: border-box; }
@@ -25,22 +25,31 @@ header { display: flex; align-items: center; gap: 24px; min-height: 56px; paddin
 .primary:hover { background: var(--accent); filter: brightness(1.08); }
 .btn:disabled { opacity: .5; cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 20px; }
-.bar h1 { font-size: 20px; }
-.bar .check { font-size: 14px; color: var(--muted); }
-.bar .check.changed { padding: 2px 10px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); color: var(--text); }
-.bar .right { display: flex; gap: 8px; margin-left: auto; }
-.work { display: grid; grid-template-columns: minmax(0, 1fr) 320px; height: 520px; border-top: 1px solid var(--line); }
-aside { padding: 16px; background: var(--surface); overflow: auto; }
-.inspector { border-left: 1px solid var(--line); }
+.icon-btn { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+.icon-btn:hover { background: var(--raised); color: var(--text); }
+.icon-btn:disabled { opacity: .35; cursor: default; }
+.icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+[data-tip] { position: relative; }
+[data-tip]:hover::before, [data-tip]:focus-visible::before { content: attr(data-tip); position: absolute; z-index: 9; top: calc(100% + 8px); left: 50%; translate: -50% 0; width: max-content; max-width: 240px; padding: 6px 10px; border-radius: 6px; background: var(--text); color: var(--page); font-size: 13px; font-weight: 400; line-height: 1.4; text-align: left; white-space: normal; pointer-events: none; }
+[data-tip][data-side=right]:hover::before, [data-tip][data-side=right]:focus-visible::before { left: 0; translate: none; }
+[data-tip][data-side=left]:hover::before, [data-tip][data-side=left]:focus-visible::before { left: auto; right: 0; translate: none; }
+.work { position: relative; display: flex; height: 520px; border-bottom: 1px solid var(--line); }
+.tools { position: absolute; z-index: 2; top: 12px; left: 16px; display: flex; align-items: center; gap: 2px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.changed { padding: 0 10px; font-size: 13px; color: var(--muted); } .changed:empty { display: none; }
+aside { flex: 0 0 360px; padding: 20px; background: var(--surface); border-left: 1px solid var(--line); overflow: auto; }
+aside:empty { display: none; }
+.aside-head { display: flex; align-items: center; gap: 10px; } .aside-head .icon-btn { margin-left: auto; }
+dl { margin: 16px 0 0; } dt { margin-top: 12px; font-size: 13px; color: var(--muted); } dd { margin: 2px 0 0; }
+aside details { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); } summary { font-weight: 600; cursor: pointer; }
 .hint { margin-top: 12px; font-size: 13px; color: var(--muted); }
-.canvas { position: relative; overflow: auto; background: radial-gradient(var(--dots) 1.2px, transparent 1.2px) 0 0 / 20px 20px var(--page); }
-.board { position: relative; width: 1180px; height: 500px; }
+.canvas { flex: 1; min-width: 0; overflow: auto; background: radial-gradient(var(--dots) 1.2px, transparent 1.2px) 0 0 / 20px 20px var(--page); }
+.board { position: relative; width: 1070px; height: 500px; margin: 0 auto; }
 .board svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .wire { fill: none; stroke: var(--wire); stroke-width: 2; }
 .wire.draft { stroke: var(--accent); stroke-dasharray: 6 4; }
-.cut { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; padding: 0; line-height: 1; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--muted); cursor: pointer; opacity: .55; }
-.cut:hover, .cut:focus-visible { opacity: 1; color: var(--failed); border-color: var(--failed); }
+.cut { width: 22px; height: 22px; margin: -11px 0 0 -11px; padding: 0; line-height: 1; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--muted); cursor: pointer; opacity: 0; }
+.canvas:hover .cut { opacity: .45; }
+.canvas .cut:hover, .cut:focus-visible { opacity: 1; color: var(--failed); border-color: var(--failed); }
 .node { position: absolute; width: 208px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 2px 8px var(--shadow); cursor: grab; touch-action: none; user-select: none; }
 .node.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 4px 16px var(--shadow); }
 .node.error { border-color: var(--failed); }
@@ -50,38 +59,41 @@ aside { padding: 16px; background: var(--surface); overflow: auto; }
 .top b { display: block; font-size: 14px; line-height: 1.3; }
 .top small { display: block; font-size: 12px; color: var(--muted); }
 .info { padding: 8px 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
-.info .now { display: block; font-weight: 600; color: var(--running); }
+.info p { min-height: 38px; line-height: 1.45; }
+.info .now { margin-top: 6px; display: block; font-weight: 600; color: var(--running); }
 .info .now.bad { color: var(--failed); }
-.port { position: absolute; top: 26px; width: 24px; height: 24px; padding: 0; border: 0; background: none; touch-action: none; cursor: crosshair; }
+.node .port, .board .cut { position: absolute; }
+.port { top: 26px; position: absolute; width: 24px; height: 24px; padding: 0; border: 0; background: none; touch-action: none; cursor: crosshair; }
 .port::after { content: ""; position: absolute; inset: 6px; border: 2px solid var(--wire); border-radius: 50%; background: var(--surface); }
 .port.in { left: -12px; } .port.out { right: -12px; }
 .port:hover::after, .port.ok::after { border-color: var(--accent); background: var(--accent); }
 .linking .port.in:not(.ok) { opacity: .25; }
 label { display: block; margin-top: 14px; font-size: 14px; font-weight: 600; }
 input, select { width: 100%; min-height: 40px; margin-top: 6px; padding: 8px 10px; font-weight: 400; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
-.inspector .btn { width: 100%; margin-top: 16px; }
+aside .btn { width: 100%; margin-top: 16px; }
 .note { margin-top: 14px; padding: 10px 12px; font-size: 13px; background: var(--raised); border-radius: 8px; color: var(--muted); }
 .toast { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; max-width: 90vw; padding: 10px 16px; border-radius: 8px; background: var(--text); color: var(--page); font-size: 14px; }
 .toast:empty { display: none; }
-.below { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; width: 100%; max-width: 1240px; margin: 0 auto; padding: 24px 20px 40px; }
-.panel { padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
-.item { padding: 14px 0; border-top: 1px solid var(--line); }
-.item:first-of-type { margin-top: 12px; } .item:last-child { padding-bottom: 0; }
-.item p { margin-top: 4px; font-weight: 500; }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; color: var(--muted); }
-.row time { margin-left: auto; } .row a { color: var(--accent); }
+.list { width: 100%; max-width: 1070px; margin: 0 auto; padding: 28px 20px 48px; }
+.list h2 { font-size: 17px; }
+.item { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto 92px 104px; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.item > span:first-child, .item time { color: var(--muted); font-size: 14px; } .item time { text-align: right; } .item a { color: var(--accent); font-size: 14px; } .item b { font-weight: 500; }
+.list details { margin-top: 20px; }
 .state { padding: 1px 10px; border-radius: 99px; font-size: 13px; font-weight: 600; background: var(--tint); color: var(--accent); }
-.state.running { background: color-mix(in srgb, var(--running) 14%, transparent); color: var(--running); }
-.state.failed { background: color-mix(in srgb, var(--failed) 14%, transparent); color: var(--failed); }
+.state.running { background: color-mix(in srgb, var(--running) 12%, transparent); color: var(--running); }
+.state.failed { background: color-mix(in srgb, var(--failed) 12%, transparent); color: var(--failed); }
 .state.waiting { background: var(--raised); color: var(--muted); }
 textarea { width: 100%; margin-top: 6px; padding: 8px 10px; font: inherit; font-weight: 400; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
-.panel .primary { width: 100%; margin-top: 16px; }
+dialog { width: min(480px, calc(100vw - 32px)); padding: 24px; border: 0; border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: 0 16px 48px var(--shadow); }
+dialog::backdrop { background: rgb(0 0 0 / .35); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
 @media (max-width: 860px) {
-  header { flex-wrap: wrap; gap: 0 12px; padding: 10px 16px 0; } header > .btn { margin-left: auto; } .tabs { order: 3; flex: 1 0 100%; min-height: 44px; }
-  .bar { padding-inline: 16px; } #tidy, #undo, #reset, .check { display: none; }
-  .work { grid-template-columns: 1fr; height: auto; } .board { display: grid; gap: 12px; width: auto; height: auto; padding: 16px; }
-  .board svg:not(.icon svg), .cut, .port { display: none; } .icon svg { display: block; } .node { position: static; width: auto; touch-action: auto; cursor: pointer; }
-  .inspector { border: 0; border-top: 1px solid var(--line); } .below { grid-template-columns: 1fr; padding: 16px; } .panel { padding: 16px; }
+  header { flex-wrap: wrap; gap: 0 8px; padding: 10px 16px 0; } header strong { flex: 1 0 auto; } header > .btn:not(.primary) { order: 4; margin: 8px 0; } .tabs { order: 3; flex: 1 0 100%; min-height: 44px; }
+  .work { flex-direction: column; height: auto; } .tools { display: none; } .board { display: grid; gap: 12px; width: auto; height: auto; padding: 16px; }
+  .board > svg, .cut, .port { display: none; } .node { position: static; width: auto; touch-action: auto; cursor: pointer; } .info p { min-height: 0; }
+  aside { flex: none; border: 0; border-top: 1px solid var(--line); }
+  .item time { grid-column: 2; grid-row: 2; } .item a { grid-column: 1; } .item > span:empty { display: none; }
+  .list { padding-inline: 16px; } .item { grid-template-columns: 1fr auto; gap: 4px 12px; } .item b { grid-column: 1 / -1; order: -1; } .item > span:first-child { display: none; } .item .state { justify-self: start; }
 }
 </style>
 </head>
@@ -89,30 +101,35 @@ textarea { width: 100%; margin-top: 6px; padding: 8px 10px; font: inherit; font-
 <header>
   <strong>AlphaM VM</strong>
   <nav class="tabs" aria-label="Workflow"><button aria-pressed="true">Góp ý chung</button><button aria-pressed="false">Ý tưởng</button></nav>
-  <button class="btn">an@example.com ▾</button>
+  <button class="btn" data-tip="Tạo workflow mới với channel Slack và Hermes riêng">Tạo workflow</button>
+  <button class="btn primary" data-side="left" data-tip="Báo lỗi hoặc đề xuất cải tiến cho app" onclick="send.showModal()">Gửi góp ý</button>
+  <button class="icon-btn" data-side="left" data-tip="Tài khoản an@example.com, đăng xuất" aria-label="Tài khoản"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></svg></button>
 </header>
-<div class="bar">
-  <h1>Góp ý chung</h1><span class="check" id="check" role="status"></span>
-  <div class="right"><button class="btn" id="tidy">Sắp xếp lại</button><button class="btn" id="undo">Hoàn tác</button><button class="btn" id="reset">Về mặc định</button><button class="btn">Tạo workflow</button></div>
-</div>
 <div class="work">
+  <div class="tools">
+    <button class="icon-btn" id="undo" data-side="right" data-tip="Hoàn tác thao tác vừa làm trên sơ đồ" aria-label="Hoàn tác"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+    <button class="icon-btn" id="tidy" data-side="right" data-tip="Xếp các bước về vị trí ngay ngắn, giữ nguyên dây nối" aria-label="Sắp xếp lại"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
+    <button class="icon-btn" id="reset" data-side="right" data-tip="Đưa vị trí và dây nối về đúng luồng chạy thật" aria-label="Về mặc định"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.5 15a8 8 0 1 0 1-8.5L4 10"/></svg></button>
+    <span class="changed" id="check" role="status"></span>
+  </div>
   <div class="canvas" id="canvas"><div class="board" id="board"><svg id="wires" aria-hidden="true"></svg></div></div>
-  <aside class="inspector" id="inspector" aria-label="Chi tiết node"></aside>
+  <aside id="inspector" aria-label="Chi tiết bước"></aside>
 </div>
-<div class="below">
-  <section class="panel"><h2>Tiến độ góp ý</h2>
-    <article class="item"><div class="row">FB-7<span class="state running">Hermes đang sửa</span><time>5 phút trước</time></div><p>Nút gửi bị lệch trên điện thoại</p></article>
-    <article class="item"><div class="row">FB-6<span class="state failed">CI thất bại</span><a href="#">Mở PR</a><time>20 phút trước</time></div><p>Chữ ở phần chân trang quá nhỏ</p></article>
-    <article class="item"><div class="row">FB-5<span class="state running">Chờ người duyệt</span><a href="#">Mở PR</a><time>1 giờ trước</time></div><p>Thêm chế độ tối</p></article>
-    <article class="item"><div class="row">FB-4<span class="state waiting">Chờ ra lệnh trong Slack</span><time>2 giờ trước</time></div><p>Cho phép đính kèm ảnh vào góp ý</p></article>
-    <article class="item"><div class="row">FB-3<span class="state">Hoàn thành</span><a href="#">Mở PR</a><time>hôm qua</time></div><p>Đổi màu nền trang sang xanh lá nhạt</p></article>
-  </section>
-  <section class="panel"><h2>Gửi góp ý</h2>
-    <label>Loại góp ý<select><option>Góp ý chung</option><option>Ý tưởng</option></select></label>
-    <label>Bạn gặp lỗi gì hoặc muốn cải thiện điều gì?<textarea rows="4"></textarea></label>
-    <button class="btn primary">Gửi góp ý</button>
-  </section>
-</div>
+<section class="list">
+  <h2>Góp ý đang xử lý</h2>
+  <div class="item"><span>FB-7</span><b>Nút gửi bị lệch trên điện thoại</b><span class="state running">Hermes đang sửa</span><span></span><time>5 phút trước</time></div>
+  <div class="item"><span>FB-6</span><b>Chữ ở phần chân trang quá nhỏ</b><span class="state failed">Kiểm tra thất bại</span><a href="#" data-tip="Xem thay đổi trên GitHub">Xem bản sửa</a><time>20 phút trước</time></div>
+  <div class="item"><span>FB-5</span><b>Thêm chế độ tối</b><span class="state running">Chờ người duyệt</span><a href="#" data-tip="Xem thay đổi trên GitHub">Xem bản sửa</a><time>1 giờ trước</time></div>
+  <div class="item"><span>FB-4</span><b>Cho phép đính kèm ảnh vào góp ý</b><span class="state waiting">Chờ ra lệnh trong Slack</span><span></span><time>2 giờ trước</time></div>
+  <details><summary>Đã hoàn thành (3)</summary>
+    <div class="item"><span>FB-3</span><b>Đổi màu nền trang</b><span class="state">Đã deploy</span><a href="#" data-tip="Xem thay đổi trên GitHub">Xem bản sửa</a><time>hôm qua</time></div>
+  </details>
+</section>
+<dialog id="send" aria-label="Gửi góp ý"><h2>Gửi góp ý</h2>
+  <label>Loại góp ý<select><option>Góp ý chung</option><option>Ý tưởng</option></select></label>
+  <label>Bạn gặp lỗi gì hoặc muốn cải thiện điều gì?<textarea rows="5"></textarea></label>
+  <div class="dialog-actions"><button class="btn" onclick="send.close()">Huỷ</button><button class="btn primary" onclick="send.close()">Gửi góp ý</button></div>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 <script>
 const ICONS = {
@@ -122,26 +139,25 @@ const ICONS = {
 };
 const SLACK = [['Channel ID', 'C0MAIN'], ['Token bot góp ý', 'xoxb-…']];
 const TYPES = {
-  received: { icon: 'feedback', name: 'Nhận góp ý', kind: 'Web', text: 'Người dùng gửi góp ý trên web, app cấp mã FB.', fields: [] },
-  notified: { icon: 'slack', name: 'Báo Slack', kind: 'Slack', text: 'Đăng góp ý vào channel và mở một thread.', fields: SLACK },
-  fix: { icon: 'hermes', name: 'Hermes sửa', kind: 'AI', text: 'Bắt đầu khi có người ra lệnh trong thread.', fields: [['Bot token', 'xoxb-…'], ['App token', 'xapp-…'], ['Người được ra lệnh', 'U0123ABCD'], ['Model', 'claude-sonnet-5-6'], ['API key', 'sk-ant-…']] },
-  checks: { icon: 'ci', name: 'PR và CI', kind: 'GitHub', text: 'Hermes mở pull request, CI kiểm tra.', fields: [['Repo', 'Quindart/alphaM-vm', true]] },
-  review: { icon: 'review', name: 'Duyệt merge', kind: 'Con người', text: 'Người xem code và merge. Hermes không tự merge được.', fields: [] },
-  deploy: { icon: 'deploy', name: 'Build và deploy', kind: 'Máy ảo', text: 'Máy ảo kéo bản mới, hỏng thì quay về bản cũ.', fields: [['Image', 'ghcr.io/quindart/alpham-vm:main', true]] },
-  result: { icon: 'slack', name: 'Báo kết quả', kind: 'Slack', text: 'Báo đã deploy vào đúng thread của góp ý.', fields: SLACK },
+  received: { icon: 'feedback', name: 'Nhận góp ý', kind: 'Người dùng', short: 'Người dùng gửi góp ý, app cấp mã FB', what: 'Người dùng viết góp ý trên web. App lưu lại và cấp một mã, ví dụ FB-12, để theo dõi đến cuối.', done: 'Góp ý đã có mã.', wrong: 'Người gửi thấy lỗi ngay trên form, nội dung đã gõ vẫn còn.', fields: [] },
+  notified: { icon: 'slack', name: 'Báo Slack', kind: 'Tự động', short: 'Bot đăng góp ý vào channel Slack', what: 'Bot góp ý đăng nội dung vào channel. Mọi tin về sau của góp ý này nằm trong cùng một thread.', done: 'Slack đã nhận tin.', wrong: 'App giữ tin lại và tự gửi lại cho tới khi được.', fields: SLACK },
+  fix: { icon: 'hermes', name: 'Hermes sửa', kind: 'AI, chờ ra lệnh', short: 'Chủ dự án ra lệnh trong Slack, AI sửa code', what: 'Chủ dự án nhắn "@AlphaM Hermes fix FB-12" trong thread. Hermes đọc góp ý, tìm nguyên nhân, viết test và sửa code.', done: 'Hermes đã mở pull request.', wrong: 'Góp ý chưa rõ thì Hermes hỏi lại trong thread.', fields: [['Bot token', 'xoxb-…'], ['App token', 'xapp-…'], ['Người được ra lệnh', 'U0123ABCD'], ['Model', 'claude-sonnet-5-6'], ['API key', 'sk-ant-…']] },
+  checks: { icon: 'ci', name: 'Kiểm tra tự động', kind: 'Tự động', short: 'GitHub chạy test trên bản sửa', what: 'GitHub chạy kiểm tra code, test và build thử trên pull request của Hermes.', done: 'Mọi kiểm tra đều đạt.', wrong: 'Hermes tự sửa tối đa 2 lần, sau đó báo chủ dự án trong Slack.', fields: [['Repo', 'Quindart/alphaM-vm', true]] },
+  review: { icon: 'review', name: 'Duyệt bản sửa', kind: 'Cần người duyệt', short: 'Chủ dự án xem thay đổi rồi merge', what: 'Chủ dự án mở pull request trên GitHub, xem thay đổi rồi merge. AI không tự merge được.', done: 'Pull request đã merge.', wrong: 'Đóng pull request thì góp ý tạm dừng.', fields: [] },
+  deploy: { icon: 'deploy', name: 'Cập nhật app', kind: 'Tự động', short: 'Máy ảo cài bản mới và chạy thử', what: 'GitHub đóng gói bản mới. Máy ảo tải về, khởi động lại app và kiểm tra app còn chạy tốt.', done: 'App đang chạy bản mới.', wrong: 'Máy ảo tự quay về bản cũ và báo Slack.', fields: [['Image', 'ghcr.io/quindart/alpham-vm:main', true]] },
+  result: { icon: 'slack', name: 'Báo kết quả', kind: 'Tự động', short: 'Bot báo đã xong trong thread', what: 'Bot báo "đã deploy" vào đúng thread của góp ý, kèm mã phiên bản.', done: 'Slack đã nhận tin, góp ý hoàn thành.', wrong: 'App giữ tin lại và tự gửi lại cho tới khi được.', fields: SLACK },
 };
 const FLOW = [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7]];
 const start = () => ({
   nodes: [
-    { id: 1, type: 'received', x: 40, y: 60 }, { id: 2, type: 'notified', x: 320, y: 60 }, { id: 3, type: 'fix', x: 600, y: 60, now: '1 góp ý đang sửa, 1 đang chờ' },
-    { id: 4, type: 'checks', x: 880, y: 60, now: '1 góp ý, CI thất bại', bad: true }, { id: 5, type: 'review', x: 180, y: 300, now: '1 góp ý chờ duyệt' },
-    { id: 6, type: 'deploy', x: 460, y: 300 }, { id: 7, type: 'result', x: 740, y: 300 },
+    { id: 1, type: 'received', x: 20, y: 70 }, { id: 2, type: 'notified', x: 280, y: 70 }, { id: 3, type: 'fix', x: 540, y: 70, now: '1 đang sửa, 1 chờ lệnh' }, { id: 4, type: 'checks', x: 800, y: 70, now: '1 góp ý bị lỗi', bad: true },
+    { id: 5, type: 'review', x: 150, y: 320, now: '1 góp ý chờ duyệt' }, { id: 6, type: 'deploy', x: 410, y: 320 }, { id: 7, type: 'result', x: 670, y: 320 },
   ],
   wires: FLOW.map((wire) => [...wire]),
 });
 const $ = (id) => document.getElementById(id);
 const board = $('board'); const canvas = $('canvas');
-let state = start(); let past = []; let selected = 3; let timer;
+let state = start(); let past = []; let selected = null; let timer;
 const node = (id) => state.nodes.find((item) => item.id === id);
 const say = (text) => { $('toast').textContent = text; clearTimeout(timer); timer = setTimeout(() => ($('toast').textContent = ''), 3500); };
 const remember = () => past.push(JSON.stringify(state));
@@ -161,7 +177,7 @@ function drawWires(draft = '') {
     const [x1, y1] = out(node(a)); const [x2, y2] = into(node(b));
     const cut = Object.assign(document.createElement('button'), { className: 'cut', textContent: '×' });
     cut.style.cssText = `left:${(x1 + x2) / 2}px;top:${(y1 + y2) / 2}px`;
-    cut.setAttribute('aria-label', `Xoá đường nối ${TYPES[node(a).type].name} tới ${TYPES[node(b).type].name}`);
+    cut.dataset.tip = 'Cắt dây nối này'; cut.setAttribute('aria-label', `Xoá đường nối ${TYPES[node(a).type].name} tới ${TYPES[node(b).type].name}`);
     cut.onclick = () => { remember(); state.wires.splice(index, 1); draw(); };
     board.append(cut);
   });
@@ -173,8 +189,8 @@ function draw() {
     card.className = `node${item.id === selected ? ' selected' : ''}${item.bad ? ' error' : ''}`;
     card.style.left = `${item.x}px`; card.style.top = `${item.y}px`; card.dataset.id = item.id; card.tabIndex = 0;
     card.setAttribute('aria-label', `${item.title ?? type.name}. Dùng phím mũi tên để di chuyển`);
-    const info = item.now ? `<span class="now${item.bad ? ' bad' : ''}">${item.now}</span>` : 'Không có góp ý';
-    card.innerHTML = `<div class="top"><span class="icon"><svg viewBox="0 0 24 24">${ICONS[type.icon]}</svg></span><span><b>${item.title ?? type.name}</b><small>${type.kind}</small></span></div><div class="info">${info}</div><button class="port in" tabindex="-1" aria-label="Đầu vào"></button><button class="port out" aria-label="Kéo để nối"></button>`;
+    const info = `<p>${type.short}</p>${item.now ? `<span class="now${item.bad ? ' bad' : ''}">${item.now}</span>` : ''}`;
+    card.innerHTML = `<div class="top"><span class="icon"><svg viewBox="0 0 24 24">${ICONS[type.icon]}</svg></span><span><b>${item.title ?? type.name}</b><small>${type.kind}</small></span></div><div class="info">${info}</div><button class="port in" tabindex="-1" aria-label="Đầu vào"></button><button class="port out" data-tip="Kéo sang bước khác để nối" aria-label="Kéo để nối"></button>`;
     card.onpointerdown = (event) => (event.target.classList.contains('out') ? link(event, item) : event.target.classList.contains('in') || drag(event, item, card));
     card.onkeydown = (event) => {
       const move = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[event.key];
@@ -185,7 +201,7 @@ function draw() {
     board.append(card);
   }
   drawWires(); inspect();
-  $('check').textContent = isReal() ? 'Cập nhật 14:36' : 'Dây nối đang khác luồng chạy thật'; $('check').classList.toggle('changed', !isReal()); $('undo').disabled = past.length === 0;
+  $('check').textContent = isReal() ? '' : 'Dây nối đang khác luồng chạy thật'; $('undo').disabled = past.length === 0;
 }
 function drag(event, item, card) {
   event.preventDefault(); card.setPointerCapture(event.pointerId);
@@ -213,10 +229,12 @@ function link(event, item) {
 }
 function inspect() {
   const item = node(selected); const box = $('inspector');
-  if (!item) { box.innerHTML = '<h2>Cấu hình node</h2><p class="hint">Chọn một node để xem và sửa cấu hình.</p>'; return; }
+  if (!item) { box.innerHTML = ''; return; }
   const type = TYPES[item.type]; const editable = type.fields.some((field) => !field[2]);
-  box.innerHTML = `<h2>${type.name}</h2><p class="hint" style="margin:0">${type.kind}</p><p class="note">${type.text}</p>` + type.fields.map(([name, value, locked]) => `<label>${name}<input value="${value}"${locked ? ' readonly' : ''}></label>`).join('') +
-    (editable ? '<button class="btn primary" id="save">Thử key và lưu</button>' : `<p class="hint">${type.fields.length ? 'Dùng chung cho mọi workflow, chỉ xem.' : 'Phase này không cần cấu hình.'}</p>`);
+  box.innerHTML = `<div class="aside-head"><span class="icon"><svg viewBox="0 0 24 24">${ICONS[type.icon]}</svg></span><div><h2>${type.name}</h2><p class="hint" style="margin:0">${type.kind}</p></div><button class="icon-btn" id="close" data-side="left" data-tip="Đóng phần chi tiết" aria-label="Đóng">✕</button></div>
+    <dl><dt>Việc diễn ra</dt><dd>${type.what}</dd><dt>Xong khi</dt><dd>${type.done}</dd><dt>Nếu có trục trặc</dt><dd>${type.wrong}</dd></dl>` +
+    (type.fields.length ? `<details><summary>Cấu hình và API key</summary>${type.fields.map(([name, value, locked]) => `<label>${name}<input value="${value}"${locked ? ' readonly' : ''}></label>`).join('')}${editable ? '<button class="btn primary" id="save">Thử key và lưu</button>' : '<p class="hint">Dùng chung cho mọi workflow, chỉ xem.</p>'}</details>` : '');
+  $('close').onclick = () => { selected = null; draw(); };
   if ($('save')) $('save').onclick = () => say('Bản mẫu: chưa lưu thật');
 }
 $('undo').onclick = () => { if (past.length) { state = JSON.parse(past.pop()); draw(); } };
