@@ -44,11 +44,12 @@ ip=$(ip -4 route get 1.1.1.1 | sed -n 's/.*src \([0-9.]*\).*/\1/p')
 channel=$(sed -n 's/^SLACK_ALLOWED_CHANNELS=//p' /etc/alpham-vm/hermes.env)
 repo=$(sed -n 's/^GITHUB_REPO=//p' /etc/alpham-vm/github-app.env)
 as_hermes mkdir -p /home/hermes/.hermes
-{ grep -vE '^(FEEDBACK_API_URL|SLACK_DISABLE_DMS)=|^[A-Z_]+=$' /etc/alpham-vm/hermes.env
+[[ -f /home/hermes/.hermes/.env ]] || { grep -vE '^(FEEDBACK_API_URL|SLACK_DISABLE_DMS)=|^[A-Z_]+=$' /etc/alpham-vm/hermes.env
   echo "FEEDBACK_API_URL=http://$ip:3000"
   echo "SLACK_DISABLE_DMS=true"
 } | install -m 600 -o hermes -g hermes /dev/stdin /home/hermes/.hermes/.env
-sed -e "s|@CHANNEL@|$channel|" -e "s|@REPO@|$repo|" "$SRC/config.yaml" |
+[[ -f /home/hermes/.hermes/config.yaml ]] ||
+  sed -e "s|@CHANNEL@|$channel|" -e "s|@REPO@|$repo|" -e 's|@PROVIDER@|anthropic|' -e 's|@MODEL@|claude-sonnet-5-6|' "$SRC/config.yaml" |
   install -m 600 -o hermes -g hermes /dev/stdin /home/hermes/.hermes/config.yaml
 
 as_hermes systemctl --user enable -q hermes-gateway

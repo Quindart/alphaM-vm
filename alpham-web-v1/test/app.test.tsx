@@ -2,7 +2,7 @@ import { act, cleanup, render, screen, waitFor, within } from '@testing-library/
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { App } from '@/app/app.tsx';
-import type { PhaseSettings, Workflow } from '@/entities/workflow';
+import type { PhaseSettings, Roadmap } from '@/entities/workflow';
 
 const KEYS = ['received', 'notified', 'fix', 'checks', 'review', 'deploy', 'result'] as const;
 const NAMES = ['Nhận góp ý', 'Báo Slack', 'Hermes sửa', 'PR và CI', 'Duyệt merge', 'Build và deploy', 'Báo kết quả'];
@@ -10,7 +10,7 @@ const AT = '2026-12-27T03:00:00.000Z';
 
 let signedIn: boolean;
 let isAdmin: boolean;
-let workflow: Workflow;
+let workflow: Roadmap;
 let settings: PhaseSettings;
 let reads: string[];
 let calls: { route: string; body: unknown }[];
@@ -23,7 +23,7 @@ const errorJson = (code: string, message: string, status: number) =>
   Response.json({ success: false, error: { code, message } }, { status });
 const unauthenticated = () => errorJson('UNAUTHENTICATED', 'Bạn cần đăng nhập', 401);
 
-type Status = Workflow['feedback'][number]['phases'][number]['status'];
+type Status = Roadmap['feedback'][number]['phases'][number]['status'];
 const phases = (...statuses: Status[]) =>
   KEYS.map((key, i) => ({ key, status: statuses[i] ?? 'waiting', at: statuses[i] ? AT : null }));
 
@@ -63,7 +63,10 @@ beforeEach(() => {
     if (request.method === 'GET') {
       reads.push(pathname);
       if (pathname === '/api/v1/session') return json({ id: 1, email: 'an@example.com', name: 'An', isAdmin });
-      if (pathname === '/api/v1/workflow') return workflowFailure?.clone() ?? json(workflow);
+      if (pathname === '/api/v1/workflows') {
+        return json([{ id: 1, name: 'Góp ý chung', isDefault: true, enabled: true, status: isAdmin ? 'ready' : null, error: null }]);
+      }
+      if (pathname === '/api/v1/workflows/1/roadmap') return workflowFailure?.clone() ?? json(workflow);
       return json(settings);
     }
     const text = await request.text();
@@ -145,10 +148,10 @@ test('tự làm mới, lỗi tạm thời thì giữ dữ liệu cũ và báo l�
 
 test('gửi góp ý xong thì roadmap tải lại ngay', async () => {
   const user = await open();
-  const before = reads.filter((path) => path === '/api/v1/workflow').length;
+  const before = reads.filter((path) => path === '/api/v1/workflows/1/roadmap').length;
   await user.type(screen.getByLabelText(/Bạn gặp lỗi gì/), 'Hỏng');
   await user.click(screen.getByRole('button', { name: 'Gửi góp ý' }));
-  await waitFor(() => expect(reads.filter((path) => path === '/api/v1/workflow').length).toBe(before + 1));
+  await waitFor(() => expect(reads.filter((path) => path === '/api/v1/workflows/1/roadmap').length).toBe(before + 1));
 });
 
 test('người thường không có lối vào config', async () => {
@@ -164,7 +167,7 @@ test('admin xem và sao chép config nguyên giá trị của phase', async () =
   const panel = within(await screen.findByRole('region', { name: 'Config: Hermes sửa' }));
   expect(await panel.findByText('xoxb-that')).toBeTruthy();
   expect(panel.getByText('claude-x')).toBeTruthy();
-  expect(reads).toContain('/api/v1/workflow-phases/fix/settings');
+  expect(reads).toContain('/api/v1/workflows/1/phases/fix/settings');
   await user.click(panel.getByRole('button', { name: 'Sao chép SLACK_BOT_TOKEN' }));
   expect(writeText).toHaveBeenCalledWith('xoxb-that');
   expect(await panel.findByText('Đã sao chép SLACK_BOT_TOKEN')).toBeTruthy();

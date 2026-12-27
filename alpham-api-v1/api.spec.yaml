@@ -108,9 +108,88 @@ paths:
         "429": { $ref: "#/components/responses/RateLimited" }
         "500": { $ref: "#/components/responses/ServerError" }
 
-  /api/v1/workflow:
+  /api/v1/workflows:
+    get:
+      operationId: listWorkflows
+      tags: [workflow]
+      summary: Admin thấy mọi workflow kèm trạng thái. Người khác thấy workflow đang bật hoặc có góp ý của mình.
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200":
+          description: Danh sách workflow, mặc định đứng đầu
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WorkflowListEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "500": { $ref: "#/components/responses/ServerError" }
+    post:
+      operationId: createWorkflow
+      tags: [workflow]
+      summary: Thử key rồi tạo workflow. Lỗi từng ô nằm trong error.fields.
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WorkflowInput" }
+      responses:
+        "201":
+          description: Workflow vừa tạo
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WorkflowDetailEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/BadOrigin" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /api/v1/workflows/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
     get:
       operationId: getWorkflow
+      tags: [workflow]
+      summary: Cấu hình nguyên giá trị. Ô trống nghĩa là dùng của workflow mặc định.
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200":
+          description: Workflow
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WorkflowDetailEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/ServerError" }
+    patch:
+      operationId: updateWorkflow
+      tags: [workflow]
+      summary: Sửa, tắt hoặc bật workflow. Trường không gửi thì giữ nguyên.
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WorkflowInput" }
+      responses:
+        "200":
+          description: Workflow sau khi sửa
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WorkflowDetailEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/BadOrigin" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /api/v1/workflows/{id}/roadmap:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    get:
+      operationId: getRoadmap
       tags: [workflow]
       summary: Roadmap 7 phase. Admin thấy mọi góp ý, người khác chỉ thấy góp ý của mình.
       security: [{ sessionCookie: [] }]
@@ -119,12 +198,14 @@ paths:
           description: Roadmap và 50 góp ý mới nhất
           content:
             application/json:
-              schema: { $ref: "#/components/schemas/WorkflowEnvelope" }
+              schema: { $ref: "#/components/schemas/RoadmapEnvelope" }
         "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
         "500": { $ref: "#/components/responses/ServerError" }
 
-  /api/v1/workflow-phases/{phase}/settings:
+  /api/v1/workflows/{id}/phases/{phase}/settings:
     parameters:
+      - $ref: "#/components/parameters/Id"
       - name: phase
         in: path
         required: true
@@ -174,6 +255,21 @@ paths:
         "204": { description: Đã ghi nhận }
         "401": { $ref: "#/components/responses/InternalError" }
         "404": { $ref: "#/components/responses/InternalError" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /internal/workflow-configs:
+    get:
+      operationId: listWorkflowConfigs
+      tags: [internal]
+      summary: Dịch vụ đồng bộ lấy cấu hình đã kế thừa để ghi vào Hermes
+      security: [{ deployerToken: [] }]
+      responses:
+        "200":
+          description: Cấu hình của các workflow dùng được
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WorkflowConfigs" }
+        "401": { $ref: "#/components/responses/InternalError" }
         "500": { $ref: "#/components/responses/InternalError" }
 
   /internal/workflow-snapshots:
@@ -294,6 +390,10 @@ components:
           properties:
             code: { type: string, pattern: "^[A-Z][A-Z_]*$" }
             message: { type: string, description: "Thông báo tiếng Việt, hiện thẳng cho người dùng" }
+            fields:
+              type: object
+              description: Lỗi theo từng ô của form
+              additionalProperties: { type: string }
     InternalError:
       type: object
       additionalProperties: false
@@ -336,6 +436,7 @@ components:
       properties:
         message: { type: string, minLength: 1, maxLength: 2000 }
         page: { type: string, description: "Đường dẫn trang đang mở, dài hơn 200 ký tự thì bị cắt" }
+        workflowId: { type: integer, minimum: 1, description: "Thiếu thì vào workflow mặc định" }
     FeedbackReceiptEnvelope:
       type: object
       additionalProperties: false
@@ -390,7 +491,7 @@ components:
         phases:
           type: array
           items: { $ref: "#/components/schemas/PhaseProgress" }
-    Workflow:
+    Roadmap:
       type: object
       additionalProperties: false
       required: [updatedAt, phases, completed, feedback]
@@ -409,13 +510,101 @@ components:
         feedback:
           type: array
           items: { $ref: "#/components/schemas/FeedbackProgress" }
-    WorkflowEnvelope:
+    RoadmapEnvelope:
       type: object
       additionalProperties: false
       required: [success, data]
       properties:
         success: { type: boolean, const: true }
-        data: { $ref: "#/components/schemas/Workflow" }
+        data: { $ref: "#/components/schemas/Roadmap" }
+    WorkflowConfig:
+      type: object
+      additionalProperties: false
+      required: [channelId, hermesBotToken, hermesAppToken, feedbackBotToken, allowedUsers, provider, model, apiKey]
+      properties:
+        channelId: { type: string }
+        hermesBotToken: { type: string }
+        hermesAppToken: { type: string }
+        feedbackBotToken: { type: string }
+        allowedUsers: { type: string, description: "ID người dùng Slack, cách nhau bằng dấu phẩy" }
+        provider: { type: string, enum: [anthropic, openrouter, openai, ""] }
+        model: { type: string }
+        apiKey: { type: string }
+    WorkflowStatus:
+      type: string
+      enum: [pending, ready, failed, disabled]
+    Workflow:
+      type: object
+      additionalProperties: false
+      required: [id, name, isDefault, enabled, status, error]
+      properties:
+        id: { type: integer, minimum: 1 }
+        name: { type: string }
+        isDefault: { type: boolean }
+        enabled: { type: boolean }
+        status:
+          description: null với người không phải admin
+          oneOf:
+            - $ref: "#/components/schemas/WorkflowStatus"
+            - type: "null"
+        error: { type: [string, "null"] }
+    WorkflowListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [success, data]
+      properties:
+        success: { type: boolean, const: true }
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/Workflow" }
+    WorkflowDetail:
+      type: object
+      additionalProperties: false
+      required: [workflow, config]
+      properties:
+        workflow: { $ref: "#/components/schemas/Workflow" }
+        config:
+          description: null khi chưa có cấu hình hoặc không giải mã được
+          oneOf:
+            - $ref: "#/components/schemas/WorkflowConfig"
+            - type: "null"
+    WorkflowDetailEnvelope:
+      type: object
+      additionalProperties: false
+      required: [success, data]
+      properties:
+        success: { type: boolean, const: true }
+        data: { $ref: "#/components/schemas/WorkflowDetail" }
+    WorkflowInput:
+      type: object
+      properties:
+        name: { type: string, minLength: 1, maxLength: 40 }
+        enabled: { type: boolean }
+        channelId: { type: string }
+        hermesBotToken: { type: string }
+        hermesAppToken: { type: string }
+        feedbackBotToken: { type: string }
+        allowedUsers: { type: string }
+        provider: { type: string, enum: [anthropic, openrouter, openai, ""] }
+        model: { type: string }
+        apiKey: { type: string }
+    WorkflowConfigs:
+      type: object
+      additionalProperties: false
+      required: [workflows]
+      properties:
+        workflows:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [id, isDefault, enabled, revision, config]
+            properties:
+              id: { type: integer, minimum: 1 }
+              isDefault: { type: boolean }
+              enabled: { type: boolean }
+              revision: { type: string }
+              config: { $ref: "#/components/schemas/WorkflowConfig" }
     Setting:
       type: object
       additionalProperties: false
@@ -468,6 +657,17 @@ components:
           description: null khi không đọc được GitHub
           type: [array, "null"]
           items: { $ref: "#/components/schemas/PullSnapshot" }
+        workflows:
+          description: Kết quả áp dụng cấu hình vào Hermes. Chỉ gồm workflow đã có kết quả.
+          type: array
+          items: { $ref: "#/components/schemas/WorkflowResult" }
+    WorkflowResult:
+      type: object
+      required: [id, revision, error]
+      properties:
+        id: { type: integer, minimum: 1 }
+        revision: { type: string }
+        error: { type: [string, "null"] }
     ReleaseReport:
       oneOf:
         - type: object

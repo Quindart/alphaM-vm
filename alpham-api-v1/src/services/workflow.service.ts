@@ -3,6 +3,7 @@ import { invalidRequest, notFound } from '../errors.ts';
 import type { Db } from '../models/db.ts';
 import { findProgress } from '../models/progress.model.ts';
 import { formatId } from './feedback.service.ts';
+import type { WorkflowConfigService } from './workflow-config.service.ts';
 import { applyPull, currentPhase, PHASE_KEYS, phasesOf, type PhaseKey } from './progress.service.ts';
 
 type Snapshot = Schemas['WorkflowSnapshot'];
@@ -34,11 +35,18 @@ const isPull = (value: unknown): value is Pull =>
   RUN_STATES.includes(value.ci) &&
   RUN_STATES.includes(value.build);
 
+const isResult = (value: unknown): value is Schemas['WorkflowResult'] =>
+  isRecord(value) &&
+  isPositive(value.id) &&
+  typeof value.revision === 'string' &&
+  (value.error === null || (typeof value.error === 'string' && value.error.length <= 300));
+
 export function parseSnapshot(body: unknown): Snapshot {
-  const { settings, pulls } = isRecord(body) ? body : {};
+  const { settings, pulls, workflows } = isRecord(body) ? body : {};
   if (!Array.isArray(settings) || !settings.every(isSetting)) throw invalidRequest('settings sai định dạng');
   if (pulls !== null && !(Array.isArray(pulls) && pulls.every(isPull))) throw invalidRequest('pulls sai định dạng');
-  return { settings, pulls };
+  if (workflows !== undefined && !(Array.isArray(workflows) && workflows.every(isResult))) throw invalidRequest('workflows sai định dạng');
+  return { settings, pulls, ...(workflows ? { workflows } : {}) };
 }
 
 export function parsePhase(value: unknown): PhaseKey {
@@ -47,19 +55,19 @@ export function parsePhase(value: unknown): PhaseKey {
 }
 
 export interface WorkflowService {
-  roadmap(userId?: number): Schemas['Workflow'];
-  settings(phase: PhaseKey): Schemas['PhaseSettings'];
+  roadmap(workflowId: number, userId?: number): Schemas['Roadmap'];
+  settings(workflowId: number, phase: PhaseKey): Schemas['PhaseSettings'];
   receive(snapshot: Snapshot): void;
 }
 
-export function createWorkflowService(db: Db, now: () => number): WorkflowService {
+export function createWorkflowService(db: Db, configs: WorkflowConfigService, now: () => number): WorkflowService {
   let settings: PhaseSetting[] = [];
   let syncedAt: string | null = null;
   let updatedAt: string | null = null;
 
   return {
-    roadmap(userId) {
-      const feedback = findProgress(db, userId).map((state) => {
+    roadmap(workflowId, userId) {
+      const feedback = findProgress(db, workflowId, userId).map((state) => {
         const phases = phasesOf(state);
         return {
           id: formatId(state.id),
@@ -79,15 +87,18 @@ export function createWorkflowService(db: Db, now: () => number): WorkflowServic
       };
     },
 
-    settings: (phase) => ({
-      syncedAt,
-      settings: settings.filter((item) => item.phase === phase).map(({ name, value, secret }) => ({ name, value, secret })),
-    }),
+    settings: (workflowId, phase) =>
+      configs.settings(workflowId, phase) ?? {
+        syncedAt,
+        settings: settings.filter((item) => item.phase === phase).map(({ name, value, secret }) => ({ name, value, secret })),
+      },
 
     receive(snapshot) {
       const time = now();
       settings = snapshot.settings;
       syncedAt = new Date(time).toISOString();
+      configs.seed(settings);
+      configs.recordResults(snapshot.workflows ?? []);
       if (!snapshot.pulls) return;
       for (const pull of snapshot.pulls) applyPull(db, pull, time);
       updatedAt = new Date(time).toISOString();

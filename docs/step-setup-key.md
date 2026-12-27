@@ -35,6 +35,8 @@ Sau khi đổi, `./vm.sh localhost` không đăng nhập được nữa vì app 
 
 ## 1. Tổng quan
 
+Các key Slack, Hermes và LLM dưới đây chỉ được đọc ở lần chạy đầu để tạo workflow mặc định. Sau đó sửa trên web, xem [slack-workflow.md](slack-workflow.md#nhiều-workflow).
+
 | File | Biến cần điền | Lấy ở bước |
 |---|---|---|
 | `app.env` | `SLACK_FEEDBACK_CHANNEL_ID` | 2 |

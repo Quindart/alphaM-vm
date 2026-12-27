@@ -5,6 +5,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 VM=alpham-vm
 
+grep -q '^WORKFLOW_ENCRYPTION_KEY=.' env/app.env 2>/dev/null ||
+  { printf '\nWORKFLOW_ENCRYPTION_KEY=%s\n' "$(openssl rand -hex 32)" >> env/app.env; echo "Đã tạo WORKFLOW_ENCRYPTION_KEY trong env/app.env. Hãy sao lưu: mất khoá này thì phải nhập lại key của mọi workflow."; }
 ./env/check.sh >/dev/null || { ./env/check.sh; exit 1; }
 command -v multipass >/dev/null || { echo "Chưa có Multipass: brew install --cask multipass"; exit 1; }
 for f in app.env google.env deployer.env hermes.env github-app.env github-app.pem tunnel.env; do [[ -f env/$f ]] || { echo "Thiếu env/$f"; exit 1; }; done

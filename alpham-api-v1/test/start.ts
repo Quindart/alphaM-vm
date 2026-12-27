@@ -1,12 +1,15 @@
 import type { AddressInfo, Server } from 'node:net';
 import type { TestContext } from 'node:test';
 import { createFakeGoogle } from '../scripts/fake-google.ts';
+import { createFakeServices } from '../scripts/fake-slack.ts';
 import { createApp } from '../src/app.ts';
+import { createChecker } from '../src/integrations/checker.ts';
 import { createGoogle } from '../src/integrations/google.ts';
 import { openDb } from '../src/models/db.ts';
 import { assertMatchesSpec } from './spec.ts';
 
 export const ORIGIN = 'http://localhost:5173';
+export const KEY = 'ab'.repeat(32);
 const CLIENT = { clientId: 'client', clientSecret: 'client-secret' };
 
 async function listen(t: TestContext, server: Server): Promise<string> {
@@ -22,10 +25,12 @@ export interface CallOptions {
   origin?: string | null;
 }
 
-export async function start(t: TestContext) {
+export async function start(t: TestContext, options: { encryptionKey?: string | null } = {}) {
   const clock = { now: 0 };
   const redirectUrl = `${ORIGIN}/api/v1/auth/google/callback`;
   const issuerUrl = await listen(t, await createFakeGoogle({ ...CLIENT, redirectUrl }));
+  const slack = createFakeServices();
+  const services = await listen(t, slack.server);
   const db = openDb(':memory:');
   const app = createApp({
     db,
@@ -34,6 +39,9 @@ export async function start(t: TestContext) {
     hermesToken: 'hermes',
     deployerToken: 'deployer',
     adminEmails: ['an@example.com'],
+    encryptionKey: options.encryptionKey === undefined ? KEY : options.encryptionKey,
+    slackDefaults: { token: 'xoxb-env', channel: 'C0ENV' },
+    checker: createChecker({ slackApiUrl: `${services}/api`, aiApiUrl: services }),
     release: { version: 'v2', feedbackIds: [1] },
     now: () => clock.now,
   });
@@ -78,7 +86,7 @@ export async function start(t: TestContext) {
     return cookieOf(response, 'alpham_vm_sid');
   };
 
-  return { app, db, clock, call, cookieOf, beginLogin, login };
+  return { app, slack, db, clock, call, cookieOf, beginLogin, login };
 }
 
 export const dataOf = async (response: Response): Promise<unknown> => ((await response.json()) as { data: unknown }).data;

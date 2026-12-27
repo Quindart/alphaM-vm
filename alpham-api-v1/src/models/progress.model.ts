@@ -1,5 +1,6 @@
 import type { Schemas } from '../api.ts';
 import type { Db } from './db.ts';
+import { DEFAULT_WORKFLOW_ID } from './workflow.model.ts';
 
 export interface Progress {
   hermesStartedAt: number | null;
@@ -34,11 +35,12 @@ const SELECT = `SELECT f.id, f.message, f.created_at AS createdAt, f.status,
     p.release, p.release_at AS releaseAt, p.deployed_at AS deployedAt
   FROM feedback f LEFT JOIN feedback_progress p ON p.feedback_id = f.id`;
 
-export function findProgress(db: Db, userId?: number): FeedbackState[] {
+export function findProgress(db: Db, workflowId = DEFAULT_WORKFLOW_ID, userId?: number): FeedbackState[] {
+  const where = `${SELECT} WHERE coalesce(f.workflow_id, ${DEFAULT_WORKFLOW_ID}) = ?`;
   const rows =
     userId === undefined
-      ? db.prepare(`${SELECT} ORDER BY f.id DESC`).all()
-      : db.prepare(`${SELECT} WHERE f.user_id = ? ORDER BY f.id DESC`).all(userId);
+      ? db.prepare(`${where} ORDER BY f.id DESC`).all(workflowId)
+      : db.prepare(`${where} AND f.user_id = ? ORDER BY f.id DESC`).all(workflowId, userId);
   return rows as unknown as FeedbackState[];
 }
 

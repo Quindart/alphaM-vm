@@ -13,10 +13,10 @@ async function setup(t: TestContext) {
   const an = await login('an');
   const binh = await login('binh');
   const send = (cookie: string, message: string) => call('POST', '/api/v1/feedback', { cookie, body: { message } });
-  const workflow = async (cookie: string) => (await dataOf(await call('GET', '/api/v1/workflow', { cookie }))) as Schemas['Workflow'];
+  const workflow = async (cookie: string) => (await dataOf(await call('GET', '/api/v1/workflows/1/roadmap', { cookie }))) as Schemas['Roadmap'];
   const snapshot = (body: unknown, token = 'deployer') =>
     call('POST', '/internal/workflow-snapshots', { body, token, origin: null });
-  const settings = (cookie: string, phase = 'fix') => call('GET', `/api/v1/workflow-phases/${phase}/settings`, { cookie });
+  const settings = (cookie: string, phase = 'fix') => call('GET', `/api/v1/workflows/1/phases/${phase}/settings`, { cookie });
   return { ...context, an, binh, send, workflow, snapshot, settings };
 }
 
@@ -40,7 +40,7 @@ test('người thường chỉ thấy góp ý của mình, admin thấy tất c�
   const all = await workflow(an);
   assert.deepEqual(all.feedback.map(({ id }) => id), ['FB-2', 'FB-1']);
   assert.equal(all.phases.reduce((total, { count }) => total + count, 0), 2);
-  assert.doesNotMatch(await (await call('GET', '/api/v1/workflow', { cookie: an })).text(), /example\.com|user/i);
+  assert.doesNotMatch(await (await call('GET', '/api/v1/workflows/1/roadmap', { cookie: an })).text(), /example\.com|user/i);
 });
 
 test('snapshot cập nhật phase, số đếm, link PR và thời điểm đọc GitHub', async (t) => {
@@ -91,7 +91,7 @@ test('từ chối snapshot sai mà không ghi dở dang hay lộ giá trị', as
 });
 
 test('chỉ admin xem được config nguyên giá trị của từng phase', async (t) => {
-  const { an, binh, clock, snapshot, settings } = await setup(t);
+  const { an, binh, call, clock, snapshot, settings } = await setup(t);
   assert.deepEqual(await dataOf(await settings(an)), { syncedAt: null, settings: [] });
   clock.now = 1000;
   await snapshot({ settings: [secret, channel], pulls: null });
@@ -101,6 +101,7 @@ test('chỉ admin xem được config nguyên giá trị của từng phase', as
   assert.deepEqual(await dataOf(response), { syncedAt, settings: [{ name: 'ANTHROPIC_API_KEY', value: 'sk-that', secret: true }] });
   assert.deepEqual(await dataOf(await settings(an, 'review')), { syncedAt, settings: [] });
   assert.equal((await settings(an, 'khac')).status, 404);
+  assert.equal((await call('GET', '/api/v1/workflows/9/roadmap', { cookie: an })).status, 404);
   const denied = await settings(binh);
   assert.equal(denied.status, 404);
   assert.doesNotMatch(await denied.text(), /sk-that|admin/i);
@@ -116,7 +117,7 @@ test('key không vào database, log, roadmap hay API của Hermes', async (t) =>
   const stored = tables.map(({ name }) => JSON.stringify(db.prepare(`SELECT * FROM "${name}"`).all())).join();
   const seen = [
     stored,
-    await (await call('GET', '/api/v1/workflow', { cookie: binh })).text(),
+    await (await call('GET', '/api/v1/workflows/1/roadmap', { cookie: binh })).text(),
     await (await call('GET', '/internal/feedback/1', { token: 'hermes' })).text(),
     JSON.stringify(logs.flatMap(({ mock }) => mock.calls.map((entry) => entry.arguments))),
   ].join();

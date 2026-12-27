@@ -1,4 +1,4 @@
-import type { FeedbackProgress, PhaseKey, PhaseProgress } from './types.ts';
+import type { FeedbackProgress, PhaseKey, PhaseProgress, Workflow } from './types.ts';
 
 export const PHASE_NAMES: Record<PhaseKey, string> = {
   received: 'Nhận góp ý',
@@ -8,6 +8,13 @@ export const PHASE_NAMES: Record<PhaseKey, string> = {
   review: 'Duyệt merge',
   deploy: 'Build và deploy',
   result: 'Báo kết quả',
+};
+
+export const WORKFLOW_STATUS_NAMES: Record<NonNullable<Workflow['status']>, string> = {
+  pending: 'Đang áp dụng',
+  ready: 'Sẵn sàng',
+  failed: 'Lỗi',
+  disabled: 'Đã tắt',
 };
 
 const STATUS_NAMES: Record<PhaseProgress['status'], string> = {

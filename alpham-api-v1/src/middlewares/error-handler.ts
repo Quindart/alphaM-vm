@@ -14,6 +14,6 @@ function toAppError(error: unknown): AppError {
 }
 
 export const errorHandler: ErrorRequestHandler = (error, req, res, _next) => {
-  const { status, code, message } = toAppError(error);
-  res.status(status).json(req.path.startsWith('/api/') ? fail(code, message) : { error: message });
+  const { status, code, message, fields } = toAppError(error);
+  res.status(status).json(req.path.startsWith('/api/') ? fail(code, message, fields) : { error: message });
 };

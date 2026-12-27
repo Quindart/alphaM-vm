@@ -8,8 +8,8 @@ Tham khảo: <https://feature-sliced.design>.
 |---|---|---|---|
 | app | `src/app/` | Khởi động, chọn màn hình theo session, style toàn cục | `app.tsx`, `main.tsx` |
 | pages | `src/pages/` | Một màn hình đầy đủ | `home`, `login` |
-| widgets | `src/widgets/` | Khối UI lớn, có thể tự lấy dữ liệu | `workflow-roadmap`, `phase-settings`, `page-header`, `page-footer` |
-| features | `src/features/` | Một hành động của người dùng (động từ) | `send-feedback`, `sign-in`, `sign-out` |
+| widgets | `src/widgets/` | Khối UI lớn, có thể tự lấy dữ liệu | `workflow-switcher`, `workflow-roadmap`, `phase-settings`, `page-header`, `page-footer` |
+| features | `src/features/` | Một hành động của người dùng (động từ) | `send-feedback`, `edit-workflow`, `sign-in`, `sign-out` |
 | entities | `src/entities/` | Đối tượng nghiệp vụ (danh từ): kiểu, hàm gọi API | `workflow`, `session` |
 | shared | `src/shared/` | Hạ tầng không biết nghiệp vụ | `api`, `lib` |
 

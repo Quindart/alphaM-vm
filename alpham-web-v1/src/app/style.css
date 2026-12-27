@@ -15,8 +15,21 @@ footer { margin-top: auto; border-top: 1px solid var(--line); font-size: 14px; }
 footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-block: 16px; }
 footer a { color: var(--accent); }
 label { display: block; margin: 12px 0 6px; font-weight: 600; }
-textarea { width: 100%; min-height: 44px; padding: 10px 12px; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+textarea, input, select { width: 100%; min-height: 44px; padding: 10px 12px; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
 textarea { resize: vertical; }
+input[aria-invalid=true] { border-color: var(--failed); }
+.card + .card { margin-top: 24px; }
+.switcher nav, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.switcher .quiet[aria-pressed=true] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); font-weight: 600; }
+.actions { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+.tag[data-status=ready] { color: var(--done); border-color: currentColor; }
+.tag[data-status=failed] { color: var(--failed); border-color: currentColor; }
+.tag[data-status=pending] { color: var(--stopped); border-color: currentColor; }
+.workflow-form details { margin-top: 16px; font-size: 14px; }
+.workflow-form details a { color: var(--accent); }
+.workflow-form pre { max-height: 200px; overflow: auto; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.workflow-form > button { margin-top: 24px; }
+.workflow-form .error { margin: 4px 0 0; font-size: 14px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 button { min-height: 44px; padding: 0 20px; font: inherit; font-weight: 600; border: 0; border-radius: 8px; background: var(--accent); color: var(--on-accent); cursor: pointer; }
 button:hover { filter: brightness(1.1); }

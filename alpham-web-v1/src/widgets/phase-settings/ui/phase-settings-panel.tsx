@@ -4,12 +4,13 @@ import { messageOf } from '@/shared/api';
 import { usePolling } from '@/shared/lib';
 
 interface Props {
+  workflowId: number;
   phase: PhaseKey;
   onClose(): void;
 }
 
-export function PhaseSettingsPanel({ phase, onClose }: Props) {
-  const load = useCallback(() => getPhaseSettings(phase), [phase]);
+export function PhaseSettingsPanel({ workflowId, phase, onClose }: Props) {
+  const load = useCallback(() => getPhaseSettings(workflowId, phase), [workflowId, phase]);
   const { data, error } = usePolling(load, messageOf);
   const [result, setResult] = useState('');
 

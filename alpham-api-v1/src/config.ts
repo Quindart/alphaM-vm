@@ -11,6 +11,8 @@ export interface Config {
   hermesToken: string;
   deployerToken: string;
   adminEmails: string[];
+  encryptionKey: string | null;
+  aiApiUrl: string | undefined;
   releaseFile: string;
 }
 
@@ -46,6 +48,10 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error('PORT không hợp lệ');
   }
+  const encryptionKey = env.WORKFLOW_ENCRYPTION_KEY || null;
+  if (encryptionKey !== null && !/^[0-9a-f]{64}$/i.test(encryptionKey)) {
+    throw new Error('WORKFLOW_ENCRYPTION_KEY phải là 64 ký tự hex');
+  }
   return {
     port,
     databasePath: env.DATABASE_PATH!,
@@ -62,6 +68,8 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
       .split(',')
       .map((email) => email.trim().toLowerCase())
       .filter(Boolean),
+    encryptionKey,
+    aiApiUrl: env.AI_API_URL || undefined,
     releaseFile: env.RELEASE_FILE || 'release.json',
   };
 }

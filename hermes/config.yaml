@@ -1,7 +1,8 @@
-# setup.sh thay @CHANNEL@ và @REPO@ rồi ghi vào ~/.hermes/config.yaml
+# setup.sh và workflow-sync.py thay các giá trị @...@ rồi ghi vào profile Hermes của từng workflow
 model:
-  provider: anthropic
-  default: claude-sonnet-5-6
+  provider: "@PROVIDER@"
+  default: "@MODEL@"
+max_concurrent_sessions: 1
 agent:
   max_turns: 80
 terminal:

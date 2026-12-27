@@ -41,6 +41,15 @@ test('từ chối hai token nội bộ giống nhau và địa chỉ, PORT sai',
   }
 });
 
+test('khoá mã hoá không bắt buộc, sai dạng thì báo mà không in giá trị', () => {
+  assert.equal(loadConfig(valid).encryptionKey, null);
+  assert.equal(loadConfig({ ...valid, WORKFLOW_ENCRYPTION_KEY: 'AB'.repeat(32) }).encryptionKey, 'AB'.repeat(32));
+  assert.throws(
+    () => loadConfig({ ...valid, WORKFLOW_ENCRYPTION_KEY: 'ngan-secret' }),
+    (error: Error) => /WORKFLOW_ENCRYPTION_KEY/.test(error.message) && !/secret/.test(error.message),
+  );
+});
+
 test('đọc danh sách admin, không bắt buộc', () => {
   assert.deepEqual(loadConfig(valid).adminEmails, []);
   assert.deepEqual(loadConfig({ ...valid, ADMIN_EMAILS: ' An@Example.com, ,binh@example.com ' }).adminEmails, [
