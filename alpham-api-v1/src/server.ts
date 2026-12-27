@@ -25,6 +25,7 @@ const app = createApp({
   publicBaseUrl: config.publicBaseUrl,
   hermesToken: config.hermesToken,
   deployerToken: config.deployerToken,
+  adminEmails: config.adminEmails,
   release,
 });
 const server = app.listen(config.port, (error) => {

@@ -33,6 +33,7 @@ export async function start(t: TestContext) {
     publicBaseUrl: ORIGIN,
     hermesToken: 'hermes',
     deployerToken: 'deployer',
+    adminEmails: ['an@example.com'],
     release: { version: 'v2', feedbackIds: [1] },
     now: () => clock.now,
   });

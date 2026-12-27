@@ -2,14 +2,14 @@
 
 ## Mục đích
 
-AlphaM VM là todolist chạy trong máy ảo, có đăng nhập Google và luồng biến góp ý thành bản sửa: người dùng gửi góp ý, tin hiện ở Slack, Hermes sửa code và mở PR, người duyệt merge, máy ảo tự deploy.
+AlphaM VM chạy trong máy ảo, biến góp ý thành bản sửa: người dùng đăng nhập Google và gửi góp ý, tin hiện ở Slack, Hermes sửa code và mở PR, người duyệt merge, máy ảo tự deploy. App hiện roadmap 7 phase của luồng này và tiến độ từng góp ý.
 
-Dự án chạy song song với `vm-slack`, giữ mọi chức năng của nó. Khác biệt: có tài khoản, danh sách việc riêng từng người, code theo MVC và FSD, workflow theo spec-kit.
+Dự án chạy song song với `vm-slack`, giữ luồng góp ý của nó. Khác biệt: có tài khoản, roadmap thay cho danh sách việc (spec 002), code theo MVC và FSD, workflow theo spec-kit.
 
 ## Đối tượng người dùng
 
-- Người dùng app: đăng nhập bằng Google, quản lý việc của mình, gửi góp ý.
-- Chủ dự án: ra lệnh cho Hermes trong Slack, duyệt và merge PR, vận hành máy ảo bằng `vm.sh`.
+- Người dùng app: đăng nhập bằng Google, gửi góp ý, theo dõi góp ý của mình.
+- Chủ dự án (admin, khai báo ở `ADMIN_EMAILS`): xem mọi góp ý, config và key từng phase; ra lệnh cho Hermes trong Slack, duyệt và merge PR, vận hành máy ảo bằng `vm.sh`.
 
 ## Nguyên tắc
 
@@ -19,5 +19,6 @@ Dự án chạy song song với `vm-slack`, giữ mọi chức năng của nó. 
 
 ## Ngoài phạm vi
 
-- Vai trò admin, nhật ký thao tác, nhiều môi trường, trang quản trị góp ý, tự động merge.
+- Nhật ký thao tác, nhiều môi trường, tự động merge.
+- Để dành cho spec 003: tạo nhiều workflow và sửa key từ UI.
 - Chuyển dữ liệu từ vm-slack.

@@ -8,16 +8,16 @@ Tham khảo: <https://feature-sliced.design>.
 |---|---|---|---|
 | app | `src/app/` | Khởi động, chọn màn hình theo session, style toàn cục | `app.tsx`, `main.tsx` |
 | pages | `src/pages/` | Một màn hình đầy đủ | `home`, `login` |
-| widgets | `src/widgets/` | Khối UI lớn, có thể tự lấy dữ liệu | `todo-list`, `page-header`, `page-footer` |
-| features | `src/features/` | Một hành động của người dùng (động từ) | `add-todo`, `edit-todo`, `send-feedback`, `sign-in`, `sign-out` |
-| entities | `src/entities/` | Đối tượng nghiệp vụ (danh từ): kiểu, hàm gọi API | `todo`, `session` |
-| shared | `src/shared/` | Hạ tầng không biết nghiệp vụ | `api` |
+| widgets | `src/widgets/` | Khối UI lớn, có thể tự lấy dữ liệu | `workflow-roadmap`, `phase-settings`, `page-header`, `page-footer` |
+| features | `src/features/` | Một hành động của người dùng (động từ) | `send-feedback`, `sign-in`, `sign-out` |
+| entities | `src/entities/` | Đối tượng nghiệp vụ (danh từ): kiểu, hàm gọi API | `workflow`, `session` |
+| shared | `src/shared/` | Hạ tầng không biết nghiệp vụ | `api`, `lib` |
 
 ### Quy tắc import
 
 1. Chỉ import từ layer nằm dưới: `app → pages → widgets → features → entities → shared`.
 2. Không import ngang giữa hai slice cùng layer. Cần kết hợp thì ghép ở layer trên.
-3. Từ ngoài slice chỉ import qua `index.ts`: `@/entities/todo`, không phải `@/entities/todo/api/todo-api`.
+3. Từ ngoài slice chỉ import qua `index.ts`: `@/entities/workflow`, không phải `@/entities/workflow/api/workflow-api`.
 4. Trong một slice dùng đường dẫn tương đối, không đi vòng qua `index.ts` của chính nó.
 5. `shared` không có slice; import theo segment: `@/shared/api`.
 
@@ -43,3 +43,4 @@ Slice đặt tên kebab-case. Chỉ tạo segment khi cần:
 | Form hoặc nút thực hiện một hành động | `features/<động-từ-danh-từ>/` |
 | Khối màn hình tự lấy dữ liệu | `widgets/<tên>/` |
 | Client HTTP, xử lý envelope | `shared/api/` |
+| Hook hoặc hàm dùng chung, không biết nghiệp vụ | `shared/lib/` |

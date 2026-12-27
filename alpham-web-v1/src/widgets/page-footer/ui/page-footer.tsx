@@ -8,7 +8,7 @@ export function PageFooter({ children }: Props) {
   return (
     <footer>
       <div className="wrap">
-        <span>AlphaM VM · Việc cần làm</span>
+        <span>AlphaM VM · Workflow góp ý</span>
         {children}
       </div>
     </footer>

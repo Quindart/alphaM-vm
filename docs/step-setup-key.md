@@ -39,6 +39,7 @@ Sau khi đổi, `./vm.sh localhost` không đăng nhập được nữa vì app 
 |---|---|---|
 | `app.env` | `SLACK_FEEDBACK_CHANNEL_ID` | 2 |
 | `app.env` | `SLACK_FEEDBACK_BOT_TOKEN` | 3 |
+| `app.env` | `ADMIN_EMAILS`: email Google của admin, cách nhau bằng dấu phẩy. Admin đọc được mọi key trên web, nên bật xác minh hai bước cho các tài khoản này | |
 | `hermes.env` | `SLACK_ALLOWED_CHANNELS`, `SLACK_ALLOWED_USERS` | 2 |
 | `hermes.env` | `SLACK_BOT_TOKEN`, `SLACK_APP_TOKEN` | 4 |
 | `hermes.env` | Một trong `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, `OPENAI_API_KEY` | 7 |

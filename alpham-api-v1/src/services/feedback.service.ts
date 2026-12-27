@@ -3,6 +3,7 @@ import { invalidRequest } from '../errors.ts';
 import { transaction, type Db } from '../models/db.ts';
 import { findFeedback, insertFeedback, markFeedbackDone, type FeedbackInput } from '../models/feedback.model.ts';
 import { enqueue } from '../models/outbox.model.ts';
+import { failMergedReleases, markDeployed } from '../models/progress.model.ts';
 
 /** Dạng trả cho Hermes: cố ý không có thông tin tài khoản. */
 export type PublicFeedback = Schemas['Feedback'];
@@ -43,11 +44,19 @@ export function getFeedback(db: Db, id: number): PublicFeedback | undefined {
 export function completeFeedback(db: Db, ids: number[], version: string, now: number): string[] {
   return transaction(db, () => {
     const completed = ids.filter((id) => markFeedbackDone(db, id));
-    for (const id of completed) enqueue(db, id, `*${formatId(id)}* đã deploy · bản ${escapeSlack(version)}`, now);
+    for (const id of completed) {
+      markDeployed(db, id, now);
+      enqueue(db, id, `*${formatId(id)}* đã deploy · bản ${escapeSlack(version)}`, now);
+    }
     return completed.map(formatId);
   });
 }
 
+export const releaseFailedText = (id: number): string => `*${formatId(id)}* · build hoặc deploy lỗi`;
+
 export function reportFailedDeploy(db: Db, failedVersion: string, runningVersion: string, now: number): void {
-  enqueue(db, null, `Deploy bản ${escapeSlack(failedVersion)} thất bại. Đang chạy lại bản ${escapeSlack(runningVersion)}.`, now);
+  transaction(db, () => {
+    enqueue(db, null, `Deploy bản ${escapeSlack(failedVersion)} thất bại. Đang chạy lại bản ${escapeSlack(runningVersion)}.`, now);
+    for (const id of failMergedReleases(db, now)) enqueue(db, id, releaseFailedText(id), now);
+  });
 }

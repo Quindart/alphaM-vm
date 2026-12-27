@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { countFeedback } from '../src/models/feedback.model.ts';
 import { dataOf, start } from './start.ts';
 
 const DAY = 24 * 60 * 60_000;
@@ -15,7 +16,7 @@ test('đăng nhập Google tạo session dùng được', async (t) => {
   assert.match(raw, /HttpOnly/);
   assert.match(raw, /SameSite=Lax/);
   const session = await call('GET', '/api/v1/session', { cookie: cookieOf(response, 'alpham_vm_sid') });
-  assert.deepEqual(await dataOf(session), { id: 1, email: 'an@example.com', name: 'An' });
+  assert.deepEqual(await dataOf(session), { id: 1, email: 'an@example.com', name: 'An', isAdmin: true });
 });
 
 test('đăng nhập lại vẫn là tài khoản cũ', async (t) => {
@@ -24,7 +25,7 @@ test('đăng nhập lại vẫn là tài khoản cũ', async (t) => {
   await login('binh');
   const cookie = await login('an');
   assert.deepEqual(await dataOf(await call('GET', '/api/v1/session', { cookie })), {
-    id: 1, email: 'an@example.com', name: 'An',
+    id: 1, email: 'an@example.com', name: 'An', isAdmin: true,
   });
 });
 
@@ -96,11 +97,18 @@ test('database không chứa mã session dùng được', async (t) => {
 });
 
 test('chặn request ghi từ trang khác hoặc thiếu Origin', async (t) => {
-  const { call, login } = await start(t);
+  const { call, db, login } = await start(t);
   const cookie = await login();
   for (const origin of [null, 'https://evil.example', 'http://localhost:5173.evil.example']) {
-    const response = await call('POST', '/api/v1/todos', { cookie, origin, body: { title: 'A' } });
+    const response = await call('POST', '/api/v1/feedback', { cookie, origin, body: { message: 'A' } });
     assert.equal(response.status, 403);
   }
-  assert.deepEqual(await dataOf(await call('GET', '/api/v1/todos', { cookie })), []);
+  assert.equal(countFeedback(db), 0);
+});
+
+test('chỉ email trong danh sách mới là admin', async (t) => {
+  const { call, login } = await start(t);
+  const isAdmin = async (person: string) =>
+    ((await dataOf(await call('GET', '/api/v1/session', { cookie: await login(person) }))) as { isAdmin: boolean }).isAdmin;
+  assert.deepEqual([await isAdmin('an'), await isAdmin('binh')], [true, false]);
 });

@@ -10,6 +10,7 @@ export interface Config {
   slackChannelId: string;
   hermesToken: string;
   deployerToken: string;
+  adminEmails: string[];
   releaseFile: string;
 }
 
@@ -57,6 +58,10 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
     slackChannelId: env.SLACK_FEEDBACK_CHANNEL_ID!,
     hermesToken: env.INTERNAL_HERMES_TOKEN!,
     deployerToken: env.INTERNAL_DEPLOYER_TOKEN!,
+    adminEmails: (env.ADMIN_EMAILS ?? '')
+      .split(',')
+      .map((email) => email.trim().toLowerCase())
+      .filter(Boolean),
     releaseFile: env.RELEASE_FILE || 'release.json',
   };
 }

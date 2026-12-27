@@ -19,7 +19,6 @@ COMMANDS=(
   "localhost|Mở app của máy ảo ở http://localhost:5173 (Ctrl+C để dừng)"
   "feedback|20 góp ý mới nhất"
   "outbox|20 tin Slack mới nhất, kể cả tin đang kẹt"
-  "todos|Danh sách việc"
   "db|Gõ SQL trực tiếp (chỉ đọc)"
   "db-copy|Copy database mới về data/alpham-vm.db cho DBeaver"
   "log-app|Log app (Ctrl+C để thoát)"
@@ -27,6 +26,7 @@ COMMANDS=(
   "log-slack|Log tin Slack vào/ra của Hermes"
   "log-error|50 dòng lỗi gần nhất của Hermes"
   "log-deploy|Lịch sử deploy"
+  "log-sync|Log đồng bộ GitHub và config vào roadmap"
   "prs|Pull request và kết quả CI"
   "chat|Mở giao diện chat Hermes (TỐN PHÍ khi gửi tin)"
   "sessions|Các phiên Hermes đã làm"
@@ -48,20 +48,21 @@ run() {
         printf "App:            "; curl -fsS -m 5 http://127.0.0.1:3000/health || printf "KHÔNG CHẠY"; echo
         printf "Tự deploy:      "; systemctl is-active alpham-vm-deploy.timer
         printf "Token GitHub:   "; systemctl is-active github-token.timer
+        printf "Đồng bộ phase:  "; systemctl is-active workflow-sync.timer
         printf "Hermes:         "; runuser -u hermes -- env XDG_RUNTIME_DIR=/run/user/$(id -u hermes) systemctl --user is-active hermes-gateway
         printf "Tin Slack kẹt:  "; sqlite3 -readonly '"$DB"' "SELECT count(*) FROM outbox WHERE sent_at IS NULL"
         printf "Link công khai: "; docker ps -q -f name=gateway-cloudflared | grep -q . && echo "ĐANG BẬT" || echo "tắt"' ;;
     localhost) node scripts/localhost-proxy.ts "$(ip)" ;;
     feedback) sql "SELECT id, status, message, datetime(created_at/1000,'unixepoch','+7 hours') AS luc FROM feedback ORDER BY id DESC LIMIT 20" ;;
     outbox) sql "SELECT id, feedback_id AS fb, attempts AS loi, substr(replace(text,char(10),' '),1,60) AS tin, coalesce(datetime(sent_at/1000,'unixepoch','+7 hours'),'CHƯA GỬI') AS da_gui FROM outbox ORDER BY id DESC LIMIT 20" ;;
-    todos) sql "SELECT t.id, u.email, t.title, t.done, datetime(t.created_at/1000,'unixepoch','+7 hours') AS luc FROM todos t JOIN users u ON u.id = t.user_id ORDER BY t.id" ;;
-    db) echo "Bảng: users, sessions, todos, feedback, outbox. Thoát: .quit"; vm sqlite3 -readonly -box "$DB" ;;
+    db) echo "Bảng: users, sessions, feedback, feedback_progress, outbox. Thoát: .quit"; vm sqlite3 -readonly -box "$DB" ;;
     db-copy) ./scripts/db-copy.sh ;;
     log-app) vm docker logs -f --tail 100 alpham-vm-app-1 ;;
     log-hermes) vm tail -n 40 -f "$LOGS/agent.log" ;;
     log-slack) vm tail -n 40 -f "$LOGS/gateway.log" ;;
     log-error) vm tail -n 50 "$LOGS/errors.log" ;;
     log-deploy) vm sh -c 'journalctl -u alpham-vm-deploy --no-pager -o short-iso | grep "deploy.sh.*Deploy" | tail -30' ;;
+    log-sync) vm journalctl -u workflow-sync --no-pager -o short-iso -n 40 ;;
     prs) gh pr list -R "$REPO" --state all -L 10; echo; gh run list -R "$REPO" -L 5 ;;
     chat) hermes_cli --tui ;;
     sessions) hermes_cli sessions list ;;

@@ -60,6 +60,26 @@ const MIGRATIONS = [
      CONSTRAINT outbox_feedback_id_fkey FOREIGN KEY (feedback_id) REFERENCES feedback(id)
    );
    CREATE INDEX outbox_next_attempt_at_idx ON outbox (next_attempt_at) WHERE sent_at IS NULL;`,
+  `CREATE TABLE feedback_progress (
+     feedback_id INTEGER PRIMARY KEY,
+     hermes_started_at INTEGER,
+     pr_number INTEGER,
+     pr_url TEXT,
+     pr_state TEXT,
+     pr_opened_at INTEGER,
+     pr_closed_at INTEGER,
+     ci TEXT,
+     ci_at INTEGER,
+     release TEXT,
+     release_at INTEGER,
+     deployed_at INTEGER,
+     CONSTRAINT feedback_progress_feedback_id_fkey FOREIGN KEY (feedback_id) REFERENCES feedback(id),
+     CONSTRAINT feedback_progress_pr_state_check CHECK (pr_state IN ('open', 'closed', 'merged')),
+     CONSTRAINT feedback_progress_ci_check CHECK (ci IN ('running', 'success', 'failure')),
+     CONSTRAINT feedback_progress_release_check CHECK (release IN ('running', 'failure'))
+   );
+   CREATE INDEX feedback_user_id_idx ON feedback (user_id);
+   CREATE INDEX outbox_feedback_id_idx ON outbox (feedback_id);`,
 ];
 
 export function openDb(path: string): Db {

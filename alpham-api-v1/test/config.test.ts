@@ -40,3 +40,10 @@ test('từ chối hai token nội bộ giống nhau và địa chỉ, PORT sai',
     assert.throws(() => loadConfig({ ...valid, PUBLIC_BASE_URL }), /PUBLIC_BASE_URL/);
   }
 });
+
+test('đọc danh sách admin, không bắt buộc', () => {
+  assert.deepEqual(loadConfig(valid).adminEmails, []);
+  assert.deepEqual(loadConfig({ ...valid, ADMIN_EMAILS: ' An@Example.com, ,binh@example.com ' }).adminEmails, [
+    'an@example.com', 'binh@example.com',
+  ]);
+});

@@ -6,7 +6,7 @@ servers:
   - url: /
 tags:
   - name: auth
-  - name: todos
+  - name: workflow
   - name: feedback
   - name: internal
     description: Chỉ gọi được từ trong máy ảo. nginx chặn /internal ở link công khai.
@@ -84,79 +84,6 @@ paths:
         "403": { $ref: "#/components/responses/BadOrigin" }
         "500": { $ref: "#/components/responses/ServerError" }
 
-  /api/v1/todos:
-    get:
-      operationId: listTodos
-      tags: [todos]
-      summary: Việc của tài khoản, cũ nhất trước
-      security: [{ sessionCookie: [] }]
-      responses:
-        "200":
-          description: Danh sách việc
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/TodoListEnvelope" }
-        "401": { $ref: "#/components/responses/Unauthenticated" }
-        "500": { $ref: "#/components/responses/ServerError" }
-    post:
-      operationId: addTodo
-      tags: [todos]
-      summary: Thêm việc
-      security: [{ sessionCookie: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/NewTodo" }
-      responses:
-        "201":
-          description: Việc vừa thêm
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/TodoEnvelope" }
-        "400": { $ref: "#/components/responses/BadRequest" }
-        "401": { $ref: "#/components/responses/Unauthenticated" }
-        "403": { $ref: "#/components/responses/BadOrigin" }
-        "413": { $ref: "#/components/responses/TooLarge" }
-        "500": { $ref: "#/components/responses/ServerError" }
-
-  /api/v1/todos/{id}:
-    parameters:
-      - $ref: "#/components/parameters/Id"
-    patch:
-      operationId: updateTodo
-      tags: [todos]
-      summary: Sửa tên hoặc trạng thái, trường không gửi thì giữ nguyên
-      security: [{ sessionCookie: [] }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: "#/components/schemas/TodoChanges" }
-      responses:
-        "200":
-          description: Việc sau khi sửa
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/TodoEnvelope" }
-        "400": { $ref: "#/components/responses/BadRequest" }
-        "401": { $ref: "#/components/responses/Unauthenticated" }
-        "403": { $ref: "#/components/responses/BadOrigin" }
-        "404": { $ref: "#/components/responses/NotFound" }
-        "413": { $ref: "#/components/responses/TooLarge" }
-        "500": { $ref: "#/components/responses/ServerError" }
-    delete:
-      operationId: deleteTodo
-      tags: [todos]
-      summary: Xoá việc
-      security: [{ sessionCookie: [] }]
-      responses:
-        "204": { description: Đã xoá }
-        "401": { $ref: "#/components/responses/Unauthenticated" }
-        "403": { $ref: "#/components/responses/BadOrigin" }
-        "404": { $ref: "#/components/responses/NotFound" }
-        "500": { $ref: "#/components/responses/ServerError" }
-
   /api/v1/feedback:
     post:
       operationId: sendFeedback
@@ -181,6 +108,42 @@ paths:
         "429": { $ref: "#/components/responses/RateLimited" }
         "500": { $ref: "#/components/responses/ServerError" }
 
+  /api/v1/workflow:
+    get:
+      operationId: getWorkflow
+      tags: [workflow]
+      summary: Roadmap 7 phase. Admin thấy mọi góp ý, người khác chỉ thấy góp ý của mình.
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200":
+          description: Roadmap và 50 góp ý mới nhất
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/WorkflowEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /api/v1/workflow-phases/{phase}/settings:
+    parameters:
+      - name: phase
+        in: path
+        required: true
+        schema: { $ref: "#/components/schemas/PhaseKey" }
+    get:
+      operationId: getPhaseSettings
+      tags: [workflow]
+      summary: Config và key nguyên giá trị của một phase. Người không phải admin nhận 404.
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200":
+          description: Config của phase
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PhaseSettingsEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
   /internal/feedback/{id}:
     parameters:
       - $ref: "#/components/parameters/Id"
@@ -197,6 +160,38 @@ paths:
               schema: { $ref: "#/components/schemas/Feedback" }
         "401": { $ref: "#/components/responses/InternalError" }
         "404": { $ref: "#/components/responses/InternalError" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /internal/feedback/{id}/fixes:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    post:
+      operationId: reportFixStarted
+      tags: [internal]
+      summary: Hermes báo bắt đầu sửa. Gọi lại nhiều lần không báo trùng.
+      security: [{ hermesToken: [] }]
+      responses:
+        "204": { description: Đã ghi nhận }
+        "401": { $ref: "#/components/responses/InternalError" }
+        "404": { $ref: "#/components/responses/InternalError" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+  /internal/workflow-snapshots:
+    post:
+      operationId: reportWorkflowSnapshot
+      tags: [internal]
+      summary: Dịch vụ đồng bộ gửi trạng thái GitHub và config từng phase
+      security: [{ deployerToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/WorkflowSnapshot" }
+      responses:
+        "204": { description: Đã ghi nhận }
+        "400": { $ref: "#/components/responses/InternalError" }
+        "401": { $ref: "#/components/responses/InternalError" }
+        "413": { $ref: "#/components/responses/InternalError" }
         "500": { $ref: "#/components/responses/InternalError" }
 
   /internal/releases:
@@ -318,11 +313,12 @@ components:
     User:
       type: object
       additionalProperties: false
-      required: [id, email, name]
+      required: [id, email, name, isAdmin]
       properties:
         id: { type: integer, minimum: 1 }
         email: { type: string }
         name: { type: string }
+        isAdmin: { type: boolean }
     UserEnvelope:
       type: object
       additionalProperties: false
@@ -330,46 +326,6 @@ components:
       properties:
         success: { type: boolean, const: true }
         data: { $ref: "#/components/schemas/User" }
-    TodoTitle:
-      type: string
-      description: Độ dài tính sau khi bỏ khoảng trắng ở hai đầu
-      minLength: 1
-      maxLength: 200
-    Todo:
-      type: object
-      additionalProperties: false
-      required: [id, title, done]
-      properties:
-        id: { type: integer, minimum: 1 }
-        title: { $ref: "#/components/schemas/TodoTitle" }
-        done: { type: boolean }
-    TodoEnvelope:
-      type: object
-      additionalProperties: false
-      required: [success, data]
-      properties:
-        success: { type: boolean, const: true }
-        data: { $ref: "#/components/schemas/Todo" }
-    TodoListEnvelope:
-      type: object
-      additionalProperties: false
-      required: [success, data]
-      properties:
-        success: { type: boolean, const: true }
-        data:
-          type: array
-          items: { $ref: "#/components/schemas/Todo" }
-    NewTodo:
-      type: object
-      required: [title]
-      properties:
-        title: { $ref: "#/components/schemas/TodoTitle" }
-    TodoChanges:
-      type: object
-      minProperties: 1
-      properties:
-        title: { $ref: "#/components/schemas/TodoTitle" }
-        done: { type: boolean }
     FeedbackId:
       type: string
       pattern: "^FB-[1-9][0-9]*$"
@@ -403,6 +359,115 @@ components:
         appVersion: { type: string }
         status: { type: string, enum: [pending, notified, done] }
         createdAt: { type: string, format: date-time }
+    PhaseKey:
+      type: string
+      enum: [received, notified, fix, checks, review, deploy, result]
+    PhaseStatus:
+      type: string
+      enum: [waiting, running, done, failed, stopped]
+    PhaseProgress:
+      type: object
+      additionalProperties: false
+      required: [key, status, at]
+      properties:
+        key: { $ref: "#/components/schemas/PhaseKey" }
+        status: { $ref: "#/components/schemas/PhaseStatus" }
+        at: { type: [string, "null"], format: date-time, description: "Lúc đạt trạng thái, null nếu không rõ" }
+    FeedbackProgress:
+      type: object
+      additionalProperties: false
+      required: [id, message, createdAt, prUrl, currentPhase, phases]
+      properties:
+        id: { $ref: "#/components/schemas/FeedbackId" }
+        message: { type: string }
+        createdAt: { type: string, format: date-time }
+        prUrl: { type: [string, "null"] }
+        currentPhase:
+          description: null khi đã xong cả 7 phase
+          oneOf:
+            - $ref: "#/components/schemas/PhaseKey"
+            - type: "null"
+        phases:
+          type: array
+          items: { $ref: "#/components/schemas/PhaseProgress" }
+    Workflow:
+      type: object
+      additionalProperties: false
+      required: [updatedAt, phases, completed, feedback]
+      properties:
+        updatedAt: { type: [string, "null"], format: date-time, description: "Lần đọc GitHub thành công gần nhất" }
+        phases:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            required: [key, count]
+            properties:
+              key: { $ref: "#/components/schemas/PhaseKey" }
+              count: { type: integer, minimum: 0 }
+        completed: { type: integer, minimum: 0 }
+        feedback:
+          type: array
+          items: { $ref: "#/components/schemas/FeedbackProgress" }
+    WorkflowEnvelope:
+      type: object
+      additionalProperties: false
+      required: [success, data]
+      properties:
+        success: { type: boolean, const: true }
+        data: { $ref: "#/components/schemas/Workflow" }
+    Setting:
+      type: object
+      additionalProperties: false
+      required: [name, value, secret]
+      properties:
+        name: { type: string }
+        value: { type: string }
+        secret: { type: boolean }
+    PhaseSettings:
+      type: object
+      additionalProperties: false
+      required: [syncedAt, settings]
+      properties:
+        syncedAt: { type: [string, "null"], format: date-time, description: "null khi app chưa nhận config từ lúc khởi động" }
+        settings:
+          type: array
+          items: { $ref: "#/components/schemas/Setting" }
+    PhaseSettingsEnvelope:
+      type: object
+      additionalProperties: false
+      required: [success, data]
+      properties:
+        success: { type: boolean, const: true }
+        data: { $ref: "#/components/schemas/PhaseSettings" }
+    PullSnapshot:
+      type: object
+      required: [feedbackId, number, url, state, ci, build]
+      properties:
+        feedbackId: { type: integer, minimum: 1 }
+        number: { type: integer, minimum: 1 }
+        url: { type: string, pattern: "^https://github\\.com/" }
+        state: { type: string, enum: [open, closed, merged] }
+        ci: { type: [string, "null"], enum: [running, success, failure, null] }
+        build: { type: [string, "null"], enum: [running, success, failure, null] }
+    WorkflowSnapshot:
+      type: object
+      required: [settings, pulls]
+      properties:
+        settings:
+          type: array
+          items:
+            type: object
+            required: [phase, name, value, secret]
+            properties:
+              phase: { $ref: "#/components/schemas/PhaseKey" }
+              name: { type: string }
+              value: { type: string }
+              secret: { type: boolean }
+        pulls:
+          description: null khi không đọc được GitHub
+          type: [array, "null"]
+          items: { $ref: "#/components/schemas/PullSnapshot" }
     ReleaseReport:
       oneOf:
         - type: object

@@ -10,7 +10,7 @@ const redirect = (res: Reply<'googleCallback'>, url: string): void => {
   res.status(302).location(url).end();
 };
 
-export function createAuthController(auth: AuthService, publicBaseUrl: string) {
+export function createAuthController(auth: AuthService, publicBaseUrl: string, isAdmin: (email: string) => boolean) {
   const sessionCookie = cookieOptions(publicBaseUrl);
   const oauthCookie = cookieOptions(publicBaseUrl, OAUTH_COOKIE_PATH);
 
@@ -48,7 +48,8 @@ export function createAuthController(auth: AuthService, publicBaseUrl: string) {
     },
 
     show(_req: Request, res: Reply<'getSession'>) {
-      res.json(ok(res.locals.user));
+      const { user } = res.locals;
+      res.json(ok({ ...user, isAdmin: isAdmin(user.email) }));
     },
 
     logout(_req: Request, res: Reply<'deleteSession'>) {

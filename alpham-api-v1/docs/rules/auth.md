@@ -8,6 +8,12 @@ Viết lại từ flow Go của alphaM (`backend/api/internal/auth`).
 4. Tạo hoặc cập nhật user theo `google_sub` (không theo email), tạo session, đặt cookie `alpham_vm_sid`.
 5. Lỗi → `/?login_error=<cancelled|invalid_state|email_not_verified|failed>`.
 
+## Admin
+
+- Admin là user có email nằm trong `ADMIN_EMAILS` (cách nhau bằng dấu phẩy, không phân biệt hoa thường). Google đã xác minh email lúc đăng nhập.
+- Quyền được kiểm tra ở mỗi request qua `requireAdmin`, không lưu vào session hay database. Đổi danh sách rồi chạy `./vm.sh apply` là có hiệu lực, không cần đăng xuất.
+- Người không phải admin nhận 404.
+
 ## Ràng buộc
 
 - Database chỉ lưu SHA-256 của mã session. Token của Google không được lưu.

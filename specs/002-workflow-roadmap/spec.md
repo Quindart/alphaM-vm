@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: User description: "Bỏ toàn bộ flow todo, thay bằng flow cấu hình workflow. Xem được config và API key ở mỗi phase, key hiện nguyên giá trị. Hiển thị roadmap toàn bộ phase, gửi thông báo Slack, phase tự cập nhật. Tài khoản của chủ dự án là admin."
 
