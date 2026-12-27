@@ -55,6 +55,15 @@ Mặc định Hermes bỏ qua tin do bot gửi. Vì vậy góp ý mới **không
 
 Hermes chỉ nghe người có trong `SLACK_ALLOWED_USERS`, ở kênh trong `SLACK_ALLOWED_CHANNELS`. Tin nhắn riêng đã bị tắt.
 
+## Nhiều workflow
+
+Admin tạo workflow trên web: nhập tên, channel và hai token Hermes, app thử key rồi lưu. Ô để trống dùng chung với workflow mặc định. Mỗi workflow cần một Slack app Hermes riêng; form có sẵn manifest.
+
+- Key nằm trong database ở dạng mã hoá. Khoá là `WORKFLOW_ENCRYPTION_KEY` trong `env/app.env`: hãy sao lưu, mất khoá thì phải nhập lại key.
+- Workflow mặc định được nhập từ `env/` đúng một lần. Sau đó sửa trên web; sửa key Slack, Hermes, AI trong `env/` không còn tác dụng.
+- `workflow-sync` ghi cấu hình vào Hermes mỗi phút: workflow mặc định ở `~/.hermes`, workflow khác ở `~/.hermes/profiles/w<id>`. Không sửa tay các file này.
+- Mỗi lúc Hermes chỉ chạy một lượt. Ra lệnh khi nó đang bận thì nó báo đã đạt giới hạn, hãy nhắn lại sau.
+
 ## Vì sao tin không bị mất
 
 App không gửi thẳng lên Slack mà ghi vào bảng `outbox` trước:
@@ -70,7 +79,7 @@ App không gửi thẳng lên Slack mà ghi vào bảng `outbox` trước:
 
 Trong thread của góp ý, Feedback Bot báo thêm: Hermes bắt đầu sửa, đã mở PR, CI thất bại, chờ người duyệt merge, đã merge, PR bị đóng, build hoặc deploy lỗi. Tin chỉ gửi khi trạng thái đổi.
 
-Các mốc PR, CI và merge do `workflow-sync` trong máy ảo đọc từ GitHub mỗi phút, nên trễ tối đa khoảng 2 phút. Chỉ PR có nhánh `fix/FB-<số>` nằm trong chính repo này được tính. Dịch vụ này cũng gửi config và key vào app để admin xem ở từng phase; app chỉ giữ chúng trong RAM.
+Các mốc PR, CI và merge do `workflow-sync` trong máy ảo đọc từ GitHub mỗi phút, nên trễ tối đa khoảng 2 phút. Chỉ PR có nhánh `fix/FB-<số>` nằm trong chính repo này được tính. Dịch vụ này cũng gửi config GitHub và deploy vào app để admin xem ở từng phase; app chỉ giữ chúng trong RAM.
 
 Trạng thái góp ý: `pending` (chưa lên Slack) → `notified` (đã lên Slack) → `done` (đã deploy).
 
@@ -83,8 +92,9 @@ Trạng thái góp ý: `pending` (chưa lên Slack) → `notified` (đã lên Sl
 | Hermes nhận lệnh nhưng không ra PR | `./vm.sh log-hermes` và `./vm.sh log-error` |
 | Đã merge mà chưa báo deploy | `./vm.sh prs` xem build xong chưa, `./vm.sh log-deploy` xem deploy, và tiêu đề commit có mã FB không |
 | Roadmap không đổi, hoặc admin thấy "Đang chờ máy ảo gửi config" | `./vm.sh status` xem "Đồng bộ phase", rồi `./vm.sh log-sync`. App phải là bản có roadmap |
+| Workflow "Đang áp dụng" quá 3 phút hoặc "Lỗi" | `./vm.sh log-sync`, rồi `./vm.sh log-slack`. Kiểm tra bot Hermes đã được mời vào channel |
 | Kênh báo "Deploy bản ... thất bại" | Bản mới không qua health check, app đã quay về bản cũ. Góp ý đã merge mà chưa deploy cũng có tin lỗi trong thread |
 
-Sửa key trong `env/` xong thì chạy `./vm.sh apply` để áp dụng. Lệnh này cần `deploy/` và `hermes/` không còn thay đổi chưa commit.
+Sửa key GitHub, Google hoặc deploy trong `env/` xong thì chạy `./vm.sh apply` để áp dụng. Lệnh này cần `deploy/` và `hermes/` không còn thay đổi chưa commit.
 
 Cách tạo hai Slack app và lấy token: [step-setup-key.md](step-setup-key.md).

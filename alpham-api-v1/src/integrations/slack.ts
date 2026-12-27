@@ -6,16 +6,21 @@ export class SlackError extends Error {
   }
 }
 
-/** Gửi tin và trả về ts của tin đó. */
-export type PostMessage = (text: string, threadTs: string | null) => Promise<string>;
+export interface SlackTarget {
+  token: string;
+  channel: string;
+}
 
-export function createSlack(options: { apiUrl: string; token: string; channel: string }): PostMessage {
-  return async (text, threadTs) => {
-    const response = await fetch(`${options.apiUrl}/chat.postMessage`, {
+/** Gửi tin và trả về ts của tin đó. */
+export type PostMessage = (target: SlackTarget, text: string, threadTs: string | null) => Promise<string>;
+
+export function createSlack(apiUrl: string): PostMessage {
+  return async ({ token, channel }, text, threadTs) => {
+    const response = await fetch(`${apiUrl}/chat.postMessage`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json; charset=utf-8', authorization: `Bearer ${options.token}` },
+      headers: { 'content-type': 'application/json; charset=utf-8', authorization: `Bearer ${token}` },
       body: JSON.stringify({
-        channel: options.channel,
+        channel,
         text,
         unfurl_links: false,
         unfurl_media: false,

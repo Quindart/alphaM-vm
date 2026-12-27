@@ -24,8 +24,11 @@ async function fakeSlack(t: TestContext, replies: Reply[]) {
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
   t.after(() => server.close());
   const apiUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api`;
-  return { calls, post: createSlack({ apiUrl, token: 'secret', channel: 'C1' }) };
+  return { calls, post: createSlack(apiUrl) };
 }
+
+const target = (workflowId: number | null) =>
+  workflowId === 2 ? { token: 'secret-2', channel: 'C2' } : { token: 'secret', channel: 'C1' };
 
 const openWithUser = () => {
   const db = openDb(':memory:');
@@ -38,7 +41,7 @@ const input = { message: 'Hỏng', userId: 1, page: '/', appVersion: 'v1' };
 test('gửi feedback rồi báo deploy trong cùng thread', async (t) => {
   const { calls, post } = await fakeSlack(t, [{ body: { ok: true, ts: '1.1' } }, { body: { ok: true, ts: '2.2' } }]);
   const db = openWithUser();
-  const notifier = createNotifier(db, post, () => 0);
+  const notifier = createNotifier(db, post, target, () => 0);
   createFeedback(db, input, 0);
   await notifier.tick();
   completeFeedback(db, [1], 'v2', 0);
@@ -60,7 +63,7 @@ test('Slack lỗi thì giữ pending và gửi lại khi tới hạn', async (t)
   ]);
   const db = openWithUser();
   let time = 0;
-  const notifier = createNotifier(db, post, () => time);
+  const notifier = createNotifier(db, post, target, () => time);
   createFeedback(db, input, 0);
   await notifier.tick();
   assert.equal(getFeedback(db, 1)?.status, 'pending');
@@ -74,14 +77,38 @@ test('Slack lỗi thì giữ pending và gửi lại khi tới hạn', async (t)
 
 test('đọc Retry-After khi bị giới hạn tần suất', async (t) => {
   const { post } = await fakeSlack(t, [{ status: 429, headers: { 'retry-after': '30' }, body: {} }]);
-  await assert.rejects(post('x', null), (error: SlackError) => error.retryAfterMs === 30_000);
+  await assert.rejects(post(target(null), 'x', null), (error: SlackError) => error.retryAfterMs === 30_000);
 });
 
 test('hai lần tick chồng nhau không gửi trùng', async (t) => {
   const { calls, post } = await fakeSlack(t, [{ body: { ok: true, ts: '1.1' } }]);
   const db = openWithUser();
-  const notifier = createNotifier(db, post, () => 0);
+  const notifier = createNotifier(db, post, target, () => 0);
   createFeedback(db, input, 0);
   await Promise.all([notifier.tick(), notifier.tick()]);
   assert.equal(calls.length, 1);
+});
+
+test('tin đi theo workflow của góp ý, channel lỗi không chặn channel khác', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const { calls, post } = await fakeSlack(t, [{ body: { ok: false, error: 'not_in_channel' } }, { body: { ok: true, ts: '1.1' } }]);
+  const db = openWithUser();
+  db.prepare("INSERT INTO workflows (name, created_at, updated_at) VALUES ('Khác', 0, 0)").run();
+  const notifier = createNotifier(db, post, target, () => 0);
+  createFeedback(db, input, 0);
+  createFeedback(db, { ...input, workflowId: 2 }, 0);
+  await notifier.tick();
+  assert.deepEqual(calls.map(({ auth, body }) => [auth, body.channel]), [['Bearer secret', 'C1'], ['Bearer secret-2', 'C2']]);
+  assert.equal(getFeedback(db, 2)?.status, 'notified');
+});
+
+test('workflow chưa có cấu hình dùng được thì tin chờ, không mất', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  const { calls, post } = await fakeSlack(t, []);
+  const db = openWithUser();
+  const notifier = createNotifier(db, post, () => null, () => 0);
+  createFeedback(db, input, 0);
+  await notifier.tick();
+  assert.equal(calls.length, 0);
+  assert.equal(getFeedback(db, 1)?.status, 'pending');
 });

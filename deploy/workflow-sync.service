@@ -6,4 +6,4 @@ Wants=network-online.target
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/python3 /opt/alpham-vm/current/deploy/workflow-sync.py
-TimeoutStartSec=50
+TimeoutStartSec=120

@@ -5,10 +5,12 @@ export type Schemas = components['schemas'];
 
 export class ApiError extends Error {
   readonly code: string;
-  constructor(code: string, message: string) {
+  readonly fields: Record<string, string>;
+  constructor(code: string, message: string, fields: Record<string, string> = {}) {
     super(message);
     this.name = 'ApiError';
     this.code = code;
+    this.fields = fields;
   }
 }
 
@@ -32,7 +34,7 @@ async function send<T>(call: Promise<Result<T>>): Promise<T | undefined> {
   if (response.ok) return data;
   const details = (error as Partial<Schemas['ErrorEnvelope']> | undefined)?.error;
   if (response.status === 401) onUnauthenticated();
-  throw new ApiError(details?.code ?? 'UNKNOWN', details?.message ?? 'Có lỗi xảy ra, hãy thử lại');
+  throw new ApiError(details?.code ?? 'UNKNOWN', details?.message ?? 'Có lỗi xảy ra, hãy thử lại', details?.fields);
 }
 
 export async function unwrap<T>(call: Promise<Result<{ success: true; data: T }>>): Promise<T> {

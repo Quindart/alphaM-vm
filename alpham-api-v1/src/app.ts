@@ -1,6 +1,8 @@
 import { fileURLToPath } from 'node:url';
 import express, { type Express } from 'express';
+import type { Checker } from './integrations/checker.ts';
 import type { Google } from './integrations/google.ts';
+import type { SlackTarget } from './integrations/slack.ts';
 import { errorHandler } from './middlewares/error-handler.ts';
 import type { Db } from './models/db.ts';
 import type { Release } from './release.ts';
@@ -13,6 +15,9 @@ export interface AppOptions {
   hermesToken: string;
   deployerToken: string;
   adminEmails: string[];
+  encryptionKey: string | null;
+  slackDefaults: SlackTarget;
+  checker: Checker;
   release: Release;
   now?: () => number;
 }

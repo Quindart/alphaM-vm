@@ -1,18 +1,20 @@
-import type { ReactNode } from 'react';
-import { getWorkflow, PHASE_NAMES, type PhaseKey } from '@/entities/workflow';
+import { useCallback, type ReactNode } from 'react';
+import { getRoadmap, PHASE_NAMES, type PhaseKey } from '@/entities/workflow';
 import { messageOf } from '@/shared/api';
 import { formatTime, usePolling } from '@/shared/lib';
 import { FeedbackItem } from './feedback-item.tsx';
 
 interface Props {
+  workflowId: number;
   refreshKey: number;
   selected: PhaseKey | null;
   onSelect?: (phase: PhaseKey) => void;
   children?: ReactNode;
 }
 
-export function WorkflowRoadmap({ refreshKey, selected, onSelect, children }: Props) {
-  const { data, error } = usePolling(getWorkflow, messageOf, refreshKey);
+export function WorkflowRoadmap({ workflowId, refreshKey, selected, onSelect, children }: Props) {
+  const load = useCallback(() => getRoadmap(workflowId), [workflowId]);
+  const { data, error } = usePolling(load, messageOf, refreshKey);
 
   return (
     <>

@@ -107,15 +107,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/workflow": {
+    "/api/v1/workflows": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Roadmap 7 phase. Admin thấy mọi góp ý, người khác chỉ thấy góp ý của mình. */
+        /** Admin thấy mọi workflow kèm trạng thái. Người khác thấy workflow đang bật hoặc có góp ý của mình. */
+        get: operations["listWorkflows"];
+        put?: never;
+        /** Thử key rồi tạo workflow. Lỗi từng ô nằm trong error.fields. */
+        post: operations["createWorkflow"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workflows/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        /** Cấu hình nguyên giá trị. Ô trống nghĩa là dùng của workflow mặc định. */
         get: operations["getWorkflow"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Sửa, tắt hoặc bật workflow. Trường không gửi thì giữ nguyên. */
+        patch: operations["updateWorkflow"];
+        trace?: never;
+    };
+    "/api/v1/workflows/{id}/roadmap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        /** Roadmap 7 phase. Admin thấy mọi góp ý, người khác chỉ thấy góp ý của mình. */
+        get: operations["getRoadmap"];
         put?: never;
         post?: never;
         delete?: never;
@@ -124,11 +164,12 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/workflow-phases/{phase}/settings": {
+    "/api/v1/workflows/{id}/phases/{phase}/settings": {
         parameters: {
             query?: never;
             header?: never;
             path: {
+                id: components["parameters"]["Id"];
                 phase: components["schemas"]["PhaseKey"];
             };
             cookie?: never;
@@ -181,6 +222,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/internal/workflow-configs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dịch vụ đồng bộ lấy cấu hình đã kế thừa để ghi vào Hermes */
+        get: operations["listWorkflowConfigs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/internal/workflow-snapshots": {
         parameters: {
             query?: never;
@@ -226,6 +284,10 @@ export interface components {
                 code: string;
                 /** @description Thông báo tiếng Việt, hiện thẳng cho người dùng */
                 message: string;
+                /** @description Lỗi theo từng ô của form */
+                fields?: {
+                    [key: string]: string;
+                };
             };
         };
         InternalError: {
@@ -255,6 +317,8 @@ export interface components {
             message: string;
             /** @description Đường dẫn trang đang mở, dài hơn 200 ký tự thì bị cắt */
             page?: string;
+            /** @description Thiếu thì vào workflow mặc định */
+            workflowId?: number;
         };
         FeedbackReceiptEnvelope: {
             /** @constant */
@@ -296,7 +360,7 @@ export interface components {
             currentPhase: components["schemas"]["PhaseKey"] | null;
             phases: components["schemas"]["PhaseProgress"][];
         };
-        Workflow: {
+        Roadmap: {
             /**
              * Format: date-time
              * @description Lần đọc GitHub thành công gần nhất
@@ -309,10 +373,70 @@ export interface components {
             completed: number;
             feedback: components["schemas"]["FeedbackProgress"][];
         };
-        WorkflowEnvelope: {
+        RoadmapEnvelope: {
             /** @constant */
             success: true;
-            data: components["schemas"]["Workflow"];
+            data: components["schemas"]["Roadmap"];
+        };
+        WorkflowConfig: {
+            channelId: string;
+            hermesBotToken: string;
+            hermesAppToken: string;
+            feedbackBotToken: string;
+            /** @description ID người dùng Slack, cách nhau bằng dấu phẩy */
+            allowedUsers: string;
+            /** @enum {string} */
+            provider: "anthropic" | "openrouter" | "openai" | "";
+            model: string;
+            apiKey: string;
+        };
+        /** @enum {string} */
+        WorkflowStatus: "pending" | "ready" | "failed" | "disabled";
+        Workflow: {
+            id: number;
+            name: string;
+            isDefault: boolean;
+            enabled: boolean;
+            /** @description null với người không phải admin */
+            status: components["schemas"]["WorkflowStatus"] | null;
+            error: string | null;
+        };
+        WorkflowListEnvelope: {
+            /** @constant */
+            success: true;
+            data: components["schemas"]["Workflow"][];
+        };
+        WorkflowDetail: {
+            workflow: components["schemas"]["Workflow"];
+            /** @description null khi chưa có cấu hình hoặc không giải mã được */
+            config: components["schemas"]["WorkflowConfig"] | null;
+        };
+        WorkflowDetailEnvelope: {
+            /** @constant */
+            success: true;
+            data: components["schemas"]["WorkflowDetail"];
+        };
+        WorkflowInput: {
+            name?: string;
+            enabled?: boolean;
+            channelId?: string;
+            hermesBotToken?: string;
+            hermesAppToken?: string;
+            feedbackBotToken?: string;
+            allowedUsers?: string;
+            /** @enum {string} */
+            provider?: "anthropic" | "openrouter" | "openai" | "";
+            model?: string;
+            apiKey?: string;
+        };
+        WorkflowConfigs: {
+            workflows: {
+                id: number;
+                isDefault: boolean;
+                enabled: boolean;
+                revision: string;
+                config: components["schemas"]["WorkflowConfig"];
+            }[];
         };
         Setting: {
             name: string;
@@ -352,6 +476,13 @@ export interface components {
             }[];
             /** @description null khi không đọc được GitHub */
             pulls: components["schemas"]["PullSnapshot"][] | null;
+            /** @description Kết quả áp dụng cấu hình vào Hermes. Chỉ gồm workflow đã có kết quả. */
+            workflows?: components["schemas"]["WorkflowResult"][];
+        };
+        WorkflowResult: {
+            id: number;
+            revision: string;
+            error: string | null;
         };
         ReleaseReport: {
             /** @constant */
@@ -604,11 +735,122 @@ export interface operations {
             500: components["responses"]["ServerError"];
         };
     };
-    getWorkflow: {
+    listWorkflows: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Danh sách workflow, mặc định đứng đầu */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowListEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    createWorkflow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkflowInput"];
+            };
+        };
+        responses: {
+            /** @description Workflow vừa tạo */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowDetailEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["BadOrigin"];
+            404: components["responses"]["NotFound"];
+            413: components["responses"]["TooLarge"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    getWorkflow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Workflow */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowDetailEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    updateWorkflow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkflowInput"];
+            };
+        };
+        responses: {
+            /** @description Workflow sau khi sửa */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowDetailEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["BadOrigin"];
+            404: components["responses"]["NotFound"];
+            413: components["responses"]["TooLarge"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    getRoadmap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
             cookie?: never;
         };
         requestBody?: never;
@@ -619,10 +861,11 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["WorkflowEnvelope"];
+                    "application/json": components["schemas"]["RoadmapEnvelope"];
                 };
             };
             401: components["responses"]["Unauthenticated"];
+            404: components["responses"]["NotFound"];
             500: components["responses"]["ServerError"];
         };
     };
@@ -631,6 +874,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
+                id: components["parameters"]["Id"];
                 phase: components["schemas"]["PhaseKey"];
             };
             cookie?: never;
@@ -696,6 +940,28 @@ export interface operations {
             };
             401: components["responses"]["InternalError"];
             404: components["responses"]["InternalError"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    listWorkflowConfigs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cấu hình của các workflow dùng được */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowConfigs"];
+                };
+            };
+            401: components["responses"]["InternalError"];
             500: components["responses"]["InternalError"];
         };
     };

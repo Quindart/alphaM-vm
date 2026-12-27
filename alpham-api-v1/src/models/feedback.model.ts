@@ -1,11 +1,13 @@
 import type { Schemas } from '../api.ts';
 import type { Db } from './db.ts';
+import { DEFAULT_WORKFLOW_ID } from './workflow.model.ts';
 
 export interface FeedbackInput {
   userId: number;
   message: string;
   page: string;
   appVersion: string;
+  workflowId?: number;
 }
 
 export interface FeedbackRecord {
@@ -19,8 +21,8 @@ export interface FeedbackRecord {
 
 export function insertFeedback(db: Db, input: FeedbackInput, now: number): number {
   const { lastInsertRowid } = db
-    .prepare('INSERT INTO feedback (user_id, message, page, app_version, created_at) VALUES (?, ?, ?, ?, ?)')
-    .run(input.userId, input.message, input.page, input.appVersion, now);
+    .prepare('INSERT INTO feedback (user_id, message, page, app_version, workflow_id, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+    .run(input.userId, input.message, input.page, input.appVersion, input.workflowId ?? DEFAULT_WORKFLOW_ID, now);
   return Number(lastInsertRowid);
 }
 

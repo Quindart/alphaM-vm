@@ -55,7 +55,7 @@ run() {
     localhost) node scripts/localhost-proxy.ts "$(ip)" ;;
     feedback) sql "SELECT id, status, message, datetime(created_at/1000,'unixepoch','+7 hours') AS luc FROM feedback ORDER BY id DESC LIMIT 20" ;;
     outbox) sql "SELECT id, feedback_id AS fb, attempts AS loi, substr(replace(text,char(10),' '),1,60) AS tin, coalesce(datetime(sent_at/1000,'unixepoch','+7 hours'),'CHƯA GỬI') AS da_gui FROM outbox ORDER BY id DESC LIMIT 20" ;;
-    db) echo "Bảng: users, sessions, feedback, feedback_progress, outbox. Thoát: .quit"; vm sqlite3 -readonly -box "$DB" ;;
+    db) echo "Bảng: users, sessions, workflows, feedback, feedback_progress, outbox. Thoát: .quit"; vm sqlite3 -readonly -box "$DB" ;;
     db-copy) ./scripts/db-copy.sh ;;
     log-app) vm docker logs -f --tail 100 alpham-vm-app-1 ;;
     log-hermes) vm tail -n 40 -f "$LOGS/agent.log" ;;

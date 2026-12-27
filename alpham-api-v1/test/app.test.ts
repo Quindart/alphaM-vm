@@ -12,7 +12,9 @@ import { dataOf, start } from './start.ts';
 test('mọi API roadmap và góp ý đều cần đăng nhập', async (t) => {
   const { call } = await start(t);
   for (const [method, path] of [
-    ['GET', '/api/v1/workflow'], ['GET', '/api/v1/workflow-phases/fix/settings'], ['POST', '/api/v1/feedback'],
+    ['GET', '/api/v1/workflows'], ['POST', '/api/v1/workflows'], ['GET', '/api/v1/workflows/1'],
+    ['PATCH', '/api/v1/workflows/1'], ['GET', '/api/v1/workflows/1/roadmap'], ['GET', '/api/v1/workflows/1/phases/fix/settings'],
+    ['POST', '/api/v1/feedback'],
   ] as const) {
     assert.equal((await call(method, path, { cookie: 'alpham_vm_sid=sai' })).status, 401, `${method} ${path}`);
   }

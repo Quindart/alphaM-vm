@@ -7,6 +7,7 @@ export interface OutboxItem {
   text: string;
   attempts: number;
   threadTs: string | null;
+  workflowId: number | null;
 }
 
 const BASE_DELAY_MS = 5_000;
@@ -20,7 +21,7 @@ export function enqueue(db: Db, feedbackId: number | null, text: string, now: nu
 export function nextDue(db: Db, now: number): OutboxItem | undefined {
   const row = db
     .prepare(
-      `SELECT o.id, o.feedback_id AS feedbackId, o.text, o.attempts, f.slack_ts AS threadTs
+      `SELECT o.id, o.feedback_id AS feedbackId, o.text, o.attempts, f.slack_ts AS threadTs, f.workflow_id AS workflowId
        FROM outbox o LEFT JOIN feedback f ON f.id = o.feedback_id
        WHERE o.sent_at IS NULL AND o.next_attempt_at <= ?
          AND NOT EXISTS (

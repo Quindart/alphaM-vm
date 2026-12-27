@@ -80,6 +80,20 @@ const MIGRATIONS = [
    );
    CREATE INDEX feedback_user_id_idx ON feedback (user_id);
    CREATE INDEX outbox_feedback_id_idx ON outbox (feedback_id);`,
+  `CREATE TABLE workflows (
+     id INTEGER PRIMARY KEY AUTOINCREMENT,
+     name TEXT NOT NULL,
+     enabled INTEGER NOT NULL DEFAULT 1,
+     config TEXT,
+     applied_revision TEXT,
+     apply_error TEXT,
+     created_at INTEGER NOT NULL,
+     updated_at INTEGER NOT NULL,
+     CONSTRAINT workflows_name_key UNIQUE (name)
+   );
+   INSERT INTO workflows (id, name, created_at, updated_at) VALUES (1, 'Góp ý chung', unixepoch() * 1000, unixepoch() * 1000);
+   ALTER TABLE feedback ADD COLUMN workflow_id INTEGER CONSTRAINT feedback_workflow_id_fkey REFERENCES workflows(id);
+   CREATE INDEX feedback_workflow_id_idx ON feedback (workflow_id);`,
 ];
 
 export function openDb(path: string): Db {
