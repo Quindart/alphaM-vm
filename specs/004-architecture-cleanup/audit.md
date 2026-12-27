@@ -28,6 +28,7 @@ Kiểm tra ngày 2026-12-27 trên `main`, đối chiếu với `AGENTS.md`, `doc
 | T3 | Tool | Tên repo viết cứng | `vm.sh`: `REPO=Quindart/alphaM-vm`, đã có `GITHUB_REPO` trong `env/github-app.env` | Constitution II |
 | T4 | Tool | Một script làm hai việc: đọc GitHub và ghi cấu hình Hermes | `deploy/workflow-sync.py`, 281 dòng | Constitution I |
 | T5 | Tool | Danh sách file `env` lặp hai lần trong cùng script | `deploy/vm-up.sh` | Constitution II |
+| B9 | Backend | Bảng `todos` còn trong database dù code đã bỏ từ 002; đang có 0 dòng trên máy ảo | `models/db.ts` | Chủ dự án yêu cầu xoá |
 | B8 | Backend | Route import `app.ts`; controller import `release.ts` và middleware (tìm thấy khi viết `check-layers`) | `routes.ts`, `internal.controller.ts`, `auth.controller.ts` | Như B2 |
 
 B3, B4, T1, T2 và T4 phát sinh hoặc nặng thêm ở đợt 002 và 003.
@@ -36,7 +37,6 @@ B3, B4, T1, T2 và T4 phát sinh hoặc nặng thêm ở đợt 002 và 003.
 
 | Mục | Lý do |
 |---|---|
-| Bảng `todos` trong database | Rule cấm xoá bảng, để quay lại được bản app cũ |
 | Cổng 3000 xuất hiện ở nhiều file hạ tầng | Là hợp đồng cố định giữa image, compose và nginx; gom lại cần thêm bước sinh file |
 | Manifest Slack của Hermes có ở `env/` và web | Hai nơi dùng khác nhau, đã có test giữ khớp |
 | Test hạ tầng nằm trong `alpham-api-v1/test/` | Dùng chung bộ chạy test; tách ra phải thêm một workspace |
@@ -52,6 +52,7 @@ B3, B4, T1, T2 và T4 phát sinh hoặc nặng thêm ở đợt 002 và 003.
 | B5 | `google.ts` tự khai báo `GoogleAccount` |
 | B6 | `alpham-api-v1/scripts/check-layers.ts`, chạy trong `npm run lint`, có test cho từng tầng |
 | B7 | Viết lại bảng tầng trong `architecture.md` |
+| B9 | Migration `DROP TABLE todos`; rule trong `database.md` đổi thành xoá theo hai bước |
 | F1 | `entities/feedback` |
 | F2 | Biến `--text`, `--shadow` |
 | F3 | Đổi sang tên slice đang có |
@@ -61,4 +62,4 @@ B3, B4, T1, T2 và T4 phát sinh hoặc nặng thêm ở đợt 002 và 003.
 | T4 | `deploy/workflow_sync/` gồm năm file theo việc |
 | T5 | `ENV_FILES` trong `vm-up.sh` |
 
-Test đạt: API từ 93 lên 124, web giữ 43. `api.spec.yaml` và migration không đổi. SC-005 (một góp ý thật đi hết 7 phase) chỉ kiểm tra được sau khi áp dụng lên máy ảo.
+Test đạt: API từ 93 lên 125, web giữ 43. `api.spec.yaml` không đổi; database chỉ bớt bảng `todos`. SC-005 (một góp ý thật đi hết 7 phase) chỉ kiểm tra được sau khi áp dụng lên máy ảo.

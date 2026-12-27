@@ -6,11 +6,11 @@
 
 **Status**: Approved
 
-**Input**: User description: "Kiểm tra kiến trúc frontend, backend và tool đang đúng chưa, chỉnh sửa lại cho đúng"
+**Input**: User description: "Kiểm tra kiến trúc frontend, backend và tool đang đúng chưa, chỉnh sửa lại cho đúng". Bổ sung khi duyệt: "xoá toàn bộ bảng todolist"
 
 **Issue**: Không có (yêu cầu trực tiếp)
 
-**Supersedes**: None
+**Supersedes**: 002-workflow-roadmap (FR-001)
 
 **Superseded by**: None
 
@@ -67,7 +67,7 @@ Người bảo trì cần sửa phần triển khai, Hermes hoặc script vận 
 
 - Sửa cho đúng rule mà làm đổi hành vi → không sửa trong đợt này, ghi lại để quyết định riêng.
 - Rule trong tài liệu sai so với thực tế hợp lý → sửa tài liệu, không bẻ code theo.
-- Bảng dữ liệu cũ không còn dùng → giữ nguyên, vì bản app cũ phải chạy được với dữ liệu mới.
+- Bảng `todos` không còn code nào dùng từ 002 và đang trống → xoá; bản app liền trước vẫn chạy được với dữ liệu mới.
 - PR của Hermes đang mở → bước kiểm tra mới không được làm nó thất bại nếu code đúng rule.
 
 ## Requirements *(mandatory)*
@@ -75,7 +75,7 @@ Người bảo trì cần sửa phần triển khai, Hermes hoặc script vận 
 ### Functional Requirements
 
 - **FR-001**: Mọi mục "Cần sửa" trong audit.md MUST được xử lý hoặc có lý do giữ lại.
-- **FR-002**: Đợt này MUST không đổi hành vi người dùng thấy, API, tin Slack, cấu trúc dữ liệu hay file cấu hình của người vận hành.
+- **FR-002**: Đợt này MUST không đổi hành vi người dùng thấy, API, tin Slack hay file cấu hình của người vận hành. Cấu trúc dữ liệu chỉ đổi theo FR-010.
 - **FR-003**: Backend MUST có kiểm tra tự động cho quy tắc giữa các tầng, tương đương mức frontend đang có.
 - **FR-004**: Script vận hành và triển khai MUST được kiểm tra tự động ở mỗi PR.
 - **FR-005**: Thông báo của các kiểm tra MUST nêu file và rule bị vi phạm.
@@ -84,13 +84,15 @@ Người bảo trì cần sửa phần triển khai, Hermes hoặc script vận 
 - **FR-008**: Mỗi giá trị cấu hình của tool MUST có đúng một nguồn.
 - **FR-009**: Test hiện có MUST tiếp tục đạt mà không nới lỏng kiểm tra nào; chỉ được sửa cách gọi khi cấu trúc bên trong thay đổi.
 
+- **FR-010**: System MUST không còn chức năng và nơi lưu trữ todo; tài khoản, góp ý và workflow giữ nguyên.
+
 ## Success Criteria *(mandatory)*
 
 ### Measurable Outcomes
 
 - **SC-001**: 100% mục "Cần sửa" trong audit.md được đóng.
 - **SC-002**: Mỗi rule giữa các tầng backend có ít nhất một ví dụ vi phạm bị kiểm tra chặn lại.
-- **SC-003**: Không có thay đổi nào trong hợp đồng API và cấu trúc dữ liệu.
+- **SC-003**: Không có thay đổi nào trong hợp đồng API; cấu trúc dữ liệu chỉ bớt bảng `todos`.
 - **SC-004**: Số test đạt không giảm so với trước đợt này.
 - **SC-005**: Một góp ý thật đi hết 7 phase sau khi áp dụng.
 

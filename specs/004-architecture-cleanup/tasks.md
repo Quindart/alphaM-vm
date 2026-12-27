@@ -21,7 +21,11 @@
 - [X] T009 [US2] Viết `scripts/lint-tools.sh`, sửa lỗi nó tìm ra, chạy trong `.github/workflows/ci.yml` và `scripts/setup.sh` (T2)
 - [X] T010 [US3] Viết `docs/rules/tooling.md`, dẫn tới từ root `AGENTS.md` (T1)
 
-## Phase 4: Polish
+## Phase 4: Xoá bảng todos
+
+- [X] T012 [US1] Viết test nâng cấp trong `alpham-api-v1/test/feedback.test.ts`, thêm migration trong `alpham-api-v1/src/models/db.ts`, sửa rule trong `alpham-api-v1/docs/rules/database.md` (B9)
+
+## Phase 5: Polish
 
 - [X] T011 Ghi kết quả từng mục vào `specs/004-architecture-cleanup/audit.md`; chạy `npm run lint && npm test && npm run build && npm run lint:tools`
 

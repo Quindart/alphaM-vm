@@ -20,7 +20,7 @@ test('mọi API roadmap và góp ý đều cần đăng nhập', async (t) => {
   }
 });
 
-test('không còn API todo, dữ liệu cũ vẫn nằm trong database', async (t) => {
+test('không còn API todo và bảng todos', async (t) => {
   const { app, db } = await start(t);
   const server = app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
@@ -28,7 +28,7 @@ test('không còn API todo, dữ liệu cũ vẫn nằm trong database', async (
   const { port } = server.address() as AddressInfo;
   const response = await fetch(`http://127.0.0.1:${port}/api/v1/todos`, { headers: { connection: 'close' } });
   assert.equal(response.status, 404);
-  assert.deepEqual(db.prepare('SELECT * FROM todos').all(), []);
+  assert.deepEqual(db.prepare("SELECT name FROM sqlite_master WHERE name LIKE '%todo%'").all(), []);
 });
 
 test('nhận góp ý, từ chối nội dung trống và chặn từ lần thứ 6 của từng tài khoản', async (t) => {

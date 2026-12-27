@@ -94,6 +94,7 @@ const MIGRATIONS = [
    INSERT INTO workflows (id, name, created_at, updated_at) VALUES (1, 'Góp ý chung', unixepoch() * 1000, unixepoch() * 1000);
    ALTER TABLE feedback ADD COLUMN workflow_id INTEGER CONSTRAINT feedback_workflow_id_fkey REFERENCES workflows(id);
    CREATE INDEX feedback_workflow_id_idx ON feedback (workflow_id);`,
+  'DROP TABLE todos;',
 ];
 
 export function openDb(path: string): Db {
