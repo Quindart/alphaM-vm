@@ -12,7 +12,7 @@ export function Disclosure({ title, children }: Props) {
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
         {title}
       </button>
-      {open && children}
+      {open && <div>{children}</div>}
     </div>
   );
 }

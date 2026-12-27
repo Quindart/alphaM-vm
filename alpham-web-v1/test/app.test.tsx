@@ -190,6 +190,16 @@ test('kéo bằng chuột thì di chuyển mà không mở chi tiết, bấm th�
   expect(screen.getByRole('complementary', { name: 'Chi tiết: Báo Slack' })).toBeTruthy();
 });
 
+test('phần chi tiết nằm cạnh cả sơ đồ lẫn danh sách góp ý', async () => {
+  const user = await open();
+  await user.click(canvas().getByRole('button', { name: /^Báo Slack/ }));
+  const side = screen.getByRole('complementary').closest('.view')!;
+  const main = side.querySelector('.view-main')!;
+  expect(main.contains(screen.getByRole('region', { name: 'Sơ đồ workflow' }))).toBe(true);
+  expect(main.contains(screen.getByRole('region', { name: 'Góp ý đang xử lý' }))).toBe(true);
+  expect(main.contains(screen.getByRole('complementary'))).toBe(false);
+});
+
 test('trình duyệt không cho lưu thì sơ đồ vẫn dùng được', async () => {
   const blocked = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
     throw new Error('đầy');

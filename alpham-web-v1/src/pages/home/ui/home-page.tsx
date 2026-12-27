@@ -158,36 +158,30 @@ function WorkflowView({ version, phase, workflow, isAdmin, onSelect, onDirtyChan
     if (runId) top.current?.scrollIntoView?.({ block: 'nearest', behavior: isMotionOff() ? 'auto' : 'smooth' });
   }, [runId]);
 
+  const choose = (id: string) => setRun({ id, replay: (run?.replay ?? 0) + 1 });
+
   return (
-    <>
-      <div ref={top} className="run-slot">
-        {item && (
-          <FeedbackRun
-            key={item.id}
-            item={item}
-            isAdmin={isAdmin}
-            onReplay={() => setRun({ id: item.id, replay: (run?.replay ?? 0) + 1 })}
-            onClose={() => setRun(null)}
-          />
-        )}
-      </div>
-      <div className="work">
+    <div className="view">
+      <div className="view-main">
+        <div ref={top} className="run-slot">
+          {item && <FeedbackRun key={item.id} item={item} isAdmin={isAdmin} onReplay={() => choose(item.id)} onClose={() => setRun(null)} />}
+        </div>
         <WorkflowCanvas workflowId={workflow.id} roadmap={roadmap} selected={phase} run={item} replay={run?.replay ?? 0} onSelect={onSelect} />
-        {phase && (
-          <motion.div className="details-slot" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22, ease: 'easeOut' }}>
-            <PhaseDetails
-              key={phase}
-              workflow={workflow}
-              phase={phase}
-              isAdmin={isAdmin}
-              onClose={() => onSelect(null)}
-              onDirtyChange={onDirtyChange}
-              onSaved={onSaved}
-            />
-          </motion.div>
-        )}
+        <FeedbackList roadmap={roadmap} error={error} isAdmin={isAdmin} selectedId={item?.id ?? null} onSelect={choose} />
       </div>
-      <FeedbackList roadmap={roadmap} error={error} isAdmin={isAdmin} selectedId={item?.id ?? null} onSelect={(id) => setRun({ id, replay: (run?.replay ?? 0) + 1 })} />
-    </>
+      {phase && (
+        <motion.div className="details-slot" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22, ease: 'easeOut' }}>
+          <PhaseDetails
+            key={phase}
+            workflow={workflow}
+            phase={phase}
+            isAdmin={isAdmin}
+            onClose={() => onSelect(null)}
+            onDirtyChange={onDirtyChange}
+            onSaved={onSaved}
+          />
+        </motion.div>
+      )}
+    </div>
   );
 }

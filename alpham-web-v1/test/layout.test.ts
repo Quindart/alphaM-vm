@@ -18,3 +18,9 @@ test('màu chỉ khai báo ở biến, trang nền trắng', () => {
 test('có kiểu cho giảm chuyển động', () => {
   expect(css).toMatch(/prefers-reduced-motion/);
 });
+
+test('phần chi tiết chiếm hết chiều cao bên phải, dính theo khi cuộn; điện thoại thì phủ toàn màn hình', () => {
+  const [wide, narrow] = css.split('@media (max-width: 860px)');
+  expect(wide).toMatch(/\.details-slot \{[^}]*position: sticky;[^}]*height: calc\(100dvh - var\(--header\)\);/);
+  expect(narrow).toMatch(/\.details-slot \{[^}]*position: fixed; inset: 0;/);
+});

@@ -198,6 +198,14 @@ test('lỗi ở ô không có trong bước vẫn được nói rõ', async () =
   expect((await panel.findByRole('alert')).textContent).toContain('bot Hermes chưa được mời');
 });
 
+test('nút trong mục mở rộng không bị vẽ như tiêu đề của mục', async () => {
+  const user = await open();
+  await user.click(node(/^Hermes sửa/));
+  await user.click(screen.getByText('Cấu hình và API key'));
+  const button = await screen.findByRole('button', { name: 'Sửa cấu hình' });
+  expect(button.matches('.disclosure > button')).toBe(false);
+});
+
 test('bước dùng chung thì chỉ xem', async () => {
   const user = await open();
   await user.click(node(/^Cập nhật app/));

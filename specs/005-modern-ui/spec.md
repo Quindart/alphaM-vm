@@ -130,6 +130,7 @@ Bấm vào một góp ý thì sơ đồ chạy lại đường đi của riêng 
 - **FR-006**: System MUST có Hoàn tác, Sắp xếp lại và Về mặc định.
 - **FR-007**: System MUST nhớ cách sắp xếp theo từng workflow trên trình duyệt đang dùng; không chia sẻ cho người khác.
 - **FR-008**: Chọn node MUST mở phần chi tiết gồm: việc diễn ra, xong khi nào, nếu có trục trặc thì sao, và cấu hình của node đó; admin sửa được phần thuộc workflow, phần dùng chung chỉ xem.
+- **FR-021**: Trên màn hình rộng, phần chi tiết MUST chiếm hết chiều cao bên phải, cạnh cả sơ đồ lẫn danh sách, và đứng yên khi cuộn trang; trên màn hình hẹp thì phủ toàn màn hình.
 - **FR-009**: System MUST hỏi lại khi rời node có thay đổi chưa lưu.
 - **FR-010**: Mọi màn hình MUST dùng nền trắng và một màu nhấn xanh lá; xanh dương chỉ dùng cho trạng thái đang chạy. Nền trắng thay màu nền của FB-1.
 - **FR-011**: Danh sách MUST tên là "Góp ý đang xử lý", tách mục "Đã hoàn thành" thu gọn, có nhãn trạng thái bằng lời, thời gian tương đối và chi tiết từng phase.
