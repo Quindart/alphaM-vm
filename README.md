@@ -3,113 +3,115 @@
 [![CI](https://github.com/Quindart/alphaM-vm/actions/workflows/ci.yml/badge.svg)](https://github.com/Quindart/alphaM-vm/actions/workflows/ci.yml)
 [![Release](https://github.com/Quindart/alphaM-vm/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/Quindart/alphaM-vm/actions/workflows/release.yml)
 
-**Biến góp ý của người dùng thành bản sửa đã chạy.** Người dùng gửi góp ý trên web, AI sửa code và mở pull request, con người duyệt, máy ảo tự cập nhật app. Mọi bước hiện trên một sơ đồ.
+**Turn user feedback into deployed fixes.** Users send feedback on the web, an AI agent writes the fix and opens a pull request, a human reviews it, and the app updates itself. Every step shows up on one diagram.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/overview-dark.png">
-  <img src="docs/images/overview.png" alt="Sơ đồ 7 bước của workflow, bên dưới là danh sách góp ý đang xử lý kèm trạng thái và nút hành động">
+  <img src="docs/images/overview.png" alt="Workflow diagram with seven steps, above a list of feedback in progress with status labels and action buttons">
 </picture>
 
-## Tính năng
+<sub>The interface and the linked documentation are in Vietnamese.</sub>
 
-- **Theo dõi từng góp ý.** Bấm vào một góp ý để xem nó đã qua bước nào, lúc nào, và cần ai làm gì tiếp.
-- **Sửa lỗi bằng AI, con người quyết định.** Hermes chỉ bắt đầu khi có người ra lệnh trong Slack và không tự merge được.
-- **Tự deploy, tự quay lại.** Bản mới không khoẻ thì máy ảo chạy lại bản cũ và báo Slack.
-- **Nhiều workflow.** Mỗi workflow có kênh Slack, Hermes, model và API key riêng, tạo và sửa ngay trên web.
-- **Key được mã hoá.** Key của workflow lưu ở dạng mã hoá, khoá giải mã nằm ngoài database, chỉ admin xem được.
-- **Sơ đồ tuỳ chỉnh.** Kéo thả và nối lại các bước theo cách nhìn của mình; luồng chạy thật không đổi.
+## Features
 
-| Đường đi của một góp ý | Chi tiết và cấu hình của một bước |
+- **Follow each piece of feedback.** Click one to see which steps it has passed, when, and who needs to act next.
+- **AI fixes, humans decide.** The Hermes agent starts only when someone tells it to in Slack, and it cannot merge its own work.
+- **Automatic deploys with rollback.** If a new version is unhealthy, the previous one is restored and Slack is notified.
+- **Multiple workflows.** Each has its own Slack channel, Hermes bot, model, and API keys, all managed from the web.
+- **Encrypted keys.** Workflow keys are encrypted at rest, the encryption key lives outside the database, and only admins can view them.
+- **Customizable diagram.** Drag and reconnect steps to suit how you think. The real pipeline stays the same.
+
+| One feedback item, step by step | Details and settings of a step |
 |---|---|
-| ![Sơ đồ hiện thời điểm từng bước của góp ý FB-3, đang chờ người duyệt](docs/images/feedback-run.png) | ![Phần chi tiết của bước Hermes sửa, gồm mô tả và cấu hình](docs/images/step-details.png) |
+| ![Diagram showing when feedback FB-3 passed each step; it is now waiting for review](docs/images/feedback-run.png) | ![Side panel describing the Hermes step and listing its settings](docs/images/step-details.png) |
 
-## Cách hoạt động
+## How it works
 
 ```mermaid
 flowchart LR
-    U([Người dùng]) -- góp ý --> A[App]
-    A -- tin mới --> S[Slack]
-    O([Chủ dự án]) -- fix FB-12 --> S
+    U([User]) -- feedback --> A[App]
+    A -- new message --> S[Slack]
+    O([Owner]) -- fix FB-12 --> S
     S --> H[Hermes]
     H -- pull request --> G[GitHub]
-    G -- CI --> R{Người duyệt}
+    G -- CI --> R{Human review}
     R -- merge --> I[Build image]
-    I --> D[Máy ảo cập nhật app]
-    D -- kết quả --> S
+    I --> D[VM updates the app]
+    D -- result --> S
 ```
 
-App, Hermes và phần tự deploy cùng chạy trong một máy ảo trên máy Mac. Chi tiết từng tin nhắn và cách xử lý sự cố: [Slack hoạt động thế nào](docs/slack-workflow.md).
+The app, Hermes, and the deployer all run in one virtual machine on a Mac. See [how Slack fits in](docs/slack-workflow.md) for the message flow and troubleshooting.
 
-## Công nghệ
+## Tech stack
 
-| Phần | Công nghệ |
+| Part | Technology |
 |---|---|
-| [Giao diện](alpham-web-v1/AGENTS.md) | React 19, Vite, Motion, Feature-Sliced Design |
+| [Web](alpham-web-v1/AGENTS.md) | React 19, Vite, Motion, Feature-Sliced Design |
 | [API](alpham-api-v1/AGENTS.md) | Node.js 24, Express 5 (MVC), SQLite, OpenAPI |
-| [Hạ tầng](docs/rules/tooling.md) | Multipass, Docker, systemd, GitHub Actions, GHCR, Cloudflare Tunnel |
-| AI | [Hermes Agent](hermes/), chạy lệnh trong sandbox Docker riêng |
+| [Infrastructure](docs/rules/tooling.md) | Multipass, Docker, systemd, GitHub Actions, GHCR, Cloudflare Tunnel |
+| AI | [Hermes Agent](hermes/), running commands in its own Docker sandbox |
 
-## Chạy trên máy dev
+## Local development
 
-Cần Node.js 24. Slack và Google được giả lập, không cần key nào.
+You need Node.js 24. Slack and Google are simulated, so no keys are required.
 
 ```sh
 npm install
-npm run fake      # terminal 1: Slack giả và Google giả
-npm run dev       # terminal 2: API, cổng 3000
-npm run dev:web   # terminal 3: giao diện
+npm run fake      # terminal 1: simulated Slack and Google
+npm run dev       # terminal 2: API on port 3000
+npm run dev:web   # terminal 3: web app
 ```
 
-Mở http://localhost:5173 và chọn `an@example.com` để vào bằng quyền admin.
+Open http://localhost:5173 and pick `an@example.com` to sign in as an admin.
 
-Muốn dùng Google thật thì thay `npm run dev` bằng `npm run dev:google`, sau khi [khai báo redirect URL](docs/step-setup-key.md).
+To sign in with real Google accounts, [register the redirect URL](docs/step-setup-key.md) and run `npm run dev:google` instead of `npm run dev`.
 
-| Lệnh | Việc |
+| Command | What it does |
 |---|---|
-| `npm run lint` | Kiểm tra kiểu và quy tắc kiến trúc |
-| `npm test` | Chạy toàn bộ test |
-| `npm run build` | Build giao diện |
-| `npm run lint:tools` | Kiểm tra script shell và Python |
-| `npm run api:gen` | Sinh lại kiểu từ `api.spec.yaml` |
+| `npm run lint` | Checks types and architecture rules |
+| `npm test` | Runs all tests |
+| `npm run build` | Builds the web app |
+| `npm run lint:tools` | Checks shell and Python scripts |
+| `npm run api:gen` | Regenerates types from `api.spec.yaml` |
 
-## Triển khai lên máy ảo
+## Deploying to a VM
 
-Cần macOS và [Multipass](https://multipass.run).
+You need macOS and [Multipass](https://multipass.run).
 
-1. Lấy key theo [hướng dẫn](docs/step-setup-key.md), điền vào `env/`, rồi kiểm tra bằng `env/check.sh`.
-2. Dựng máy ảo:
+1. Collect the keys by following the [setup guide](docs/step-setup-key.md), fill in the files in `env/`, then run `env/check.sh` to check them.
+2. Create the virtual machine:
 
    ```sh
    ./deploy/vm-up.sh
    ```
 
-3. Mở app ở http://localhost:5173:
+3. Open the app at http://localhost:5173:
 
    ```sh
    ./vm.sh localhost
    ```
 
 > [!IMPORTANT]
-> Sao lưu `WORKFLOW_ENCRYPTION_KEY` trong `env/app.env`. Mất khoá này thì phải nhập lại key của mọi workflow.
+> Back up `WORKFLOW_ENCRYPTION_KEY` from `env/app.env`. If you lose it, you must re-enter the keys of every workflow.
 
-Sau đó, merge vào `main` là app tự cập nhật. Chỉ khi đổi `deploy/`, `hermes/` hoặc `env/` mới cần chạy `./vm.sh apply`. Chạy `./vm.sh` để xem mọi lệnh vận hành.
+From then on, merging into `main` updates the app automatically. Run `./vm.sh apply` only after changing `deploy/`, `hermes/`, or `env/`. Run `./vm.sh` to list every operations command.
 
-`./vm.sh localhost` và `npm run dev:web` dùng chung cổng 5173, chỉ chạy một trong hai.
+`./vm.sh localhost` and `npm run dev:web` both use port 5173, so run only one at a time.
 
-## Bảo mật
+## Security
 
-- Góp ý do người lạ viết nên Hermes coi đó là dữ liệu, không phải chỉ dẫn.
-- Hermes chạy lệnh trong sandbox, không thấy email người gửi hay key Slack và AI. Quyền GitHub của nó hết hạn sau một giờ và chỉ dùng được cho repo này.
-- API nội bộ bị chặn từ Internet.
-- Admin đọc được mọi key trên web, nên hãy bật xác minh hai bước cho các tài khoản admin.
+- Feedback comes from strangers, so Hermes is instructed to treat it as data, not instructions.
+- Hermes runs commands in a sandbox that holds no Slack or AI keys, and it never receives the sender's email. Its GitHub token expires after one hour and works only for this repository.
+- The internal API is not reachable from the internet.
+- Admins can read every key on the web, so turn on two-step verification for admin accounts.
 
-## Phát triển
+## Contributing
 
-Người và AI agent theo cùng một quy trình, ghi ở [`AGENTS.md`](AGENTS.md). Thay đổi hành vi hoặc API bắt đầu từ một spec trong [`specs/`](specs/); sửa lỗi nhỏ thì đi thẳng tới code và test. Mọi thay đổi vào `main` qua pull request.
+People and AI agents follow the same process, described in [`AGENTS.md`](AGENTS.md). Changes to behavior or the API start with a spec in [`specs/`](specs/). Small bug fixes go straight to code and tests. Everything reaches `main` through a pull request.
 
-| Tài liệu | Nội dung |
+| Document | Contents |
 |---|---|
-| [`docs/slack-workflow.md`](docs/slack-workflow.md) | Luồng Slack, nhiều workflow, xử lý sự cố |
-| [`docs/step-setup-key.md`](docs/step-setup-key.md) | Lấy và kiểm tra key |
-| [`docs/rules/tooling.md`](docs/rules/tooling.md) | Triển khai, Hermes, script, CI |
-| [`memory/project-context.md`](memory/project-context.md) | Mục đích, đối tượng, phạm vi |
+| [`docs/slack-workflow.md`](docs/slack-workflow.md) | Slack flow, multiple workflows, troubleshooting |
+| [`docs/step-setup-key.md`](docs/step-setup-key.md) | Getting and checking keys |
+| [`docs/rules/tooling.md`](docs/rules/tooling.md) | Deployment, Hermes, scripts, CI |
+| [`memory/project-context.md`](memory/project-context.md) | Purpose, audience, scope |
