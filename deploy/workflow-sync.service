@@ -1,6 +1,6 @@
 [Unit]
 Description=Đồng bộ trạng thái GitHub và config workflow vào app
-After=network-online.target alpham-vm-deploy.service
+After=network-online.target
 Wants=network-online.target
 
 [Service]
