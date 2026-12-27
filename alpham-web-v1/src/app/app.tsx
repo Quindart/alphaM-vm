@@ -27,12 +27,12 @@ export function App() {
     return () => setUnauthenticatedHandler(() => {});
   }, [load, showLogin]);
 
-  if (state.status === 'loading') return <p className="card status" role="status">Đang tải…</p>;
+  if (state.status === 'loading') return <p className="notice" role="status">Đang tải…</p>;
   if (state.status === 'failed') {
     return (
       <section className="card">
         <p role="alert">{state.message}</p>
-        <button type="button" onClick={() => void load()}>
+        <button type="button" className="btn primary" onClick={() => void load()}>
           Thử lại
         </button>
       </section>

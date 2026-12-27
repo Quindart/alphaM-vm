@@ -18,10 +18,10 @@ export function SignInCard({ errorCode }: Props) {
     <section className="card">
       <h2>Đăng nhập</h2>
       <p>Dùng tài khoản Google để gửi và theo dõi góp ý của bạn.</p>
-      <a className="button-link" href="/api/v1/auth/google/login">
+      <a className="btn primary wide" href="/api/v1/auth/google/login">
         Tiếp tục với Google
       </a>
-      <p id="error" role="alert">{errorCode === null ? '' : messageFor(errorCode)}</p>
+      <p className="error" role="alert">{errorCode === null ? '' : messageFor(errorCode)}</p>
     </section>
   );
 }

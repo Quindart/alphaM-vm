@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { updateWorkflow, type Workflow } from '@/entities/workflow';
 import { messageOf } from '@/shared/api';
+import { tip } from '@/shared/ui';
 
 interface Props {
   workflow: Workflow;
@@ -26,7 +27,7 @@ export function ToggleWorkflowButton({ workflow, onChanged }: Props) {
 
   return (
     <>
-      <button type="button" className="quiet" disabled={busy} onClick={() => void toggle()}>
+      <button type="button" className="btn" disabled={busy} onClick={() => void toggle()} {...tip(workflow.enabled ? 'Ngừng nhận góp ý mới, giữ lại lịch sử' : 'Nhận góp ý trở lại')}>
         {workflow.enabled ? 'Tắt workflow' : 'Bật workflow'}
       </button>
       {error && <span className="error" role="alert">{error}</span>}
