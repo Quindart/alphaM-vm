@@ -19,6 +19,9 @@ export function SignInCard({ errorCode }: Props) {
       <h2>Đăng nhập</h2>
       <p>Dùng tài khoản Google để gửi và theo dõi góp ý của bạn.</p>
       <a className="btn primary wide" href="/api/v1/auth/google/login">
+        <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18.4 6A8.8 8.8 0 1 0 20.8 12H12" />
+        </svg>
         Tiếp tục với Google
       </a>
       <p className="error" role="alert">{errorCode === null ? '' : messageFor(errorCode)}</p>
