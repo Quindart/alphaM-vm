@@ -460,3 +460,10 @@ test('hướng dẫn cho chủ dự án có thêm cách ra lệnh sửa và qu�
   expect(guide.getByRole('heading', { name: 'Dành cho chủ dự án' })).toBeTruthy();
   expect(guide.getByText(/fix FB-12/)).toBeTruthy();
 });
+
+test('nút "Tạo workflow" có biểu tượng cạnh chữ', async () => {
+  isAdmin = true;
+  await open();
+  const button = screen.getByRole('button', { name: 'Tạo workflow' });
+  expect(button.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+});
