@@ -14,6 +14,7 @@ cd "$FAKE"
 case "$1 $2" in
   "image inspect") [[ $4 == *.Id* ]] && cat remote || echo abcdef1 ;;
   "compose -f") ! grep -qx "$(cat live)" unstartable; exit ;;
+  "pull "*) [[ ! -s hang ]] || sleep 30 ;;
   "tag "*) [[ $3 == alpham-vm:live ]] && echo "$2" > live && echo "run $2" >> log ;;
 esac
 exit 0
@@ -26,16 +27,24 @@ echo "auth $(cat)" >> args
 while [[ $# -gt 0 ]]; do [[ $1 == -d ]] && echo "report $2" >> log; shift; done
 `;
 
+const TIMEOUT = `#!/bin/bash
+echo "timeout $1" >> "$FAKE/args"
+[[ ! -s "$FAKE/hang" ]] || exit 124
+shift
+exec "$@"
+`;
+
 function setup(t: TestContext) {
   const dir = mkdtempSync(join(tmpdir(), 'deploy-'));
   t.after(() => rmSync(dir, { recursive: true }));
   const write = (name: string, text: string) => writeFileSync(join(dir, name), text);
-  for (const [name, body] of [['docker', DOCKER], ['curl', CURL]] as const) {
+  for (const [name, body] of [['docker', DOCKER], ['curl', CURL], ['timeout', TIMEOUT]] as const) {
     write(name, body);
     chmodSync(join(dir, name), 0o755);
   }
   write('broken', '');
   write('unstartable', '');
+  write('hang', '');
   const read = (name: string) => (existsSync(join(dir, name)) ? readFileSync(join(dir, name), 'utf8') : '');
   const deploy = (remote: string) => {
     write('remote', `${remote}\n`);
@@ -81,4 +90,18 @@ test('không khởi động được container mới thì không báo nhầm là
   deploy('v1');
   write('unstartable', 'v2\n');
   assert.deepEqual(deploy('v2').log, ['run v2', 'run v1', 'report {"status":"failed","version":"abcdef1"}']);
+});
+
+test('kéo image bị treo thì dừng sớm, lần sau thử lại', (t) => {
+  const { deploy, write, read } = setup(t);
+  write('hang', 'x');
+  assert.deepEqual(deploy('v1'), { status: 124, log: [] });
+  assert.match(read('args'), /^timeout 300$/m);
+  write('hang', '');
+  assert.deepEqual(deploy('v1'), { status: 0, log: ['run v1', 'report {"status":"success"}'] });
+});
+
+test('đồng bộ workflow không phải chờ deploy', () => {
+  const unit = readFileSync(new URL('../../deploy/workflow-sync.service', import.meta.url), 'utf8');
+  assert.doesNotMatch(unit, /alpham-vm-deploy/);
 });

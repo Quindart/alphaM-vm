@@ -4,6 +4,7 @@
 set -euo pipefail
 : "${APP_IMAGE:?}" "${APP_URL:?}" "${HEALTH_TIMEOUT_SECONDS:?}" "${INTERNAL_DEPLOYER_TOKEN:?}"
 STATE_DIR=${STATE_DIR:-/var/lib/alpham-vm}
+PULL_TIMEOUT_SECONDS=${PULL_TIMEOUT_SECONDS:-300}
 COMPOSE_FILE=${COMPOSE_FILE:-/opt/alpham-vm/current/deploy/compose.yml}
 mkdir -p "$STATE_DIR"
 
@@ -26,7 +27,7 @@ report() {
     curl -fsS -m 10 --retry 3 -o /dev/null -H @- -H 'content-type: application/json' -d "$1" "$APP_URL/internal/releases"
 }
 
-docker pull -q "$APP_IMAGE" >/dev/null
+timeout "$PULL_TIMEOUT_SECONDS" docker pull -q "$APP_IMAGE" >/dev/null
 new=$(docker image inspect --format '{{.Id}}' "$APP_IMAGE")
 good=$(state good)
 [[ $new != "$good" && $new != "$(state bad)" ]] || exit 0
