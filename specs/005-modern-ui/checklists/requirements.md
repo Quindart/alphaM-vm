@@ -1,4 +1,4 @@
-# Specification Quality Checklist: Giao diện workflow hiện đại, dễ nhìn và nhất quán
+# Specification Quality Checklist: Sơ đồ workflow kéo thả và giao diện nhất quán
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-12-27

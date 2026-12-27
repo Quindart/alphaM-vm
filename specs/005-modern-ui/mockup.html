@@ -3,138 +3,226 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bản mẫu 005: giao diện mới</title>
+<title>Bản mẫu 005: sơ đồ workflow</title>
 <style>
 :root { color-scheme: light dark;
-  --page: light-dark(#eaf7ee, #0f1512); --surface: light-dark(#fff, #18201c); --raised: light-dark(#f5faf7, #1f2924);
-  --text: light-dark(#16241d, #e6eee9); --muted: light-dark(#52655b, #9db0a5); --line: light-dark(#d3e2d9, #2f3c35);
+  --page: light-dark(#eaf7ee, #0f1512); --surface: light-dark(#fff, #18201c); --raised: light-dark(#f5faf7, #1f2924); --dots: light-dark(#c3d9cc, #2a3831);
+  --text: light-dark(#16241d, #e6eee9); --muted: light-dark(#52655b, #9db0a5); --line: light-dark(#d3e2d9, #2f3c35); --wire: light-dark(#8aa899, #5d7568);
   --accent: light-dark(#0b6b43, #6fd6a4); --on-accent: light-dark(#fff, #06231a); --tint: light-dark(#dcf1e5, #1b3a2c);
-  --running: light-dark(#1d5fc4, #8db8ff); --failed: light-dark(#b3261e, #ff9c92); --stopped: light-dark(#7a5a00, #e3c35a); --shadow: rgb(0 0 0 / .18); }
+  --running: light-dark(#1d5fc4, #8db8ff); --failed: light-dark(#b3261e, #ff9c92); --shadow: rgb(0 0 0 / .12); }
 * { box-sizing: border-box; }
-body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--page); color: var(--text); }
-button, select, textarea, input { font: inherit; color: inherit; }
-h2 { margin: 0; font-size: 16px; line-height: 1.4; }
-.wrap { max-width: 1160px; margin: 0 auto; padding-inline: 24px; }
-header { position: sticky; top: 0; z-index: 1; background: var(--surface); border-bottom: 1px solid var(--line); }
-header .wrap { display: flex; align-items: center; gap: 24px; min-height: 60px; }
-.brand { font-weight: 700; font-size: 17px; }
-.tabs { display: flex; gap: 4px; align-self: stretch; flex: 1; min-width: 0; overflow-x: auto; }
-.tabs button { display: flex; align-items: center; gap: 8px; padding: 0 12px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); white-space: nowrap; cursor: pointer; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font: 15px/1.5 system-ui, sans-serif; background: var(--page); color: var(--text); }
+button, select, input { font: inherit; color: inherit; }
+h1, h2, p { margin: 0; }
+h2 { font-size: 15px; }
+header { display: flex; align-items: center; gap: 24px; min-height: 56px; padding-inline: 20px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.tabs { display: flex; align-self: stretch; flex: 1; min-width: 0; overflow-x: auto; }
+.tabs button { padding: 0 14px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); white-space: nowrap; cursor: pointer; }
 .tabs [aria-pressed=true] { border-color: var(--accent); color: var(--text); font-weight: 600; }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
-.dot.pending { background: var(--stopped); }
-.btn { min-height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; white-space: nowrap; }
+.btn { min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; white-space: nowrap; }
 .btn:hover { background: var(--raised); }
 .primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 .primary:hover { background: var(--accent); filter: brightness(1.08); }
+.btn:disabled { opacity: .5; cursor: default; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-block: 28px 20px; }
-.head h1 { margin: 0; font-size: 24px; line-height: 1.3; }
-.head p { margin: 0; color: var(--muted); font-size: 14px; }
-.head .right { margin-left: auto; display: flex; gap: 8px; }
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; }
-.flow { display: grid; grid-template-columns: repeat(7, 1fr); margin: 0; padding: 0; list-style: none; }
-.flow li { position: relative; }
-.flow li + li::before { content: ""; position: absolute; top: 25px; right: calc(50% + 24px); left: calc(-50% + 24px); height: 2px; background: var(--line); }
-.flow button { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 8px 4px; border: 0; border-radius: 8px; background: none; text-align: center; cursor: pointer; }
-.flow button:hover { background: var(--raised); }
-.node { display: grid; place-items: center; width: 36px; height: 36px; border: 2px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
-.flow .active .node { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
-.flow .bad .node { border-color: var(--failed); background: var(--failed); color: var(--surface); }
-.flow b { font-size: 14px; line-height: 1.3; font-weight: 600; }
-.flow li:not(.active, .bad) b { font-weight: 400; color: var(--muted); }
-.flow small { font-size: 13px; }
-.flow .bad small { color: var(--failed); font-weight: 600; }
-.cols { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; margin-block: 20px 40px; }
-.item { padding: 16px 0; border-top: 1px solid var(--line); }
-.item:first-of-type { margin-top: 12px; }
-.item:last-child { padding-bottom: 0; }
-.row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; }
-.row time { margin-left: auto; color: var(--muted); }
-.row a { color: var(--accent); }
-.id { color: var(--muted); font-variant-numeric: tabular-nums; }
-.item p { margin: 6px 0 12px; font-weight: 500; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 20px; }
+.bar h1 { font-size: 20px; }
+.bar .check { font-size: 14px; color: var(--muted); }
+.bar .check.changed { padding: 2px 10px; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); color: var(--text); }
+.bar .right { display: flex; gap: 8px; margin-left: auto; }
+.work { display: grid; grid-template-columns: minmax(0, 1fr) 320px; height: 520px; border-top: 1px solid var(--line); }
+aside { padding: 16px; background: var(--surface); overflow: auto; }
+.inspector { border-left: 1px solid var(--line); }
+.hint { margin-top: 12px; font-size: 13px; color: var(--muted); }
+.canvas { position: relative; overflow: auto; background: radial-gradient(var(--dots) 1.2px, transparent 1.2px) 0 0 / 20px 20px var(--page); }
+.board { position: relative; width: 1180px; height: 500px; }
+.board svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wire { fill: none; stroke: var(--wire); stroke-width: 2; }
+.wire.draft { stroke: var(--accent); stroke-dasharray: 6 4; }
+.cut { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; padding: 0; line-height: 1; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--muted); cursor: pointer; opacity: .55; }
+.cut:hover, .cut:focus-visible { opacity: 1; color: var(--failed); border-color: var(--failed); }
+.node { position: absolute; width: 208px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 2px 8px var(--shadow); cursor: grab; touch-action: none; user-select: none; }
+.node.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 4px 16px var(--shadow); }
+.node.error { border-color: var(--failed); }
+.top { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
+.icon { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: 8px; background: var(--tint); color: var(--accent); }
+.icon svg { position: static; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.top b { display: block; font-size: 14px; line-height: 1.3; }
+.top small { display: block; font-size: 12px; color: var(--muted); }
+.info { padding: 8px 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.info .now { display: block; font-weight: 600; color: var(--running); }
+.info .now.bad { color: var(--failed); }
+.port { position: absolute; top: 26px; width: 24px; height: 24px; padding: 0; border: 0; background: none; touch-action: none; cursor: crosshair; }
+.port::after { content: ""; position: absolute; inset: 6px; border: 2px solid var(--wire); border-radius: 50%; background: var(--surface); }
+.port.in { left: -12px; } .port.out { right: -12px; }
+.port:hover::after, .port.ok::after { border-color: var(--accent); background: var(--accent); }
+.linking .port.in:not(.ok) { opacity: .25; }
+label { display: block; margin-top: 14px; font-size: 14px; font-weight: 600; }
+input, select { width: 100%; min-height: 40px; margin-top: 6px; padding: 8px 10px; font-weight: 400; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+.inspector .btn { width: 100%; margin-top: 16px; }
+.note { margin-top: 14px; padding: 10px 12px; font-size: 13px; background: var(--raised); border-radius: 8px; color: var(--muted); }
+.toast { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; max-width: 90vw; padding: 10px 16px; border-radius: 8px; background: var(--text); color: var(--page); font-size: 14px; }
+.toast:empty { display: none; }
+.below { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; width: 100%; max-width: 1240px; margin: 0 auto; padding: 24px 20px 40px; }
+.panel { padding: 20px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.item { padding: 14px 0; border-top: 1px solid var(--line); }
+.item:first-of-type { margin-top: 12px; } .item:last-child { padding-bottom: 0; }
+.item p { margin-top: 4px; font-weight: 500; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; color: var(--muted); }
+.row time { margin-left: auto; } .row a { color: var(--accent); }
 .state { padding: 1px 10px; border-radius: 99px; font-size: 13px; font-weight: 600; background: var(--tint); color: var(--accent); }
 .state.running { background: color-mix(in srgb, var(--running) 14%, transparent); color: var(--running); }
 .state.failed { background: color-mix(in srgb, var(--failed) 14%, transparent); color: var(--failed); }
 .state.waiting { background: var(--raised); color: var(--muted); }
-.bar { display: flex; gap: 3px; }
-.bar i { flex: 1; height: 5px; border-radius: 3px; background: var(--line); }
-.bar .d { background: var(--accent); } .bar .r { background: var(--running); } .bar .f { background: var(--failed); }
-label { display: block; margin: 14px 0 6px; font-size: 14px; font-weight: 600; }
-input, select, textarea { width: 100%; min-height: 42px; padding: 9px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
-textarea { resize: vertical; }
-.full { width: 100%; margin-top: 16px; }
-dialog { width: min(480px, 100vw); height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 24px; border: 0; background: var(--surface); color: var(--text); box-shadow: -8px 0 32px var(--shadow); }
-dialog::backdrop { background: rgb(0 0 0 / .35); }
-.dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-fieldset { margin: 24px 0 0; padding: 0; border: 0; }
-legend { padding: 0; font-weight: 700; }
-fieldset p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+textarea { width: 100%; margin-top: 6px; padding: 8px 10px; font: inherit; font-weight: 400; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
+.panel .primary { width: 100%; margin-top: 16px; }
 @media (max-width: 860px) {
-  .wrap { padding-inline: 16px; }
-  header .wrap { flex-wrap: wrap; gap: 0 12px; padding-top: 10px; }
-  .account { margin-left: auto; }
-  .tabs { order: 3; flex: 1 0 100%; min-height: 44px; }
-  .head .right { margin-left: 0; }
-  .cols { grid-template-columns: 1fr; }
-  .panel { padding: 16px; }
-  .flow { grid-template-columns: 1fr; }
-  .flow button { flex-direction: row; text-align: left; gap: 12px; padding: 6px 0; }
-  .flow small { margin-left: auto; }
-  .flow li + li::before { top: -8px; left: 17px; right: auto; width: 2px; height: 16px; }
+  header { flex-wrap: wrap; gap: 0 12px; padding: 10px 16px 0; } header > .btn { margin-left: auto; } .tabs { order: 3; flex: 1 0 100%; min-height: 44px; }
+  .bar { padding-inline: 16px; } #tidy, #undo, #reset, .check { display: none; }
+  .work { grid-template-columns: 1fr; height: auto; } .board { display: grid; gap: 12px; width: auto; height: auto; padding: 16px; }
+  .board svg:not(.icon svg), .cut, .port { display: none; } .icon svg { display: block; } .node { position: static; width: auto; touch-action: auto; cursor: pointer; }
+  .inspector { border: 0; border-top: 1px solid var(--line); } .below { grid-template-columns: 1fr; padding: 16px; } .panel { padding: 16px; }
 }
 </style>
 </head>
 <body>
-<header><div class="wrap">
-  <span class="brand">AlphaM VM</span>
-  <nav class="tabs" aria-label="Workflow">
-    <button aria-pressed="true"><span class="dot"></span>Góp ý chung</button>
-    <button aria-pressed="false"><span class="dot pending"></span>Ý tưởng</button>
-  </nav>
-  <button class="btn account">an@example.com ▾</button>
-</div></header>
-<div class="wrap">
-  <div class="head">
-    <h1>Góp ý chung</h1><span class="state">Sẵn sàng</span>
-    <p>Cập nhật 14:36</p>
-    <div class="right"><button class="btn" onclick="edit.showModal()">Cấu hình</button><button class="btn" onclick="edit.showModal()">Tạo workflow</button></div>
-  </div>
-  <section class="panel" aria-label="Quy trình">
-    <ol class="flow">
-      <li><button><span class="node">1</span><b>Nhận góp ý</b></button></li>
-      <li><button><span class="node">2</span><b>Báo Slack</b></button></li>
-      <li class="active"><button><span class="node">3</span><b>Hermes sửa</b><small>2 góp ý</small></button></li>
-      <li class="bad"><button><span class="node">4</span><b>PR và CI</b><small>1 góp ý, đang lỗi</small></button></li>
-      <li class="active"><button><span class="node">5</span><b>Duyệt merge</b><small>1 góp ý</small></button></li>
-      <li><button><span class="node">6</span><b>Build và deploy</b></button></li>
-      <li><button><span class="node">7</span><b>Báo kết quả</b></button></li>
-    </ol>
-  </section>
-  <div class="cols">
-    <section class="panel">
-      <h2>Tiến độ góp ý</h2>
-      <article class="item"><div class="row"><span class="id">FB-7</span><span class="state running">Hermes đang sửa</span><time>5 phút trước</time></div><p>Nút gửi bị lệch trên điện thoại</p><div class="bar"><i class="d"></i><i class="d"></i><i class="r"></i><i></i><i></i><i></i><i></i></div></article>
-      <article class="item"><div class="row"><span class="id">FB-6</span><span class="state failed">CI thất bại</span><a href="#">Mở PR</a><time>20 phút trước</time></div><p>Chữ ở phần chân trang quá nhỏ</p><div class="bar"><i class="d"></i><i class="d"></i><i class="d"></i><i class="f"></i><i></i><i></i><i></i></div></article>
-      <article class="item"><div class="row"><span class="id">FB-5</span><span class="state running">Chờ người duyệt</span><a href="#">Mở PR</a><time>1 giờ trước</time></div><p>Thêm chế độ tối</p><div class="bar"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="r"></i><i></i><i></i></div></article>
-      <article class="item"><div class="row"><span class="id">FB-4</span><span class="state waiting">Chờ ra lệnh trong Slack</span><time>2 giờ trước</time></div><p>Cho phép đính kèm ảnh vào góp ý</p><div class="bar"><i class="d"></i><i class="d"></i><i></i><i></i><i></i><i></i><i></i></div></article>
-      <article class="item"><div class="row"><span class="id">FB-3</span><span class="state">Hoàn thành</span><a href="#">Mở PR</a><time>hôm qua</time></div><p>Đổi màu nền trang sang xanh lá nhạt</p></article>
-    </section>
-    <section class="panel">
-      <h2>Gửi góp ý</h2>
-      <label for="t">Loại góp ý</label><select id="t"><option>Góp ý chung</option><option>Ý tưởng</option></select>
-      <label for="m">Bạn gặp lỗi gì hoặc muốn cải thiện điều gì?</label><textarea id="m" rows="5"></textarea>
-      <button class="btn primary full">Gửi góp ý</button>
-    </section>
-  </div>
+<header>
+  <strong>AlphaM VM</strong>
+  <nav class="tabs" aria-label="Workflow"><button aria-pressed="true">Góp ý chung</button><button aria-pressed="false">Ý tưởng</button></nav>
+  <button class="btn">an@example.com ▾</button>
+</header>
+<div class="bar">
+  <h1>Góp ý chung</h1><span class="check" id="check" role="status"></span>
+  <div class="right"><button class="btn" id="tidy">Sắp xếp lại</button><button class="btn" id="undo">Hoàn tác</button><button class="btn" id="reset">Về mặc định</button><button class="btn">Tạo workflow</button></div>
 </div>
-<dialog id="edit" aria-label="Cấu hình workflow">
-  <div class="dialog-head"><h2>Cấu hình: Góp ý chung</h2><button class="btn" onclick="edit.close()">Đóng</button></div>
-  <fieldset><legend>Slack</legend><p>Nơi nhận góp ý của workflow này</p><label>Tên<input value="Góp ý chung"></label><label>Channel ID<input value="C0MAIN"></label></fieldset>
-  <fieldset><legend>Hermes</legend><p>Slack app nhận lệnh sửa</p><label>Bot token<input value="xoxb-…"></label><label>App token<input value="xapp-…"></label></fieldset>
-  <fieldset><legend>AI</legend><p>Để trống thì dùng chung với workflow mặc định</p><label>Nhà cung cấp<select><option>Anthropic</option></select></label></fieldset>
-  <button class="btn primary full">Thử key và lưu</button>
-</dialog>
+<div class="work">
+  <div class="canvas" id="canvas"><div class="board" id="board"><svg id="wires" aria-hidden="true"></svg></div></div>
+  <aside class="inspector" id="inspector" aria-label="Chi tiết node"></aside>
+</div>
+<div class="below">
+  <section class="panel"><h2>Tiến độ góp ý</h2>
+    <article class="item"><div class="row">FB-7<span class="state running">Hermes đang sửa</span><time>5 phút trước</time></div><p>Nút gửi bị lệch trên điện thoại</p></article>
+    <article class="item"><div class="row">FB-6<span class="state failed">CI thất bại</span><a href="#">Mở PR</a><time>20 phút trước</time></div><p>Chữ ở phần chân trang quá nhỏ</p></article>
+    <article class="item"><div class="row">FB-5<span class="state running">Chờ người duyệt</span><a href="#">Mở PR</a><time>1 giờ trước</time></div><p>Thêm chế độ tối</p></article>
+    <article class="item"><div class="row">FB-4<span class="state waiting">Chờ ra lệnh trong Slack</span><time>2 giờ trước</time></div><p>Cho phép đính kèm ảnh vào góp ý</p></article>
+    <article class="item"><div class="row">FB-3<span class="state">Hoàn thành</span><a href="#">Mở PR</a><time>hôm qua</time></div><p>Đổi màu nền trang sang xanh lá nhạt</p></article>
+  </section>
+  <section class="panel"><h2>Gửi góp ý</h2>
+    <label>Loại góp ý<select><option>Góp ý chung</option><option>Ý tưởng</option></select></label>
+    <label>Bạn gặp lỗi gì hoặc muốn cải thiện điều gì?<textarea rows="4"></textarea></label>
+    <button class="btn primary">Gửi góp ý</button>
+  </section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const ICONS = {
+  feedback: '<path d="M4 5h16v11H9l-5 4z"/>', slack: '<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20h4"/>',
+  hermes: '<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13 4l-2 16"/>', ci: '<path d="M4 12l5 5L20 6"/>',
+  review: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>', deploy: '<path d="M12 20V5M6 11l6-6 6 6"/>',
+};
+const SLACK = [['Channel ID', 'C0MAIN'], ['Token bot góp ý', 'xoxb-…']];
+const TYPES = {
+  received: { icon: 'feedback', name: 'Nhận góp ý', kind: 'Web', text: 'Người dùng gửi góp ý trên web, app cấp mã FB.', fields: [] },
+  notified: { icon: 'slack', name: 'Báo Slack', kind: 'Slack', text: 'Đăng góp ý vào channel và mở một thread.', fields: SLACK },
+  fix: { icon: 'hermes', name: 'Hermes sửa', kind: 'AI', text: 'Bắt đầu khi có người ra lệnh trong thread.', fields: [['Bot token', 'xoxb-…'], ['App token', 'xapp-…'], ['Người được ra lệnh', 'U0123ABCD'], ['Model', 'claude-sonnet-5-6'], ['API key', 'sk-ant-…']] },
+  checks: { icon: 'ci', name: 'PR và CI', kind: 'GitHub', text: 'Hermes mở pull request, CI kiểm tra.', fields: [['Repo', 'Quindart/alphaM-vm', true]] },
+  review: { icon: 'review', name: 'Duyệt merge', kind: 'Con người', text: 'Người xem code và merge. Hermes không tự merge được.', fields: [] },
+  deploy: { icon: 'deploy', name: 'Build và deploy', kind: 'Máy ảo', text: 'Máy ảo kéo bản mới, hỏng thì quay về bản cũ.', fields: [['Image', 'ghcr.io/quindart/alpham-vm:main', true]] },
+  result: { icon: 'slack', name: 'Báo kết quả', kind: 'Slack', text: 'Báo đã deploy vào đúng thread của góp ý.', fields: SLACK },
+};
+const FLOW = [[1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7]];
+const start = () => ({
+  nodes: [
+    { id: 1, type: 'received', x: 40, y: 60 }, { id: 2, type: 'notified', x: 320, y: 60 }, { id: 3, type: 'fix', x: 600, y: 60, now: '1 góp ý đang sửa, 1 đang chờ' },
+    { id: 4, type: 'checks', x: 880, y: 60, now: '1 góp ý, CI thất bại', bad: true }, { id: 5, type: 'review', x: 180, y: 300, now: '1 góp ý chờ duyệt' },
+    { id: 6, type: 'deploy', x: 460, y: 300 }, { id: 7, type: 'result', x: 740, y: 300 },
+  ],
+  wires: FLOW.map((wire) => [...wire]),
+});
+const $ = (id) => document.getElementById(id);
+const board = $('board'); const canvas = $('canvas');
+let state = start(); let past = []; let selected = 3; let timer;
+const node = (id) => state.nodes.find((item) => item.id === id);
+const say = (text) => { $('toast').textContent = text; clearTimeout(timer); timer = setTimeout(() => ($('toast').textContent = ''), 3500); };
+const remember = () => past.push(JSON.stringify(state));
+const reason = (from, to) => {
+  if (from === to) return 'Không nối node vào chính nó';
+  if (state.wires.some(([a, b]) => a === from.id && b === to.id)) return 'Hai node này đã nối';
+};
+const isReal = () => state.wires.length === FLOW.length && FLOW.every(([a, b]) => state.wires.some((wire) => wire[0] === a && wire[1] === b));
+const path = (x1, y1, x2, y2) => { const back = x2 < x1; const bend = back ? 70 : Math.max(50, (x2 - x1) / 2); const mid = (y1 + y2) / 2; return back ? `M${x1} ${y1}C${x1 + bend} ${y1} ${x1 + bend} ${mid} ${(x1 + x2) / 2} ${mid}S${x2 - bend} ${y2} ${x2} ${y2}` : `M${x1} ${y1}C${x1 + bend} ${y1} ${x2 - bend} ${y2} ${x2} ${y2}`; };
+const out = (item) => [item.x + 208, item.y + 38]; const into = (item) => [item.x, item.y + 38];
+const at = (event) => { const box = board.getBoundingClientRect(); return [event.clientX - box.left, event.clientY - box.top]; };
+
+function drawWires(draft = '') {
+  $('wires').innerHTML = state.wires.map(([a, b]) => `<path class="wire" d="${path(...out(node(a)), ...into(node(b)))}"/>`).join('') + draft;
+  board.querySelectorAll('.cut').forEach((item) => item.remove());
+  state.wires.forEach(([a, b], index) => {
+    const [x1, y1] = out(node(a)); const [x2, y2] = into(node(b));
+    const cut = Object.assign(document.createElement('button'), { className: 'cut', textContent: '×' });
+    cut.style.cssText = `left:${(x1 + x2) / 2}px;top:${(y1 + y2) / 2}px`;
+    cut.setAttribute('aria-label', `Xoá đường nối ${TYPES[node(a).type].name} tới ${TYPES[node(b).type].name}`);
+    cut.onclick = () => { remember(); state.wires.splice(index, 1); draw(); };
+    board.append(cut);
+  });
+}
+function draw() {
+  board.querySelectorAll('.node').forEach((item) => item.remove());
+  for (const item of state.nodes) {
+    const type = TYPES[item.type]; const card = document.createElement('div');
+    card.className = `node${item.id === selected ? ' selected' : ''}${item.bad ? ' error' : ''}`;
+    card.style.left = `${item.x}px`; card.style.top = `${item.y}px`; card.dataset.id = item.id; card.tabIndex = 0;
+    card.setAttribute('aria-label', `${item.title ?? type.name}. Dùng phím mũi tên để di chuyển`);
+    const info = item.now ? `<span class="now${item.bad ? ' bad' : ''}">${item.now}</span>` : 'Không có góp ý';
+    card.innerHTML = `<div class="top"><span class="icon"><svg viewBox="0 0 24 24">${ICONS[type.icon]}</svg></span><span><b>${item.title ?? type.name}</b><small>${type.kind}</small></span></div><div class="info">${info}</div><button class="port in" tabindex="-1" aria-label="Đầu vào"></button><button class="port out" aria-label="Kéo để nối"></button>`;
+    card.onpointerdown = (event) => (event.target.classList.contains('out') ? link(event, item) : event.target.classList.contains('in') || drag(event, item, card));
+    card.onkeydown = (event) => {
+      const move = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[event.key];
+      if (event.key === 'Enter' && event.target === card) { selected = item.id; draw(); }
+      if (!move) return;
+      event.preventDefault(); remember(); item.x = Math.max(0, item.x + move[0]); item.y = Math.max(0, item.y + move[1]); draw(); board.querySelector(`[data-id="${item.id}"]`).focus();
+    };
+    board.append(card);
+  }
+  drawWires(); inspect();
+  $('check').textContent = isReal() ? 'Cập nhật 14:36' : 'Dây nối đang khác luồng chạy thật'; $('check').classList.toggle('changed', !isReal()); $('undo').disabled = past.length === 0;
+}
+function drag(event, item, card) {
+  event.preventDefault(); card.setPointerCapture(event.pointerId);
+  const [x, y] = at(event); const from = { x: item.x, y: item.y }; let moved = false;
+  card.onpointermove = (next) => {
+    const [nx, ny] = at(next);
+    if (!moved && Math.hypot(nx - x, ny - y) < 4) return;
+    if (!moved) { remember(); moved = true; }
+    item.x = Math.max(0, Math.round((from.x + nx - x) / 20) * 20); item.y = Math.max(0, Math.round((from.y + ny - y) / 20) * 20);
+    card.style.left = `${item.x}px`; card.style.top = `${item.y}px`; drawWires();
+  };
+  card.onpointerup = () => { card.onpointermove = null; selected = item.id; draw(); };
+}
+function link(event, item) {
+  event.preventDefault(); board.classList.add('linking');
+  for (const target of state.nodes) if (!reason(item, target)) board.querySelector(`[data-id="${target.id}"] .in`)?.classList.add('ok');
+  const move = (next) => drawWires(`<path class="wire draft" d="${path(...out(item), ...at(next))}"/>`);
+  const up = (next) => {
+    removeEventListener('pointermove', move); board.classList.remove('linking');
+    const card = document.elementFromPoint(next.clientX, next.clientY)?.closest('.node'); const target = card && node(Number(card.dataset.id));
+    if (target) { const why = reason(item, target); if (why) say(why); else { remember(); state.wires.push([item.id, target.id]); } }
+    draw();
+  };
+  addEventListener('pointermove', move); addEventListener('pointerup', up, { once: true });
+}
+function inspect() {
+  const item = node(selected); const box = $('inspector');
+  if (!item) { box.innerHTML = '<h2>Cấu hình node</h2><p class="hint">Chọn một node để xem và sửa cấu hình.</p>'; return; }
+  const type = TYPES[item.type]; const editable = type.fields.some((field) => !field[2]);
+  box.innerHTML = `<h2>${type.name}</h2><p class="hint" style="margin:0">${type.kind}</p><p class="note">${type.text}</p>` + type.fields.map(([name, value, locked]) => `<label>${name}<input value="${value}"${locked ? ' readonly' : ''}></label>`).join('') +
+    (editable ? '<button class="btn primary" id="save">Thử key và lưu</button>' : `<p class="hint">${type.fields.length ? 'Dùng chung cho mọi workflow, chỉ xem.' : 'Phase này không cần cấu hình.'}</p>`);
+  if ($('save')) $('save').onclick = () => say('Bản mẫu: chưa lưu thật');
+}
+$('undo').onclick = () => { if (past.length) { state = JSON.parse(past.pop()); draw(); } };
+$('tidy').onclick = () => { remember(); const fresh = start().nodes; state.nodes.forEach((item) => { const { x, y } = fresh.find(({ id }) => id === item.id); Object.assign(item, { x, y }); }); draw(); };
+$('reset').onclick = () => { remember(); state = start(); draw(); };
+draw();
+</script>
 </body>
 </html>
