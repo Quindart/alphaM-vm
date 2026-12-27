@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-27
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: User description: "Kiểm tra kiến trúc frontend, backend và tool đang đúng chưa, chỉnh sửa lại cho đúng"
 
