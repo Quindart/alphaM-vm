@@ -1,5 +1,6 @@
+import { motion } from 'motion/react';
 import { useLayoutEffect, useRef, type ReactNode } from 'react';
-import { useReturnFocus } from '../lib/index.ts';
+import { SPRING, useReturnFocus } from '../lib/index.ts';
 import { IconButton } from './icon-button.tsx';
 
 interface Props {
@@ -19,7 +20,10 @@ export function Dialog({ title, onClose, children }: Props) {
   }, []);
 
   return (
-    <dialog
+    <motion.dialog
+      initial={{ opacity: 0, scale: 0.95, y: 12 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={SPRING}
       ref={ref}
       aria-label={title}
       onCancel={(event) => {
@@ -32,6 +36,6 @@ export function Dialog({ title, onClose, children }: Props) {
         <IconButton icon="close" label="Đóng" hint="Đóng, hỏi lại nếu có thay đổi chưa lưu" side="left" onClick={onClose} />
       </div>
       {children}
-    </dialog>
+    </motion.dialog>
   );
 }

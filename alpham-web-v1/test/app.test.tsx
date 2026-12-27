@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { App } from '@/app/app.tsx';
-import './dialog.ts';
+import './browser.ts';
 import type { PhaseSettings, Roadmap } from '@/entities/workflow';
 
 const KEYS = ['received', 'notified', 'fix', 'checks', 'review', 'deploy', 'result'] as const;

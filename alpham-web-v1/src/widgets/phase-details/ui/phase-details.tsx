@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { useRef } from 'react';
 import { PHASES, type PhaseKey, type Workflow } from '@/entities/workflow';
 import { useReturnFocus } from '@/shared/lib';
@@ -20,7 +21,7 @@ export function PhaseDetails({ workflow, phase, isAdmin, onClose, onDirtyChange,
   useReturnFocus(ref);
   const { name, icon, actor, happens, doneWhen, onTrouble } = PHASES[phase];
   return (
-    <aside ref={ref} className="details" aria-label={`Chi tiết: ${name}`}>
+    <motion.aside ref={ref} className="details" initial={{ opacity: 0.3 }} animate={{ opacity: 1 }} transition={{ duration: 0.22 }} aria-label={`Chi tiết: ${name}`}>
       <div className="details-title">
         <span className="node-icon">
           <Icon name={icon} />
@@ -44,6 +45,6 @@ export function PhaseDetails({ workflow, phase, isAdmin, onClose, onDirtyChange,
           <PhaseConfig workflow={workflow} phase={phase} onDirtyChange={onDirtyChange} onSaved={onSaved} />
         </Disclosure>
       )}
-    </aside>
+    </motion.aside>
   );
 }

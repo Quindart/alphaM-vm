@@ -34,10 +34,11 @@ export function useDiagram(workflowId: number) {
     },
     undo() {
       const previous = past.at(-1);
-      if (!previous) return;
+      if (!previous) return undefined;
       setPast(past.slice(0, -1));
       setDiagram(previous);
       save(workflowId, previous);
+      return previous;
     },
   };
 }

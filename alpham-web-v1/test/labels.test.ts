@@ -28,8 +28,8 @@ test('góp ý đã xong hiện Hoàn thành', () => {
 
 test('tình trạng của một bước gom theo trạng thái, lỗi đứng đầu', () => {
   const all = [item('fix', 'running'), item('fix', 'waiting'), item('fix', 'waiting'), item('checks', 'failed'), item('checks', 'running')];
-  expect(phaseActivity('fix', 3, all)).toEqual({ text: '1 đang sửa, 2 chờ lệnh', failed: false });
-  expect(phaseActivity('checks', 2, all)).toEqual({ text: '1 bị lỗi, 1 đang chạy', failed: true });
+  expect(phaseActivity('fix', 3, all)).toEqual({ text: '1 đang sửa, 2 chờ lệnh', failed: false, running: true });
+  expect(phaseActivity('checks', 2, all)).toEqual({ text: '1 bị lỗi, 1 đang chạy', failed: true, running: true });
   expect(phaseActivity('deploy', 0, all)).toBeNull();
-  expect(phaseActivity('fix', 70, all)).toEqual({ text: '70 góp ý', failed: false });
+  expect(phaseActivity('fix', 70, all)).toEqual({ text: '70 góp ý', failed: false, running: true });
 });

@@ -1,3 +1,4 @@
+import { motion } from 'motion/react';
 import { useCallback, useRef, useState } from 'react';
 import type { User } from '@/entities/session';
 import { getRoadmap, listWorkflows, type PhaseKey } from '@/entities/workflow';
@@ -152,15 +153,17 @@ function WorkflowView({ version, phase, workflow, isAdmin, onSelect, onDirtyChan
       <div className="work">
         <WorkflowCanvas workflowId={workflow.id} roadmap={roadmap} selected={phase} onSelect={onSelect} />
         {phase && (
-          <PhaseDetails
-            key={phase}
-            workflow={workflow}
-            phase={phase}
-            isAdmin={isAdmin}
-            onClose={() => onSelect(null)}
-            onDirtyChange={onDirtyChange}
-            onSaved={onSaved}
-          />
+          <motion.div className="details-slot" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22, ease: 'easeOut' }}>
+            <PhaseDetails
+              key={phase}
+              workflow={workflow}
+              phase={phase}
+              isAdmin={isAdmin}
+              onClose={() => onSelect(null)}
+              onDirtyChange={onDirtyChange}
+              onSaved={onSaved}
+            />
+          </motion.div>
         )}
       </div>
       <FeedbackList roadmap={roadmap} error={error} />

@@ -25,7 +25,7 @@
 
 ## Phase 5: Animation
 
-- [ ] T010 Thêm animation đã duyệt bằng `motion`, tắt khi giảm chuyển động
+- [X] T010 Thêm animation đã duyệt bằng `motion`, tắt khi giảm chuyển động
 
 ## Phase 6: Polish
 

@@ -129,14 +129,21 @@ export function feedbackStatus(item: FeedbackProgress): { text: string; tone: St
   return { text: FEEDBACK_TEXTS[item.currentPhase][tone] ?? STATUS_NAMES[tone], tone };
 }
 
-export function phaseActivity(key: PhaseKey, count: number, feedback: FeedbackProgress[]): { text: string; failed: boolean } | null {
+export interface PhaseActivity {
+  text: string;
+  failed: boolean;
+  running: boolean;
+}
+
+export function phaseActivity(key: PhaseKey, count: number, feedback: FeedbackProgress[]): PhaseActivity | null {
   if (count === 0) return null;
   const statuses = feedback.filter((item) => item.currentPhase === key).map((item) => statusAt(item, key));
   const failed = statuses.includes('failed');
-  if (statuses.length !== count) return { text: `${count} góp ý`, failed };
+  const running = statuses.includes('running');
+  if (statuses.length !== count) return { text: `${count} góp ý`, failed, running };
   const parts = ACTIVITY_ORDER.flatMap((status) => {
     const total = statuses.filter((value) => value === status).length;
     return total > 0 ? [`${total} ${OWN_ACTIVITY_TEXTS[key]?.[status] ?? ACTIVITY_TEXTS[status]}`] : [];
   });
-  return { text: parts.join(', '), failed };
+  return { text: parts.join(', '), failed, running };
 }

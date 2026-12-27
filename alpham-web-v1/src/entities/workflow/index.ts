@@ -6,6 +6,7 @@ export {
   PHASES,
   statusName,
   WORKFLOW_STATUS_NAMES,
+  type PhaseActivity,
   type PhaseInfo,
 } from './model/labels.ts';
 export type {

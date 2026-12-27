@@ -48,14 +48,20 @@ h1 { margin-right: 16px; font-size: 16px; white-space: nowrap; }
 .board { position: relative; width: 1070px; height: 500px; margin: 0 auto; }
 .wires { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .wires path { fill: none; stroke: var(--wire); stroke-width: 2; }
+.wires .route { stroke: none; }
+.wires circle { fill: var(--running); }
+.live { display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: currentColor; vertical-align: 1px; }
 .wires .draft { stroke: var(--accent); stroke-dasharray: 6 4; }
 .cut { width: 24px; height: 24px; margin: -12px 0 0 -12px; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--muted); line-height: 1; opacity: 0; }
 .board .cut, .node .port { position: absolute; }
 .canvas:hover .cut { opacity: .5; }
 .canvas .cut:hover, .canvas .cut:focus-visible { opacity: 1; border-color: var(--failed); color: var(--failed); }
-.node { position: absolute; width: 208px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 2px 8px var(--shadow); }
-.node[data-failed=true] { border-color: var(--failed); }
-.node[data-selected=true] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 4px 16px var(--shadow); }
+.node { position: absolute; width: 208px; }
+.node[data-dragging=true] { z-index: 2; }
+.node-card { position: relative; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 2px 8px var(--shadow); transition: box-shadow .2s; }
+.node[data-dragging=true] .node-card { box-shadow: 0 12px 28px var(--shadow); }
+.node[data-failed=true] .node-card { border-color: var(--failed); }
+.node[data-selected=true] .node-card { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 4px 16px var(--shadow); }
 .node-main { display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; background: none; text-align: left; cursor: grab; touch-action: none; user-select: none; }
 .node-top { display: flex; align-items: center; gap: 10px; padding: 10px 12px; }
 .node-icon { display: grid; place-items: center; flex-shrink: 0; width: 32px; height: 32px; border-radius: 8px; background: var(--tint); color: var(--accent); }
@@ -70,7 +76,8 @@ h1 { margin-right: 16px; font-size: 16px; white-space: nowrap; }
 .port.in { left: -12px; }
 .port.out { right: -12px; cursor: crosshair; touch-action: none; }
 .port.out:hover::after, .port.ready::after { border-color: var(--accent); background: var(--accent); }
-.details { flex: 0 0 360px; padding: 20px; border-left: 1px solid var(--line); background: var(--surface); overflow: auto; }
+.details-slot { flex: 0 0 360px; border-left: 1px solid var(--line); background: var(--surface); overflow: auto; }
+.details { padding: 20px; }
 .details-title { display: flex; align-items: center; gap: 10px; }
 .details-title p { font-size: 13px; color: var(--muted); }
 .details-title .icon-btn { margin-left: auto; }
@@ -101,6 +108,8 @@ dialog > .error { margin-top: 12px; }
 .list { max-width: 1110px; margin: 0 auto; padding: 28px 20px 48px; }
 .list-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 8px; }
 .list-title span { font-size: 13px; color: var(--muted); }
+[data-new=true] { animation: arrive 1.2s ease-out; }
+@keyframes arrive { from { background: var(--tint); } to { background: transparent; } }
 .row { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto 92px 96px 36px; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .row-id, .row time { font-size: 14px; color: var(--muted); }
 .row-message { overflow: hidden; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
@@ -129,7 +138,7 @@ dialog > .error { margin-top: 12px; }
   .node { position: static; width: auto; }
   .node-main { cursor: pointer; touch-action: auto; }
   .node-summary { min-height: 0; }
-  .details { flex: none; border-top: 1px solid var(--line); border-left: 0; }
+  .details-slot { flex: none; border-top: 1px solid var(--line); border-left: 0; }
   .list { padding-inline: 16px; }
   .row { grid-template-columns: minmax(0, 1fr) auto 36px; gap: 4px 12px; }
   .row-id { display: none; }

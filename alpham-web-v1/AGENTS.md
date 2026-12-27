@@ -1,6 +1,6 @@
 # AlphaM Web — chỉ dẫn cho agent
 
-React 19, Vite, CSS thuần. Build ra file tĩnh, `alpham-api-v1` phục vụ.
+React 19, Vite, CSS thuần, `motion` cho animation. Build ra file tĩnh, `alpham-api-v1` phục vụ.
 
 ## Đọc trước mọi task
 

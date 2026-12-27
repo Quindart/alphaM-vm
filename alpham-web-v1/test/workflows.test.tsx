@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { App } from '@/app/app.tsx';
-import './dialog.ts';
+import './browser.ts';
 import type { Workflow, WorkflowConfig } from '@/entities/workflow';
 import { hermesManifest } from '@/features/edit-workflow/lib/hermes-manifest.ts';
 

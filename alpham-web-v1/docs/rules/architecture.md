@@ -38,6 +38,7 @@ Slice đặt tên kebab-case. Chỉ tạo segment khi cần:
 
 - `widgets/workflow-canvas/model/diagram.ts` là logic thuần, không đụng DOM. Kéo thả và dây nối chỉ đổi cách hiển thị, lưu ở `localStorage` theo workflow.
 - Tên, mô tả phase và nhãn trạng thái nằm ở `entities/workflow/model/labels.ts`.
+- Animation dùng `motion/react`. `followReducedMotion()` tắt toàn bộ khi máy đặt giảm chuyển động; animation tự chạy bằng `animate()` với toạ độ thì kiểm tra thêm `isMotionOff()`. Trạng thái cuối phải đúng cả khi animation bị tắt.
 - Nút chỉ có biểu tượng dùng `IconButton`; nút khác cần giải thích thì thêm `{...tip('…')}`.
 
 ## 4. Đặt code ở đâu
