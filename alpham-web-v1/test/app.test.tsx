@@ -237,19 +237,59 @@ test('app chưa nhận config, hoặc bước không cần cấu hình', async (
   expect(screen.queryByText('Cấu hình và API key')).toBeNull();
 });
 
+const rowOf = (id: string) => within(screen.getByRole('article', { name: id }));
+const pick = (user: ReturnType<typeof userEvent.setup>, id: string, message: string) => user.click(rowOf(id).getByRole('button', { name: message }));
+
 test('danh sách tách góp ý đang xử lý và đã hoàn thành', async () => {
   const user = await open();
   const list = within(screen.getByRole('region', { name: 'Góp ý đang xử lý' }));
-  const row = within(list.getByRole('article', { name: 'FB-2' }));
-  expect(row.getByText('Kiểm tra thất bại')).toBeTruthy();
-  expect(row.getByRole('link', { name: 'Xem bản sửa' }).getAttribute('href')).toBe('https://github.com/o/r/pull/7');
-  await user.click(row.getByRole('button', { name: 'Thời điểm từng bước' }));
-  const steps = row.getAllByRole('listitem').map((step) => step.textContent);
-  expect(steps).toHaveLength(7);
-  expect(steps[0]).toBe(`Nhận góp ýXong · ${new Date(AT).toLocaleString('vi-VN')}`);
-  expect(steps[4]).toBe('Duyệt bản sửaChờ');
+  expect(rowOf('FB-2').getByText('Kiểm tra thất bại')).toBeTruthy();
+  expect(rowOf('FB-2').getByRole('link', { name: 'Xem lỗi' }).getAttribute('href')).toBe('https://github.com/o/r/pull/7/checks');
   await user.click(list.getByText('Đã hoàn thành (3)'));
-  expect(within(list.getByRole('article', { name: 'FB-1' })).getByText('Hoàn thành')).toBeTruthy();
+  expect(rowOf('FB-1').getByText('Hoàn thành')).toBeTruthy();
+});
+
+test('bấm vào một góp ý thì sơ đồ hiện đường đi và thời điểm của riêng góp ý đó', async () => {
+  const user = await open();
+  await user.click(screen.getByText('Đã hoàn thành (3)'));
+  await pick(user, 'FB-2', 'Nút hỏng ở trang chủ');
+  const tones = () => nodes().map((node) => node.dataset.run);
+  expect(tones()).toEqual(['done', 'done', 'done', 'failed', 'waiting', 'waiting', 'waiting']);
+  expect(within(nodeOf('Kiểm tra tự động')).getByText('Kiểm tra thất bại')).toBeTruthy();
+  expect(within(nodeOf('Nhận góp ý')).getByText(new Date(AT).toLocaleString('vi-VN'))).toBeTruthy();
+  expect(within(nodeOf('Cập nhật app')).getByText('Chưa tới')).toBeTruthy();
+  expect(rowOf('FB-2').getByRole('button', { name: 'Nút hỏng ở trang chủ' }).getAttribute('aria-pressed')).toBe('true');
+  const bar = within(screen.getByRole('region', { name: 'Đang xem FB-2' }));
+  expect(bar.getByText(/Hermes tự sửa tối đa 2 lần/)).toBeTruthy();
+  await pick(user, 'FB-1', 'Chữ quá nhỏ');
+  expect(tones()).toEqual(Array(7).fill('done'));
+  expect(screen.queryByRole('region', { name: 'Đang xem FB-2' })).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Xem tất cả' }));
+  expect(tones()).toEqual(Array(7).fill(undefined));
+  expect(within(nodeOf('Kiểm tra tự động')).getByText('1 bị lỗi')).toBeTruthy();
+});
+
+test('đang xem một góp ý mà nó chuyển bước thì sơ đồ đi theo; góp ý mất khỏi danh sách thì về xem tất cả', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  const user = await open();
+  await pick(user, 'FB-2', 'Nút hỏng ở trang chủ');
+  workflow = { ...workflow, feedback: [{ ...workflow.feedback[0]!, currentPhase: 'review', phases: phases('done', 'done', 'done', 'done', 'running') }] };
+  await act(() => vi.advanceTimersByTimeAsync(30_000));
+  expect(nodeOf('Duyệt bản sửa').dataset.run).toBe('needs');
+  workflow = { ...workflow, feedback: [] };
+  await act(() => vi.advanceTimersByTimeAsync(30_000));
+  expect(nodeOf('Duyệt bản sửa').dataset.run).toBeUndefined();
+});
+
+test('admin sao chép lệnh cho Hermes khi góp ý đang chờ', async () => {
+  isAdmin = true;
+  workflow = { ...workflow, feedback: [{ ...workflow.feedback[0]!, prUrl: null, currentPhase: 'fix', phases: phases('done', 'done') }] };
+  const user = await open();
+  const writeText = vi.spyOn(navigator.clipboard, 'writeText');
+  await user.click(rowOf('FB-2').getByRole('button', { name: 'Sao chép lệnh' }));
+  expect(writeText).toHaveBeenCalledWith('fix FB-2');
+  expect(rowOf('FB-2').getByRole('button', { name: 'Đã sao chép' })).toBeTruthy();
+  expect(screen.queryByRole('region', { name: 'Đang xem FB-2' })).toBeNull();
 });
 
 test('chưa có góp ý', async () => {

@@ -88,8 +88,24 @@ Màn hình chỉ có sơ đồ và danh sách góp ý. Form gửi và cấu hìn
 2. **Given** bấm "Gửi góp ý", **When** gửi xong, **Then** hộp thoại đóng, thấy mã góp ý và góp ý mới ở đầu danh sách
 3. **Given** một nút bất kỳ, **When** rê chuột hoặc đưa con trỏ bàn phím tới, **Then** có tooltip nói nút đó làm gì, trừ nút mà chữ trên nút đã nói đủ
 4. **Given** danh sách "Góp ý đang xử lý", **When** xem, **Then** mỗi góp ý một dòng, nhãn nói rõ đang chờ gì; góp ý đã xong nằm trong mục "Đã hoàn thành" thu gọn
-5. **Given** một góp ý, **When** mở chi tiết, **Then** vẫn xem được thời điểm của từng phase
+5. **Given** một góp ý, **When** bấm vào, **Then** xem được thời điểm của từng phase trên sơ đồ (User Story 5)
 6. **Given** máy đặt nền tối hoặc đang ở màn hình đăng nhập, **When** mở app, **Then** dùng cùng bộ màu
+
+### User Story 5 - Theo dõi riêng một góp ý (Priority: P1)
+
+Bấm vào một góp ý thì sơ đồ chạy lại đường đi của riêng góp ý đó, dừng ở bước hiện tại. Trạng thái và hành động khác nhau tuỳ góp ý đang ở đâu.
+
+**Why this priority**: Chủ dự án yêu cầu trực tiếp khi xem bản chạy thử; mỗi góp ý ở một tình trạng khác nhau nên không thể nhìn chung một sơ đồ.
+
+**Independent Test**: Với ba góp ý ở ba tình trạng, bấm lần lượt và thấy ba đường đi, ba trạng thái và ba nút hành động khác nhau.
+
+**Acceptance Scenarios**:
+
+1. **Given** một góp ý, **When** bấm vào dòng của nó, **Then** sơ đồ chạy từ bước đầu đến bước hiện tại; bước đã qua ghi "Xong" kèm thời điểm, bước chưa tới ghi "Chưa tới"
+2. **Given** đang xem một góp ý, **When** nhìn phía trên sơ đồ, **Then** thấy nội dung, trạng thái và câu giải thích cần làm gì tiếp
+3. **Given** các góp ý ở tình trạng khác nhau, **When** nhìn nút hành động, **Then** chờ lệnh có "Sao chép lệnh", đang kiểm tra có "Xem tiến trình", lỗi có "Xem lỗi", chờ duyệt có "Xem và duyệt", đã xong có "Xem bản sửa"
+4. **Given** không phải admin, **When** góp ý chờ lệnh hoặc chờ duyệt, **Then** không có nút ra lệnh hay duyệt, chỉ có lời giải thích đang chờ chủ dự án
+5. **Given** đang xem một góp ý, **When** nó chuyển bước, **Then** sơ đồ chạy tiếp theo; bấm "Chạy lại" để xem lại, "Xem tất cả" để quay về
 
 ### Edge Cases
 
@@ -123,6 +139,10 @@ Màn hình chỉ có sơ đồ và danh sách góp ý. Form gửi và cấu hìn
 - **FR-015**: Tên và mô tả phase MUST dùng lời dễ hiểu với người không làm kỹ thuật.
 - **FR-016**: Animation MUST giúp hiểu trạng thái hoặc thao tác, không làm chậm việc đang làm, và tắt khi người dùng đặt giảm chuyển động.
 - **FR-017**: Mọi chức năng, quyền và dữ liệu hiện có MUST giữ nguyên.
+
+- **FR-018**: Chọn một góp ý MUST hiện đường đi, trạng thái và thời điểm từng bước của riêng góp ý đó trên sơ đồ.
+- **FR-019**: System MUST phân biệt bằng chữ và màu: cần người làm, đang chạy, lỗi, xong, đã dừng, chưa tới.
+- **FR-020**: Hành động đưa ra cho mỗi góp ý MUST phù hợp với trạng thái và quyền của người xem.
 
 ## Success Criteria *(mandatory)*
 

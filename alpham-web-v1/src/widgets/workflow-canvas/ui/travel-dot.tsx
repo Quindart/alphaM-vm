@@ -4,10 +4,11 @@ import { isMotionOff } from '@/shared/lib';
 
 interface Props {
   path: string;
+  duration?: number;
   onArrive(): void;
 }
 
-export function TravelDot({ path, onArrive }: Props) {
+export function TravelDot({ path, duration = 0.7, onArrive }: Props) {
   const line = useRef<SVGPathElement>(null);
   const dot = useRef<SVGCircleElement>(null);
   const arrive = useRef(onArrive);
@@ -16,7 +17,7 @@ export function TravelDot({ path, onArrive }: Props) {
     if (isMotionOff()) return arrive.current();
     const length = line.current!.getTotalLength();
     const controls = animate(0, 1, {
-      duration: 0.7,
+      duration,
       ease: 'easeInOut',
       onUpdate(progress) {
         const { x, y } = line.current!.getPointAtLength(length * progress);
@@ -25,7 +26,7 @@ export function TravelDot({ path, onArrive }: Props) {
       onComplete: () => arrive.current(),
     });
     return () => controls.stop();
-  }, []);
+  }, [duration]);
 
   return (
     <>

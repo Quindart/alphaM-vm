@@ -119,31 +119,92 @@ const OWN_ACTIVITY_TEXTS: Partial<Record<PhaseKey, Partial<Record<Status, string
   review: { running: 'chờ duyệt' },
 };
 
-export const statusName = ({ status }: PhaseProgress): string => STATUS_NAMES[status];
-
 const statusAt = ({ phases }: FeedbackProgress, key: PhaseKey): Status => phases.find((phase) => phase.key === key)?.status ?? 'waiting';
 
-export function feedbackStatus(item: FeedbackProgress): { text: string; tone: Status } {
+export type Tone = Status | 'needs';
+
+const NEEDS_PERSON: Partial<Record<PhaseKey, Status>> = { fix: 'waiting', review: 'running' };
+const toneOf = (key: PhaseKey, status: Status): Tone => (NEEDS_PERSON[key] === status ? 'needs' : status);
+
+export function feedbackStatus(item: FeedbackProgress): { text: string; tone: Tone } {
   if (item.currentPhase === null) return { text: 'Hoàn thành', tone: 'done' };
-  const tone = statusAt(item, item.currentPhase);
-  return { text: FEEDBACK_TEXTS[item.currentPhase][tone] ?? STATUS_NAMES[tone], tone };
+  const status = statusAt(item, item.currentPhase);
+  return { text: FEEDBACK_TEXTS[item.currentPhase][status] ?? STATUS_NAMES[status], tone: toneOf(item.currentPhase, status) };
+}
+
+export type FeedbackAction = { kind: 'link'; label: string; href: string } | { kind: 'copy'; label: string; value: string };
+
+export function feedbackGuide(item: FeedbackProgress, isAdmin: boolean): { text: string; action?: FeedbackAction } {
+  const link = (label: string, path = ''): { action?: FeedbackAction } =>
+    item.prUrl ? { action: { kind: 'link', label, href: item.prUrl + path } } : {};
+  if (item.currentPhase === null) return { text: 'Góp ý đã được sửa và app đang chạy bản mới.', ...link('Xem bản sửa') };
+  const status = statusAt(item, item.currentPhase);
+  switch (item.currentPhase) {
+    case 'received':
+    case 'notified':
+      return { text: 'App đang gửi góp ý vào Slack. Slack lỗi thì app tự gửi lại.' };
+    case 'fix':
+      if (status === 'running') return { text: 'Hermes đang đọc góp ý và sửa code, thường mất vài phút.' };
+      if (!isAdmin) return { text: 'Đang chờ chủ dự án ra lệnh sửa.' };
+      return {
+        text: 'Trong thread Slack của góp ý này, nhắc tên Hermes rồi dán lệnh để bắt đầu sửa.',
+        action: { kind: 'copy', label: 'Sao chép lệnh', value: `fix ${item.id}` },
+      };
+    case 'checks':
+      if (status === 'failed') {
+        return { text: 'Bản sửa chưa qua kiểm tra. Hermes tự sửa tối đa 2 lần, sau đó cần chủ dự án xem lại.', ...link('Xem lỗi', '/checks') };
+      }
+      return { text: 'GitHub đang kiểm tra bản sửa của Hermes.', ...link('Xem tiến trình', '/checks') };
+    case 'review':
+      if (status === 'stopped') return { text: 'Bản sửa đã bị đóng nên góp ý tạm dừng. Mở lại thì chạy tiếp.', ...link('Xem bản đã đóng') };
+      return isAdmin
+        ? { text: 'Bản sửa đã qua kiểm tra, đang chờ bạn xem và merge.', ...link('Xem và duyệt') }
+        : { text: 'Bản sửa đã qua kiểm tra, đang chờ chủ dự án duyệt.', ...link('Xem bản sửa') };
+    case 'deploy':
+      return status === 'failed'
+        ? { text: 'Bản mới không chạy được, app đã quay về bản cũ. Cần chủ dự án xem lại.', ...link('Xem bản sửa') }
+        : { text: 'Bản sửa đã được duyệt, app đang được cập nhật.', ...link('Xem bản sửa') };
+    case 'result':
+      return { text: 'App đã chạy bản mới, đang báo kết quả vào Slack.', ...link('Xem bản sửa') };
+  }
+}
+
+export interface RunStep {
+  text: string;
+  tone: Tone;
+  at: string | null;
+}
+
+export const lastStepOf = ({ currentPhase }: FeedbackProgress): number =>
+  currentPhase === null ? PHASE_KEYS.length - 1 : PHASE_KEYS.indexOf(currentPhase);
+
+export function runSteps(item: FeedbackProgress, reached: number): RunStep[] {
+  const last = lastStepOf(item);
+  return PHASE_KEYS.map((key, index) => {
+    if (index > Math.min(reached, last)) return { text: 'Chưa tới', tone: 'waiting', at: null };
+    const at = item.phases.find((phase) => phase.key === key)?.at ?? null;
+    if (index < last || item.currentPhase === null) return { text: 'Xong', tone: 'done', at };
+    return { ...feedbackStatus(item), at };
+  });
 }
 
 export interface PhaseActivity {
   text: string;
   failed: boolean;
   running: boolean;
+  needs: boolean;
 }
 
 export function phaseActivity(key: PhaseKey, count: number, feedback: FeedbackProgress[]): PhaseActivity | null {
   if (count === 0) return null;
   const statuses = feedback.filter((item) => item.currentPhase === key).map((item) => statusAt(item, key));
   const failed = statuses.includes('failed');
-  const running = statuses.includes('running');
-  if (statuses.length !== count) return { text: `${count} góp ý`, failed, running };
+  const needs = statuses.some((status) => toneOf(key, status) === 'needs');
+  const running = statuses.some((status) => toneOf(key, status) === 'running');
+  if (statuses.length !== count) return { text: `${count} góp ý`, failed, running, needs };
   const parts = ACTIVITY_ORDER.flatMap((status) => {
     const total = statuses.filter((value) => value === status).length;
     return total > 0 ? [`${total} ${OWN_ACTIVITY_TEXTS[key]?.[status] ?? ACTIVITY_TEXTS[status]}`] : [];
   });
-  return { text: parts.join(', '), failed, running };
+  return { text: parts.join(', '), failed, running, needs };
 }

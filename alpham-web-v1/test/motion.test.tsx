@@ -43,7 +43,7 @@ test('biết góp ý nào vừa chuyển bước, bỏ qua lần tải đầu, g
   expect(movedFeedback(after, after)).toEqual([]);
 });
 
-const draw = (data: Roadmap | null) => <WorkflowCanvas workflowId={1} roadmap={data} selected={null} onSelect={() => {}} />;
+const draw = (data: Roadmap | null) => <WorkflowCanvas workflowId={1} roadmap={data} selected={null} run={null} onSelect={() => {}} />;
 const card = (name: string) => screen.getByRole('group', { name }).querySelector<HTMLElement>('.node-card')!;
 
 test('bật animation: các bước hiện dần rồi dừng ở trạng thái rõ hoàn toàn', async () => {
@@ -69,15 +69,15 @@ test('sắp xếp lại có animation vẫn dừng đúng vị trí gốc', asyn
 });
 
 test('chấm nhấp nháy chỉ có ở bước đang chạy', () => {
-  render(draw(roadmap(item(1, 'fix', 'waiting'), item(2, 'review'), item(3, 'checks', 'failed'))));
-  expect([...document.querySelectorAll('.live')].map((dot) => dot.closest('[role=group]')!.getAttribute('aria-label'))).toEqual(['Duyệt bản sửa']);
+  render(draw(roadmap(item(1, 'fix', 'waiting'), item(2, 'deploy'), item(3, 'checks', 'failed'), item(4, 'review'))));
+  expect([...document.querySelectorAll('.live')].map((dot) => dot.closest('[role=group]')!.getAttribute('aria-label'))).toEqual(['Cập nhật app']);
 });
 
 test('góp ý vừa xong ở lại một lúc để thấy kết quả rồi mới chuyển xuống mục hoàn thành', async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   const stop = followReducedMotion();
-  const { rerender } = render(<FeedbackList roadmap={roadmap(item(1, 'result'), item(2, 'fix'))} error="" />);
-  rerender(<FeedbackList roadmap={roadmap(item(1, null), item(2, 'fix'))} error="" />);
+  const { rerender } = render(<FeedbackList roadmap={roadmap(item(1, 'result'), item(2, 'fix'))} error="" isAdmin={false} selectedId={null} onSelect={() => {}} />);
+  rerender(<FeedbackList roadmap={roadmap(item(1, null), item(2, 'fix'))} error="" isAdmin={false} selectedId={null} onSelect={() => {}} />);
   expect(within(screen.getByRole('article', { name: 'FB-1' })).getByText('Hoàn thành')).toBeTruthy();
   await act(() => vi.advanceTimersByTimeAsync(2_500));
   await waitFor(() => expect(screen.queryByRole('article', { name: 'FB-1' })).toBeNull());
@@ -86,21 +86,41 @@ test('góp ý vừa xong ở lại một lúc để thấy kết quả rồi m�
 });
 
 test('chỉ góp ý xuất hiện sau lần tải đầu mới được tô nổi', () => {
-  const { rerender } = render(<FeedbackList roadmap={null} error="" />);
-  rerender(<FeedbackList roadmap={roadmap(item(1, 'fix'))} error="" />);
+  const { rerender } = render(<FeedbackList roadmap={null} error="" isAdmin={false} selectedId={null} onSelect={() => {}} />);
+  rerender(<FeedbackList roadmap={roadmap(item(1, 'fix'))} error="" isAdmin={false} selectedId={null} onSelect={() => {}} />);
   expect(document.querySelectorAll('[data-new=true]')).toHaveLength(0);
-  rerender(<FeedbackList roadmap={roadmap(item(2, 'notified'), item(1, 'fix'))} error="" />);
+  rerender(<FeedbackList roadmap={roadmap(item(2, 'notified'), item(1, 'fix'))} error="" isAdmin={false} selectedId={null} onSelect={() => {}} />);
   expect([...document.querySelectorAll('[data-new=true]')].map((row) => row.getAttribute('aria-label'))).toEqual(['FB-2']);
 });
 
 test('dòng góp ý trượt vào xong thì không còn cắt phần tràn, để tooltip hiện đủ', async () => {
   setReducedMotion(false);
   const stop = followReducedMotion();
-  const { rerender } = render(<FeedbackList roadmap={roadmap(item(1, 'fix'))} error="" />);
-  rerender(<FeedbackList roadmap={roadmap(item(2, 'notified'), item(1, 'fix'))} error="" />);
+  const { rerender } = render(<FeedbackList roadmap={roadmap(item(1, 'fix'))} error="" isAdmin={false} selectedId={null} onSelect={() => {}} />);
+  rerender(<FeedbackList roadmap={roadmap(item(2, 'notified'), item(1, 'fix'))} error="" isAdmin={false} selectedId={null} onSelect={() => {}} />);
   const row = screen.getByRole('article', { name: 'FB-2' });
   expect(row.style.overflow).toBe('hidden');
   await waitFor(() => expect(row.style.overflow).toBe('visible'), { timeout: 3000 });
   expect(screen.getByRole('article', { name: 'FB-1' }).style.overflow).toBe('visible');
+  stop();
+});
+
+declare global {
+  interface SVGElement {
+    getTotalLength(): number;
+    getPointAtLength(distance: number): DOMPoint;
+  }
+}
+
+test('chọn góp ý thì chạy lại từng bước rồi dừng đúng bước hiện tại', async () => {
+  SVGElement.prototype.getTotalLength = () => 100;
+  SVGElement.prototype.getPointAtLength = () => ({ x: 0, y: 0 }) as DOMPoint;
+  setReducedMotion(false);
+  const stop = followReducedMotion();
+  const target: FeedbackProgress = { ...item(1, 'checks', 'failed'), phases: KEYS.map((key, i) => ({ key, status: i < 3 ? 'done' : i === 3 ? 'failed' : 'waiting', at: null })) };
+  render(<WorkflowCanvas workflowId={1} roadmap={roadmap(target)} selected={null} run={target} onSelect={() => {}} />);
+  const tones = () => screen.getAllByRole('group').map((node) => node.dataset.run).join();
+  expect(tones()).toBe('done,waiting,waiting,waiting,waiting,waiting,waiting');
+  await waitFor(() => expect(tones()).toBe('done,done,done,failed,waiting,waiting,waiting'), { timeout: 4000 });
   stop();
 });

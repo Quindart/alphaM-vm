@@ -8,9 +8,12 @@ import { FeedbackRow } from './feedback-row.tsx';
 interface Props {
   roadmap: Roadmap | null;
   error: string;
+  isAdmin: boolean;
+  selectedId: string | null;
+  onSelect(id: string): void;
 }
 
-export function FeedbackList({ roadmap, error }: Props) {
+export function FeedbackList({ roadmap, error, isAdmin, selectedId, onSelect }: Props) {
   const { added, justDone } = useListChanges(roadmap);
   const isActive = ({ id, currentPhase }: FeedbackProgress) => currentPhase !== null || justDone.has(id);
   const active = roadmap?.feedback.filter(isActive) ?? [];
@@ -20,6 +23,7 @@ export function FeedbackList({ roadmap, error }: Props) {
     <section className="list" aria-label="Góp ý đang xử lý">
       <div className="list-title">
         <h2>Góp ý đang xử lý</h2>
+        <span>Bấm vào một góp ý để xem đường đi của nó trên sơ đồ</span>
         {roadmap && <span>{roadmap.updatedAt ? `Cập nhật lúc ${formatTime(roadmap.updatedAt)}` : 'Chưa có dữ liệu từ GitHub'}</span>}
       </div>
       {error && <p className="error" role="alert">{error}</p>}
@@ -27,7 +31,7 @@ export function FeedbackList({ roadmap, error }: Props) {
       {roadmap && (
         <AnimatePresence initial={false}>
           {active.map((item) => (
-            <FeedbackRow key={item.id} item={item} isNew={added.has(item.id)} />
+            <FeedbackRow key={item.id} item={item} isAdmin={isAdmin} selected={selectedId === item.id} isNew={added.has(item.id)} onSelect={() => onSelect(item.id)} />
           ))}
         </AnimatePresence>
       )}
@@ -35,7 +39,7 @@ export function FeedbackList({ roadmap, error }: Props) {
       {roadmap && roadmap.completed > 0 && (
         <Disclosure title={`Đã hoàn thành (${roadmap.completed})`}>
           {finished.map((item) => (
-            <FeedbackRow key={item.id} item={item} />
+            <FeedbackRow key={item.id} item={item} isAdmin={isAdmin} selected={selectedId === item.id} onSelect={() => onSelect(item.id)} />
           ))}
         </Disclosure>
       )}

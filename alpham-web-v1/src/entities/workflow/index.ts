@@ -1,13 +1,17 @@
 export { createWorkflow, getPhaseSettings, getRoadmap, getWorkflow, listWorkflows, updateWorkflow } from './api/workflow-api.ts';
 export {
+  feedbackGuide,
   feedbackStatus,
+  lastStepOf,
   PHASE_KEYS,
   phaseActivity,
   PHASES,
-  statusName,
+  runSteps,
   WORKFLOW_STATUS_NAMES,
+  type FeedbackAction,
   type PhaseActivity,
   type PhaseInfo,
+  type RunStep,
 } from './model/labels.ts';
 export type {
   FeedbackProgress,

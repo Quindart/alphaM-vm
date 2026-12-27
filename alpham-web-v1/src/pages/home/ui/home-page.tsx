@@ -1,14 +1,15 @@
 import { motion } from 'motion/react';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { User } from '@/entities/session';
 import { getRoadmap, listWorkflows, type PhaseKey } from '@/entities/workflow';
 import { ToggleWorkflowButton, WorkflowForm } from '@/features/edit-workflow';
 import { FeedbackForm } from '@/features/send-feedback';
 import { AccountMenu } from '@/features/sign-out';
 import { messageOf } from '@/shared/api';
-import { usePolling } from '@/shared/lib';
+import { isMotionOff, usePolling } from '@/shared/lib';
 import { Dialog, IconButton, tip } from '@/shared/ui';
 import { FeedbackList } from '@/widgets/feedback-list';
+import { FeedbackRun } from '@/widgets/feedback-run';
 import { PageHeader } from '@/widgets/page-header';
 import { PhaseDetails } from '@/widgets/phase-details';
 import { WorkflowCanvas } from '@/widgets/workflow-canvas';
@@ -148,10 +149,30 @@ interface ViewProps {
 function WorkflowView({ version, phase, workflow, isAdmin, onSelect, onDirtyChange, onSaved }: ViewProps) {
   const load = useCallback(() => getRoadmap(workflow.id), [workflow.id]);
   const { data: roadmap, error } = usePolling(load, messageOf, version);
+  const [run, setRun] = useState<{ id: string; replay: number } | null>(null);
+  const top = useRef<HTMLDivElement>(null);
+  const item = roadmap?.feedback.find(({ id }) => id === run?.id) ?? null;
+  const runId = run?.id;
+
+  useEffect(() => {
+    if (runId) top.current?.scrollIntoView?.({ block: 'nearest', behavior: isMotionOff() ? 'auto' : 'smooth' });
+  }, [runId]);
+
   return (
     <>
+      <div ref={top} className="run-slot">
+        {item && (
+          <FeedbackRun
+            key={item.id}
+            item={item}
+            isAdmin={isAdmin}
+            onReplay={() => setRun({ id: item.id, replay: (run?.replay ?? 0) + 1 })}
+            onClose={() => setRun(null)}
+          />
+        )}
+      </div>
       <div className="work">
-        <WorkflowCanvas workflowId={workflow.id} roadmap={roadmap} selected={phase} onSelect={onSelect} />
+        <WorkflowCanvas workflowId={workflow.id} roadmap={roadmap} selected={phase} run={item} replay={run?.replay ?? 0} onSelect={onSelect} />
         {phase && (
           <motion.div className="details-slot" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.22, ease: 'easeOut' }}>
             <PhaseDetails
@@ -166,7 +187,7 @@ function WorkflowView({ version, phase, workflow, isAdmin, onSelect, onDirtyChan
           </motion.div>
         )}
       </div>
-      <FeedbackList roadmap={roadmap} error={error} />
+      <FeedbackList roadmap={roadmap} error={error} isAdmin={isAdmin} selectedId={item?.id ?? null} onSelect={(id) => setRun({ id, replay: (run?.replay ?? 0) + 1 })} />
     </>
   );
 }

@@ -8,8 +8,8 @@ Tham khảo: <https://feature-sliced.design>.
 |---|---|---|---|
 | app | `src/app/` | Khởi động, chọn màn hình theo session, style toàn cục | `app.tsx`, `main.tsx` |
 | pages | `src/pages/` | Một màn hình đầy đủ | `home`, `login` |
-| widgets | `src/widgets/` | Khối UI lớn, có thể tự lấy dữ liệu | `workflow-canvas`, `workflow-tabs`, `phase-details`, `feedback-list`, `page-header` |
-| features | `src/features/` | Một hành động của người dùng (động từ) | `send-feedback`, `edit-workflow`, `sign-in`, `sign-out` |
+| widgets | `src/widgets/` | Khối UI lớn, có thể tự lấy dữ liệu | `workflow-canvas`, `workflow-tabs`, `phase-details`, `feedback-list`, `feedback-run`, `page-header` |
+| features | `src/features/` | Một hành động của người dùng (động từ) | `send-feedback`, `act-on-feedback`, `edit-workflow`, `sign-in`, `sign-out` |
 | entities | `src/entities/` | Đối tượng nghiệp vụ (danh từ): kiểu, hàm gọi API | `workflow`, `feedback`, `session` |
 | shared | `src/shared/` | Hạ tầng không biết nghiệp vụ | `api`, `lib`, `ui` |
 
@@ -37,7 +37,7 @@ Slice đặt tên kebab-case. Chỉ tạo segment khi cần:
 ## 3. Sơ đồ workflow
 
 - `widgets/workflow-canvas/model/diagram.ts` là logic thuần, không đụng DOM. Kéo thả và dây nối chỉ đổi cách hiển thị, lưu ở `localStorage` theo workflow.
-- Tên, mô tả phase và nhãn trạng thái nằm ở `entities/workflow/model/labels.ts`.
+- Tên, mô tả phase, nhãn trạng thái và hành động theo trạng thái nằm ở `entities/workflow/model/labels.ts`.
 - Animation dùng `motion/react`. `followReducedMotion()` tắt toàn bộ khi máy đặt giảm chuyển động; animation tự chạy bằng `animate()` với toạ độ thì kiểm tra thêm `isMotionOff()`. Trạng thái cuối phải đúng cả khi animation bị tắt.
 - Nút chỉ có biểu tượng dùng `IconButton`; nút khác cần giải thích thì thêm `{...tip('…')}`.
 

@@ -1,7 +1,7 @@
 import { motion, useAnimationControls } from 'motion/react';
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
-import { PHASES, type PhaseActivity, type PhaseKey } from '@/entities/workflow';
-import { SPRING } from '@/shared/lib';
+import { PHASES, type PhaseActivity, type PhaseKey, type RunStep } from '@/entities/workflow';
+import { formatTime, SPRING } from '@/shared/lib';
 import { Icon, tip } from '@/shared/ui';
 import type { Point } from '../model/diagram.ts';
 
@@ -9,6 +9,7 @@ interface Props {
   phase: PhaseKey;
   position: Point;
   activity: PhaseActivity | null;
+  step: RunStep | null;
   loaded: boolean;
   order: number;
   dragging: boolean;
@@ -32,11 +33,14 @@ const MOVES: Record<string, Point> = {
   ArrowDown: { x: 0, y: STEP },
 };
 
-export function NodeCard({ phase, position, activity, loaded, order, dragging, arrivals, links, selected, canReceive, ...on }: Props) {
+export function NodeCard({ phase, position, activity, step, loaded, order, dragging, arrivals, links, selected, canReceive, ...on }: Props) {
   const { name, icon, actor, summary } = PHASES[phase];
   const controls = useAnimationControls();
-  const failed = activity?.failed ?? false;
-  const known = useRef({ loaded, failed, arrivals });
+  const isDone = step?.tone === 'done';
+  const failed = step ? step.tone === 'failed' : (activity?.failed ?? false);
+  const tone = step?.tone ?? (activity?.failed ? 'failed' : activity?.running ? 'running' : activity?.needs ? 'needs' : undefined);
+  const text = step?.text ?? activity?.text;
+  const known = useRef({ loaded, failed, arrivals, isDone });
 
   useEffect(() => {
     void controls.start({ opacity: 1, y: 0, transition: { duration: 0.32, delay: order * 0.06, ease: 'easeOut' } });
@@ -44,10 +48,10 @@ export function NodeCard({ phase, position, activity, loaded, order, dragging, a
 
   useEffect(() => {
     const before = known.current;
-    known.current = { loaded, failed, arrivals };
+    known.current = { loaded, failed, arrivals, isDone };
     if (before.loaded && failed && !before.failed) void controls.start({ x: [0, -6, 6, -3, 3, 0], transition: { duration: 0.4 } });
-    else if (arrivals > before.arrivals) void controls.start({ scale: [1.05, 1], transition: { duration: 0.35 } });
-  }, [controls, loaded, failed, arrivals]);
+    else if (arrivals > before.arrivals || (isDone && !before.isDone)) void controls.start({ scale: [1.05, 1], transition: { duration: 0.35 } });
+  }, [controls, loaded, failed, arrivals, isDone]);
 
   useEffect(() => {
     void controls.start({ scale: dragging ? 1.04 : 1, transition: SPRING });
@@ -66,6 +70,7 @@ export function NodeCard({ phase, position, activity, loaded, order, dragging, a
       aria-label={name}
       className="node"
       data-failed={failed}
+      data-run={step?.tone}
       data-selected={selected}
       data-dragging={dragging}
       style={{ left: position.x, top: position.y }}
@@ -92,14 +97,15 @@ export function NodeCard({ phase, position, activity, loaded, order, dragging, a
           </span>
           <span className="node-info">
             <span className="node-summary">{summary}</span>
-            {activity && (
-              <span className="node-activity">
-                {activity.running && !activity.failed && (
+            {text && (
+              <motion.span key={text} className="node-activity" data-tone={tone} initial={step ? { opacity: 0, y: 4 } : false} animate={{ opacity: 1, y: 0 }}>
+                {tone === 'running' && (
                   <motion.span className="live" animate={{ opacity: [1, 0.25, 1] }} transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }} />
                 )}
-                {activity.text}
-              </span>
+                {text}
+              </motion.span>
             )}
+            {step?.at && <span className="node-time">{formatTime(step.at)}</span>}
           </span>
         </button>
         {canReceive ? (

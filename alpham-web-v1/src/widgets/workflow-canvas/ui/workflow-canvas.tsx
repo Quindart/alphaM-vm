@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { PHASE_KEYS, phaseActivity, PHASES, type PhaseKey, type Roadmap } from '@/entities/workflow';
+import { PHASE_KEYS, phaseActivity, PHASES, type FeedbackProgress, type PhaseKey, type Roadmap } from '@/entities/workflow';
 import { IconButton, tip } from '@/shared/ui';
 import {
   connect,
@@ -20,6 +20,7 @@ import {
 import { movedFeedback, type Movement } from '../model/movement.ts';
 import { useDiagram } from '../model/use-diagram.ts';
 import { useGlide } from '../model/use-glide.ts';
+import { useRun } from '../model/use-run.ts';
 import { NodeCard } from './node-card.tsx';
 import { TravelDot } from './travel-dot.tsx';
 
@@ -27,6 +28,8 @@ interface Props {
   workflowId: number;
   roadmap: Roadmap | null;
   selected: PhaseKey | null;
+  run: FeedbackProgress | null;
+  replay?: number;
   onSelect(phase: PhaseKey): void;
 }
 
@@ -40,7 +43,7 @@ const DRAG_THRESHOLD = 4;
 type Counts = Partial<Record<PhaseKey, number>>;
 const increase = (counts: Counts, key: PhaseKey): Counts => ({ ...counts, [key]: (counts[key] ?? 0) + 1 });
 
-export function WorkflowCanvas({ workflowId, roadmap, selected, onSelect }: Props) {
+export function WorkflowCanvas({ workflowId, roadmap, selected, run: runItem, replay = 0, onSelect }: Props) {
   const { diagram, canUndo, preview, commit, undo } = useDiagram(workflowId);
   const [link, setLink] = useState<Link | null>(null);
   const [notice, setNotice] = useState('');
@@ -51,6 +54,8 @@ export function WorkflowCanvas({ workflowId, roadmap, selected, onSelect }: Prop
   const latest = useRef<Roadmap | null>(null);
   const { positions: gliding, glide, stop: stopGlide } = useGlide();
   const positions = gliding ?? diagram.positions;
+  const run = useRun(runItem, replay);
+  const following = runItem !== null;
   const [dragging, setDragging] = useState<PhaseKey | null>(null);
   const [travels, setTravels] = useState<Movement[]>([]);
   const [arrivals, setArrivals] = useState<Counts>({});
@@ -63,8 +68,8 @@ export function WorkflowCanvas({ workflowId, roadmap, selected, onSelect }: Prop
   useEffect(() => {
     const moved = movedFeedback(latest.current, roadmap);
     if (roadmap) latest.current = roadmap;
-    if (moved.length > 0) setTravels((items) => [...items, ...moved]);
-  }, [roadmap]);
+    if (moved.length > 0 && !following) setTravels((items) => [...items, ...moved]);
+  }, [roadmap, following]);
 
   function finishTravel(movement: Movement) {
     setTravels((items) => items.filter((item) => item !== movement));
@@ -188,7 +193,7 @@ export function WorkflowCanvas({ workflowId, roadmap, selected, onSelect }: Prop
       </div>
       <div className="canvas-scroll">
         <div className="board" ref={board}>
-          <svg className="wires" aria-hidden="true">
+          <svg className="wires" data-dimmed={run !== null} aria-hidden="true">
             {diagram.wires.map(([from, to], index) => (
               <motion.path
                 key={`${from}-${to}`}
@@ -198,7 +203,26 @@ export function WorkflowCanvas({ workflowId, roadmap, selected, onSelect }: Prop
                 transition={{ duration: 0.45, delay: shown.current ? 0 : 0.12 + index * 0.06, ease: 'easeInOut' }}
               />
             ))}
-            {travels.map((movement) => (
+            {run &&
+              PHASE_KEYS.slice(0, run.reached).map((from, index) => (
+                <motion.path
+                  key={`${runItem?.id}-${from}`}
+                  className="passed"
+                  d={wirePath(positions[from], positions[PHASE_KEYS[index + 1]!])}
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 0.25 }}
+                />
+              ))}
+            {run?.isMoving && (
+              <TravelDot
+                key={`${runItem?.id}-${run.reached}`}
+                duration={0.35}
+                path={wirePath(positions[PHASE_KEYS[run.reached]!], positions[PHASE_KEYS[run.reached + 1]!])}
+                onArrive={run.advance}
+              />
+            )}
+            {!run && travels.map((movement) => (
               <TravelDot
                 key={`${movement.id}-${movement.to}`}
                 path={wirePath(positions[movement.from], positions[movement.to])}
@@ -218,6 +242,7 @@ export function WorkflowCanvas({ workflowId, roadmap, selected, onSelect }: Prop
               arrivals={arrivals[key] ?? 0}
               links={links[key] ?? 0}
               activity={roadmap && phaseActivity(key, roadmap.phases.find((phase) => phase.key === key)?.count ?? 0, roadmap.feedback)}
+              step={run?.steps[order] ?? null}
               selected={selected === key}
               canReceive={link !== null && !rejectReason(diagram, link.from, key)}
               onSelect={() => {
