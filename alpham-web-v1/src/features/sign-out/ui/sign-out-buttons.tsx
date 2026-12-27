@@ -23,10 +23,10 @@ export function SignOutButtons({ onSignedOut }: Props) {
 
   return (
     <>
-      <button type="button" disabled={busy} onClick={() => void signOut(deleteSession)}>
+      <button type="button" className="btn" disabled={busy} onClick={() => void signOut(deleteSession)}>
         Đăng xuất
       </button>
-      <button type="button" disabled={busy} onClick={() => void signOut(deleteAllSessions)}>
+      <button type="button" className="btn" disabled={busy} onClick={() => void signOut(deleteAllSessions)}>
         Đăng xuất mọi thiết bị
       </button>
       {error && <span role="status">{error}</span>}

@@ -1,5 +1,4 @@
 import { SignInCard } from '@/features/sign-in';
-import { PageFooter } from '@/widgets/page-footer';
 import { PageHeader } from '@/widgets/page-header';
 
 interface Props {
@@ -10,10 +9,9 @@ export function LoginPage({ errorCode }: Props) {
   return (
     <>
       <PageHeader />
-      <main>
+      <main className="login">
         <SignInCard errorCode={errorCode} />
       </main>
-      <PageFooter />
     </>
   );
 }

@@ -1,1 +1,1 @@
-export { SignOutButtons } from './ui/sign-out-buttons.tsx';
+export { AccountMenu } from './ui/account-menu.tsx';

@@ -1,89 +1,169 @@
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type { User } from '@/entities/session';
-import { listWorkflows, type PhaseKey } from '@/entities/workflow';
-import { WorkflowForm } from '@/features/edit-workflow';
+import { getRoadmap, listWorkflows, type PhaseKey } from '@/entities/workflow';
+import { ToggleWorkflowButton, WorkflowForm } from '@/features/edit-workflow';
 import { FeedbackForm } from '@/features/send-feedback';
-import { SignOutButtons } from '@/features/sign-out';
+import { AccountMenu } from '@/features/sign-out';
 import { messageOf } from '@/shared/api';
 import { usePolling } from '@/shared/lib';
-import { PageFooter } from '@/widgets/page-footer';
+import { Dialog, IconButton, tip } from '@/shared/ui';
+import { FeedbackList } from '@/widgets/feedback-list';
 import { PageHeader } from '@/widgets/page-header';
-import { PhaseSettingsPanel } from '@/widgets/phase-settings';
-import { WorkflowRoadmap } from '@/widgets/workflow-roadmap';
-import { WorkflowSwitcher } from '@/widgets/workflow-switcher';
+import { PhaseDetails } from '@/widgets/phase-details';
+import { WorkflowCanvas } from '@/widgets/workflow-canvas';
+import { WorkflowTabs } from '@/widgets/workflow-tabs';
 
 interface Props {
   user: User;
   onSignedOut(): void;
 }
 
+type OpenDialog = 'feedback' | 'create' | 'settings' | null;
+
+const LEAVE_QUESTION = 'Bạn có thay đổi chưa lưu. Bỏ thay đổi?';
+
+function useLeaveGuard() {
+  const dirty = useRef(false);
+  const setDirty = useCallback((value: boolean) => {
+    dirty.current = value;
+  }, []);
+  const leave = (action: () => void) => {
+    if (dirty.current && !window.confirm(LEAVE_QUESTION)) return;
+    dirty.current = false;
+    action();
+  };
+  return { setDirty, leave };
+}
+
 export function HomePage({ user, onSignedOut }: Props) {
   const [version, setVersion] = useState(0);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [phase, setPhase] = useState<PhaseKey | null>(null);
-  const [form, setForm] = useState<'create' | 'edit' | null>(null);
+  const [chosenId, setChosenId] = useState<number | null>(null);
   const { data: workflows, error } = usePolling(listWorkflows, messageOf, version);
-  const selected = workflows?.find(({ id }) => id === selectedId) ?? workflows?.[0];
+  const selected = workflows?.find(({ id }) => id === chosenId) ?? workflows?.[0];
+  const [phase, setPhase] = useState<PhaseKey | null>(null);
+  const [dialog, setDialog] = useState<OpenDialog>(null);
+  const [notice, setNotice] = useState('');
+  const details = useLeaveGuard();
+  const form = useLeaveGuard();
   const refresh = () => setVersion((count) => count + 1);
 
-  function select(id: number) {
-    setSelectedId(id);
-    setPhase(null);
-    setForm(null);
+  function show(id: number | undefined) {
+    if (id === undefined || id === selected?.id) return;
+    details.leave(() => {
+      setChosenId(id);
+      setPhase(null);
+    });
+  }
+
+  function open(next: OpenDialog) {
+    setNotice('');
+    setDialog(next);
+  }
+
+  function finish(id: number | undefined) {
+    form.setDirty(false);
+    setDialog(null);
+    show(id);
+    refresh();
   }
 
   return (
     <>
       <PageHeader>
-        <div className="account">
-          <span>{user.email}</span>
-          <SignOutButtons onSignedOut={onSignedOut} />
-        </div>
+        <WorkflowTabs workflows={workflows ?? []} selectedId={selected?.id} onSelect={show} />
+        {user.isAdmin && (
+          <button type="button" className="btn" onClick={() => open('create')} {...tip('Tạo workflow mới với channel Slack và Hermes riêng')}>
+            Tạo workflow
+          </button>
+        )}
+        <button type="button" className="btn primary" onClick={() => open('feedback')} {...tip('Báo lỗi hoặc đề xuất cải tiến cho app', 'left')}>
+          Gửi góp ý
+        </button>
+        {user.isAdmin && (
+          <IconButton icon="settings" label="Cài đặt workflow" hint="Đổi tên, thay key, tắt hoặc bật workflow đang xem" side="left" onClick={() => open('settings')} />
+        )}
+        <AccountMenu email={user.email} onSignedOut={onSignedOut} />
       </PageHeader>
       <main>
-        {!selected && (
-          <section className="card" aria-label="Workflow">
-            {error ? <p className="error" role="alert">{error}</p> : <p role="status">Đang tải…</p>}
-          </section>
+        {notice && <p className="notice" role="status">{notice}</p>}
+        {selected?.error && <p className="notice error" role="alert">{selected.error}</p>}
+        {selected ? (
+          <WorkflowView
+            key={selected.id}
+            version={version}
+            phase={phase}
+            workflow={selected}
+            isAdmin={user.isAdmin}
+            onSelect={(next) => next !== phase && details.leave(() => setPhase(next))}
+            onDirtyChange={details.setDirty}
+            onSaved={refresh}
+          />
+        ) : (
+          <p className={error ? 'notice error' : 'notice'} role={error ? 'alert' : 'status'}>{error || 'Đang tải…'}</p>
         )}
-        {workflows && selected && (
-          <>
-            <WorkflowSwitcher
-              workflows={workflows}
-              selected={selected}
-              isAdmin={user.isAdmin}
-              onSelect={select}
-              onCreate={() => setForm('create')}
-              onEdit={() => setForm('edit')}
-              onChanged={refresh}
-            />
-            {form && (
-              <WorkflowForm
-                key={form}
-                workflow={form === 'edit' ? selected : null}
-                onClose={() => setForm(null)}
-                onSaved={(id) => {
-                  select(id);
-                  refresh();
-                }}
-              />
-            )}
-            <WorkflowRoadmap
-              key={selected.id}
-              workflowId={selected.id}
-              refreshKey={version}
-              selected={phase}
-              onSelect={user.isAdmin ? setPhase : undefined}
-            >
-              {phase && <PhaseSettingsPanel key={phase} workflowId={selected.id} phase={phase} onClose={() => setPhase(null)} />}
-            </WorkflowRoadmap>
-          </>
-        )}
-        <FeedbackForm workflows={workflows?.filter(({ enabled }) => enabled) ?? []} onSent={refresh} />
       </main>
-      <PageFooter>
-        <a href="#feedback">Góp ý cho chúng tôi</a>
-      </PageFooter>
+      {dialog === 'feedback' && (
+        <Dialog title="Gửi góp ý" onClose={() => form.leave(() => setDialog(null))}>
+          <FeedbackForm
+            workflows={workflows?.filter(({ enabled }) => enabled) ?? []}
+            initialId={selected?.id}
+            onDirtyChange={form.setDirty}
+            onSent={(feedbackId, workflowId) => {
+              setNotice(`Cảm ơn bạn. Mã góp ý: ${feedbackId}`);
+              finish(workflowId);
+            }}
+          />
+        </Dialog>
+      )}
+      {dialog === 'create' && (
+        <Dialog title="Tạo workflow" onClose={() => form.leave(() => setDialog(null))}>
+          <WorkflowForm workflow={null} onDirtyChange={form.setDirty} onSaved={finish} />
+        </Dialog>
+      )}
+      {dialog === 'settings' && selected && (
+        <Dialog title={`Cài đặt: ${selected.name}`} onClose={() => form.leave(() => setDialog(null))}>
+          <WorkflowForm workflow={selected} onDirtyChange={form.setDirty} onSaved={finish} />
+          {!selected.isDefault && (
+            <div className="danger">
+              <ToggleWorkflowButton workflow={selected} onChanged={refresh} />
+            </div>
+          )}
+        </Dialog>
+      )}
+    </>
+  );
+}
+
+interface ViewProps {
+  version: number;
+  phase: PhaseKey | null;
+  workflow: Parameters<typeof PhaseDetails>[0]['workflow'];
+  isAdmin: boolean;
+  onSelect(phase: PhaseKey | null): void;
+  onDirtyChange(dirty: boolean): void;
+  onSaved(): void;
+}
+
+function WorkflowView({ version, phase, workflow, isAdmin, onSelect, onDirtyChange, onSaved }: ViewProps) {
+  const load = useCallback(() => getRoadmap(workflow.id), [workflow.id]);
+  const { data: roadmap, error } = usePolling(load, messageOf, version);
+  return (
+    <>
+      <div className="work">
+        <WorkflowCanvas workflowId={workflow.id} roadmap={roadmap} selected={phase} onSelect={onSelect} />
+        {phase && (
+          <PhaseDetails
+            key={phase}
+            workflow={workflow}
+            phase={phase}
+            isAdmin={isAdmin}
+            onClose={() => onSelect(null)}
+            onDirtyChange={onDirtyChange}
+            onSaved={onSaved}
+          />
+        )}
+      </div>
+      <FeedbackList roadmap={roadmap} error={error} />
     </>
   );
 }

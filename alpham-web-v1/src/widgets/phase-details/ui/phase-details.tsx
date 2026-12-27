@@ -1,0 +1,45 @@
+import { PHASES, type PhaseKey, type Workflow } from '@/entities/workflow';
+import { Disclosure, Icon, IconButton } from '@/shared/ui';
+import { PhaseConfig } from './phase-config.tsx';
+
+interface Props {
+  workflow: Workflow;
+  phase: PhaseKey;
+  isAdmin: boolean;
+  onClose(): void;
+  onDirtyChange(dirty: boolean): void;
+  onSaved(): void;
+}
+
+const WITHOUT_CONFIG: readonly PhaseKey[] = ['received', 'review'];
+
+export function PhaseDetails({ workflow, phase, isAdmin, onClose, onDirtyChange, onSaved }: Props) {
+  const { name, icon, actor, happens, doneWhen, onTrouble } = PHASES[phase];
+  return (
+    <aside className="details" aria-label={`Chi tiết: ${name}`}>
+      <div className="details-title">
+        <span className="node-icon">
+          <Icon name={icon} />
+        </span>
+        <div>
+          <h2>{name}</h2>
+          <p>{actor}</p>
+        </div>
+        <IconButton icon="close" label="Đóng" hint="Đóng phần chi tiết" side="left" onClick={onClose} />
+      </div>
+      <dl>
+        <dt>Việc diễn ra</dt>
+        <dd>{happens}</dd>
+        <dt>Xong khi</dt>
+        <dd>{doneWhen}</dd>
+        <dt>Nếu có trục trặc</dt>
+        <dd>{onTrouble}</dd>
+      </dl>
+      {isAdmin && !WITHOUT_CONFIG.includes(phase) && (
+        <Disclosure title="Cấu hình và API key">
+          <PhaseConfig workflow={workflow} phase={phase} onDirtyChange={onDirtyChange} onSaved={onSaved} />
+        </Disclosure>
+      )}
+    </aside>
+  );
+}
