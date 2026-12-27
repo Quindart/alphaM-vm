@@ -71,8 +71,9 @@ Admin chọn một phase trên roadmap và xem config cùng API key mà phase đ
 ### Edge Cases
 
 - Người tự mở PR cho góp ý mà không qua Hermes → phase Hermes sửa được tính là xong.
-- PR bị đóng không merge → phase Duyệt merge hiện "đã dừng"; mở PR mới cho cùng góp ý thì quay về phase PR và CI.
+- PR bị đóng không merge → phase Duyệt merge hiện "đã dừng"; mở lại PR hoặc mở PR mới cho cùng góp ý thì quay về phase PR và CI.
 - Deploy thất bại → góp ý đã merge nhưng chưa deploy hiện lỗi ở phase Build và deploy; lần deploy thành công sau đó làm chúng hoàn thành.
+- PR từ fork của người lạ dùng tên nhánh `fix/FB-<số>` → không được tính.
 - Dữ liệu trạng thái đến trễ hoặc sai thứ tự → góp ý không lùi phase.
 - Không đọc được trạng thái từ GitHub → giữ trạng thái cũ và hiện thời điểm cập nhật cuối.
 - Email bị gỡ khỏi danh sách admin → mất quyền sau khi app nhận cấu hình mới, không cần đăng xuất.
@@ -88,7 +89,7 @@ Admin chọn một phase trên roadmap và xem config cùng API key mà phase đ
 - **FR-003**: System MUST hiện 7 phase đúng thứ tự, kèm số góp ý đang ở từng phase trong phạm vi người xem được phép thấy.
 - **FR-004**: System MUST hiện cho mỗi góp ý mã FB, nội dung, trạng thái từng phase (chờ, đang chạy, xong, lỗi, đã dừng), thời điểm đạt mốc và link PR nếu có.
 - **FR-005**: System MUST tự cập nhật trạng thái phase theo sự kiện thật của Slack, Hermes, GitHub và deployer; không cần thao tác tay.
-- **FR-006**: System MUST không để góp ý lùi phase, trừ khi PR đã đóng được thay bằng PR mới.
+- **FR-006**: System MUST không để góp ý lùi phase, trừ khi PR đã đóng được mở lại hoặc thay bằng PR mới, hoặc CI chạy lại trên PR đang mở.
 - **FR-007**: System MUST tự làm mới roadmap đang mở và hiện thời điểm cập nhật cuối.
 - **FR-008**: System MUST gửi đúng một tin vào thread Slack của góp ý cho mỗi mốc: Hermes bắt đầu, PR mở, CI thất bại, chờ duyệt, đã merge, PR bị đóng, deploy lỗi. Tin "đã deploy" tiếp tục theo 001 FR-011.
 - **FR-009**: Người dùng thường MUST chỉ thấy góp ý của mình và không biết được sự tồn tại của góp ý khác.
