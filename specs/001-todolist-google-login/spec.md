@@ -12,7 +12,7 @@
 
 **Supersedes**: None
 
-**Superseded by**: None
+**Superseded by**: 002-workflow-roadmap (FR-005, FR-006, FR-007)
 
 ## User Scenarios & Testing *(mandatory)*
 
