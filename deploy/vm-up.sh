@@ -18,11 +18,14 @@ if ! multipass info "$VM" >/dev/null 2>&1; then
 fi
 multipass start "$VM"
 multipass exec "$VM" -- cloud-init status --wait
+vm install -m 600 /dev/stdin /etc/netplan/60-mtu.yaml < deploy/netplan-mtu.yaml
+vm netplan apply
 
 # Gửi qua stdin để secret không nằm trong tham số lệnh hay file tạm.
 for f in app.env google.env deployer.env hermes.env github-app.env github-app.pem tunnel.env; do vm install -m 600 /dev/stdin "/etc/alpham-vm/$f" < "env/$f"; done
 git archive HEAD deploy hermes |
   vm sh -c 'cd /opt/alpham-vm && rm -rf new && mkdir new && tar -x -C new && rm -rf current && mv new current'
+vm sh -c 'id hermes >/dev/null 2>&1 || useradd -m -s /bin/bash hermes'
 vm sh -c 'cp /opt/alpham-vm/current/deploy/*.service /opt/alpham-vm/current/deploy/*.timer /etc/systemd/system/ && systemctl daemon-reload && systemctl enable -q --now alpham-vm-deploy.timer github-token.timer && systemctl start github-token.service'
 vm systemctl start alpham-vm-deploy.service || { vm journalctl -u alpham-vm-deploy -n 40 --no-pager; exit 1; }
 gateway=/opt/alpham-vm/current/deploy/gateway.yml
