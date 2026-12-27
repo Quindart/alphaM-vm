@@ -1,4 +1,4 @@
-:root { color-scheme: light dark; --line: light-dark(#c9ced8, #444b5a); --accent: light-dark(#1240e0, #93a9ff); --on-accent: light-dark(#fff, #0a0d18); --page: light-dark(#f3f5fa, #111318); --surface: light-dark(#fff, #1a1d24); --done: light-dark(#1b7f4b, #6fd3a0); --failed: light-dark(#b3261e, #ff9c92); --stopped: light-dark(#7a6200, #e3c35a); }
+:root { color-scheme: light dark; --line: light-dark(#c9ced8, #444b5a); --accent: light-dark(#1240e0, #93a9ff); --on-accent: light-dark(#fff, #0a0d18); --page: light-dark(#eaf7ee, #111318); --surface: light-dark(#fff, #1a1d24); --done: light-dark(#1b7f4b, #6fd3a0); --failed: light-dark(#b3261e, #ff9c92); --stopped: light-dark(#7a6200, #e3c35a); }
 * { box-sizing: border-box; }
 body { margin: 0; font: 16px/1.5 system-ui, sans-serif; background: var(--page); color: light-dark(#1b1f2a, #e8eaf0); }
 #root { min-height: 100vh; display: flex; flex-direction: column; }
