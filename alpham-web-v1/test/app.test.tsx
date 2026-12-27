@@ -445,3 +445,32 @@ test('nút gửi góp ý ở header và trong form đều có icon gửi', async
     expect(button.querySelector('svg.icon[aria-hidden="true"]')).not.toBeNull();
   }
 });
+
+test('nút "Hướng dẫn" mở hướng dẫn dùng workflow đủ 7 bước, đóng thì về lại nút', async () => {
+  const user = await open();
+  const button = screen.getByRole('button', { name: 'Hướng dẫn' });
+  await user.click(button);
+  const guide = within(screen.getByRole('dialog', { name: 'Hướng dẫn sử dụng workflow' }));
+  const steps = within(guide.getByRole('list', { name: 'Các bước của một góp ý' })).getAllByRole('listitem');
+  expect(steps.map((step) => step.querySelector('strong')?.textContent)).toEqual(NAMES);
+  expect(guide.queryByRole('heading', { name: 'Dành cho chủ dự án' })).toBeNull();
+  await user.click(guide.getByRole('button', { name: 'Đóng' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(document.activeElement).toBe(button);
+});
+
+test('hướng dẫn cho chủ dự án có thêm cách ra lệnh sửa và quản lý workflow', async () => {
+  isAdmin = true;
+  const user = await open();
+  await user.click(screen.getByRole('button', { name: 'Hướng dẫn' }));
+  const guide = within(screen.getByRole('dialog', { name: 'Hướng dẫn sử dụng workflow' }));
+  expect(guide.getByRole('heading', { name: 'Dành cho chủ dự án' })).toBeTruthy();
+  expect(guide.getByText(/fix FB-12/)).toBeTruthy();
+});
+
+test('nút "Tạo workflow" có biểu tượng cạnh chữ', async () => {
+  isAdmin = true;
+  await open();
+  const button = screen.getByRole('button', { name: 'Tạo workflow' });
+  expect(button.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+});
