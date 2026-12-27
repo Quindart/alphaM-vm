@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { test, type TestContext } from 'node:test';
 
 const template = fileURLToPath(new URL('../../hermes/config.yaml', import.meta.url));
-const script = fileURLToPath(new URL('../../deploy/workflow-sync.py', import.meta.url));
+const script = fileURLToPath(new URL('../../deploy/workflow_sync', import.meta.url));
 
 interface Setting { phase: string; name: string; value: string; secret: boolean }
 interface Result { id: number; revision: string; error: string | null }

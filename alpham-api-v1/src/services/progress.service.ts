@@ -2,7 +2,7 @@ import type { Schemas } from '../api.ts';
 import { transaction, type Db } from '../models/db.ts';
 import { enqueue } from '../models/outbox.model.ts';
 import { findProgressOf, saveProgress, type FeedbackState, type Progress } from '../models/progress.model.ts';
-import { formatId, releaseFailedText } from './feedback.service.ts';
+import { formatId, releaseFailedText } from './feedback-text.ts';
 
 export type PhaseKey = Schemas['PhaseKey'];
 type Phase = Schemas['PhaseProgress'];

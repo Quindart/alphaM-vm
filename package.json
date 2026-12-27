@@ -11,6 +11,7 @@
     "dev:web": "npm run dev -w alpham-web-v1",
     "fake": "npm run fake -w alpham-api-v1",
     "lint": "npm run lint --workspaces",
+    "lint:tools": "scripts/lint-tools.sh",
     "test": "npm test --workspaces",
     "build": "npm run build -w alpham-web-v1",
     "api:gen": "npm run api:gen -w alpham-api-v1"

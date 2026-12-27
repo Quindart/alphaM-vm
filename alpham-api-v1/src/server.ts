@@ -13,8 +13,7 @@ const release = loadRelease(config.releaseFile);
 const db = openDb(config.databasePath);
 const slackDefaults = { token: config.slackBotToken, channel: config.slackChannelId };
 const checker = createChecker({ slackApiUrl: config.slackApiUrl, aiApiUrl: config.aiApiUrl });
-const { encryptionKey } = config;
-const workflows = createWorkflowConfigService({ db, encryptionKey, slackDefaults, checker, now: Date.now });
+const workflows = createWorkflowConfigService({ db, encryptionKey: config.encryptionKey, slackDefaults, checker, now: Date.now });
 const notifier = createNotifier(db, createSlack(config.slackApiUrl), workflows.slackTarget);
 
 const app = createApp({
@@ -29,9 +28,7 @@ const app = createApp({
   hermesToken: config.hermesToken,
   deployerToken: config.deployerToken,
   adminEmails: config.adminEmails,
-  encryptionKey,
-  slackDefaults,
-  checker,
+  workflows,
   release,
 });
 const server = app.listen(config.port, (error) => {

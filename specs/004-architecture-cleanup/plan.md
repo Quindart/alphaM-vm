@@ -24,7 +24,7 @@ Nối lại backend để controller và route chỉ biết service, tách servi
 
 **Constraints**: không đổi hành vi; `npm run lint` phải chạy được trong sandbox của Hermes, nơi không có `shellcheck`
 
-**Scale/Scope**: 15 mục trong audit.md
+**Scale/Scope**: 16 mục trong audit.md
 
 ## Constitution Check
 

@@ -1,12 +1,17 @@
 import { createHash } from 'node:crypto';
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from 'jose';
-import type { Identity } from '../models/user.model.ts';
 
 export class EmailNotVerifiedError extends Error {}
 
+export interface GoogleAccount {
+  sub: string;
+  email: string;
+  name: string;
+}
+
 export interface Google {
   authorizationUrl(state: string, verifier: string): Promise<string>;
-  exchange(code: string, verifier: string): Promise<Identity>;
+  exchange(code: string, verifier: string): Promise<GoogleAccount>;
 }
 
 interface GoogleOptions {

@@ -4,7 +4,7 @@ set -uo pipefail
 cd "$(dirname "$0")" || exit 1
 export PATH="$PATH:/usr/local/bin:/opt/homebrew/bin"
 VM=alpham-vm
-REPO=Quindart/alphaM-vm
+REPO=$(sed -n 's/^GITHUB_REPO=//p' env/github-app.env 2>/dev/null)
 DB=/var/lib/docker/volumes/alpham-vm_data/_data/alpham-vm.db
 LOGS=/home/hermes/.hermes/logs
 COMPOSE=/opt/alpham-vm/current/deploy/compose.yml
@@ -68,7 +68,7 @@ run() {
     sessions) hermes_cli sessions list ;;
     cost) hermes_cli insights ;;
     link)
-      vm docker ps -q -f name=gateway-cloudflared | grep -q . || { echo "Link công khai đang tắt"; return 1; }
+      [[ -n $(vm docker ps -q -f name=gateway-cloudflared) ]] || { echo "Link công khai đang tắt"; return 1; }
       sed -n 's/^PUBLIC_BASE_URL=//p' env/google.env ;;
     link-off) vm docker stop gateway-cloudflared-1 >/dev/null && echo "Đã tắt link công khai" ;;
     link-on) vm docker start gateway-cloudflared-1 >/dev/null && run link ;;

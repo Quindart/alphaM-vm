@@ -24,5 +24,10 @@ jobs:
       - name: Kiểm tra api.gen.ts khớp api.spec.yaml
         run: npm run api:gen && git diff --exit-code alpham-api-v1/src/api.gen.ts alpham-web-v1/src/shared/api/api.gen.ts
       - run: npm run lint
+      - name: Kiểm tra script shell và Python
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq shellcheck pyflakes3
+          npm run lint:tools
       - run: npm test
       - run: docker build .

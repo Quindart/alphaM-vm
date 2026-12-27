@@ -14,7 +14,7 @@ if ! command -v brew >/dev/null 2>&1; then
   exit 1
 fi
 
-for tool in uv gh; do
+for tool in uv gh shellcheck; do
   if command -v "$tool" >/dev/null 2>&1; then
     echo "✓ $tool đã có"
   else

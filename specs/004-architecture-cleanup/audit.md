@@ -28,6 +28,7 @@ Kiểm tra ngày 2026-12-27 trên `main`, đối chiếu với `AGENTS.md`, `doc
 | T3 | Tool | Tên repo viết cứng | `vm.sh`: `REPO=Quindart/alphaM-vm`, đã có `GITHUB_REPO` trong `env/github-app.env` | Constitution II |
 | T4 | Tool | Một script làm hai việc: đọc GitHub và ghi cấu hình Hermes | `deploy/workflow-sync.py`, 281 dòng | Constitution I |
 | T5 | Tool | Danh sách file `env` lặp hai lần trong cùng script | `deploy/vm-up.sh` | Constitution II |
+| B8 | Backend | Route import `app.ts`; controller import `release.ts` và middleware (tìm thấy khi viết `check-layers`) | `routes.ts`, `internal.controller.ts`, `auth.controller.ts` | Như B2 |
 
 B3, B4, T1, T2 và T4 phát sinh hoặc nặng thêm ở đợt 002 và 003.
 
@@ -40,3 +41,24 @@ B3, B4, T1, T2 và T4 phát sinh hoặc nặng thêm ở đợt 002 và 003.
 | Manifest Slack của Hermes có ở `env/` và web | Hai nơi dùng khác nhau, đã có test giữ khớp |
 | Test hạ tầng nằm trong `alpham-api-v1/test/` | Dùng chung bộ chạy test; tách ra phải thêm một workspace |
 | `outbox.model.ts` tự mở transaction | Đã ghi là ngoại lệ trong rule |
+
+## Kết quả
+
+| Mã | Đã làm |
+|---|---|
+| B1, B2, B8 | Controller và route chỉ nhận service; `app.ts` tạo service; `cookies.ts` thành file dùng chung ở gốc `src/` |
+| B3 | Tách thành `workflow-fields.ts` (dạng hợp lệ, kế thừa), `workflow-keys.ts` (thử key), `workflow-config.service.ts` (lưu, mã hoá, trạng thái) |
+| B4 | Tạo một lần ở `server.ts`, dùng chung cho app và notifier |
+| B5 | `google.ts` tự khai báo `GoogleAccount` |
+| B6 | `alpham-api-v1/scripts/check-layers.ts`, chạy trong `npm run lint`, có test cho từng tầng |
+| B7 | Viết lại bảng tầng trong `architecture.md` |
+| F1 | `entities/feedback` |
+| F2 | Biến `--text`, `--shadow` |
+| F3 | Đổi sang tên slice đang có |
+| T1 | `docs/rules/tooling.md`, dẫn từ root `AGENTS.md` |
+| T2 | `npm run lint:tools`, chạy trong job `test` của CI; đã sửa hai cảnh báo có sẵn |
+| T3 | `vm.sh` đọc `GITHUB_REPO` từ `env/github-app.env` |
+| T4 | `deploy/workflow_sync/` gồm năm file theo việc |
+| T5 | `ENV_FILES` trong `vm-up.sh` |
+
+Test đạt: API từ 93 lên 124, web giữ 43. `api.spec.yaml` và migration không đổi. SC-005 (một góp ý thật đi hết 7 phase) chỉ kiểm tra được sau khi áp dụng lên máy ảo.

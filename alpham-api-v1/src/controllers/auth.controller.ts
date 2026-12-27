@@ -1,6 +1,6 @@
 import type { Request } from 'express';
 import type { Reply } from '../api.ts';
-import { cookieOptions, OAUTH_COOKIE, OAUTH_COOKIE_PATH, readCookie, SESSION_COOKIE } from '../middlewares/cookies.ts';
+import { cookieOptions, OAUTH_COOKIE, OAUTH_COOKIE_PATH, readCookie, SESSION_COOKIE } from '../cookies.ts';
 import { LoginError, OAUTH_STATE_MS, SESSION_MAX_MS, type AuthService } from '../services/auth.service.ts';
 import { ok } from '../views/envelope.ts';
 

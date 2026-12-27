@@ -9,7 +9,7 @@ fail() {
 }
 
 body="${PR_BODY:-}"
-spec_line="$(printf '%s\n' "$body" | grep -m1 -E '^[[:space:]]*-?[[:space:]]*Spec:' || true)"
+spec_line="$(grep -m1 -E '^[[:space:]]*-?[[:space:]]*Spec:' <<<"$body" || true)"
 [[ -n "$spec_line" ]] || fail "Body PR thiếu dòng 'Spec:' (xem .github/PULL_REQUEST_TEMPLATE.md)."
 
 spec_re='(specs/[0-9]{3}-[A-Za-z0-9._-]+)'
