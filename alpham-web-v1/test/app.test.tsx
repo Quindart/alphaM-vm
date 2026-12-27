@@ -397,6 +397,7 @@ test('chưa đăng nhập thì chỉ thấy màn hình đăng nhập', async () 
   render(<App />);
   const link = await screen.findByRole('link', { name: 'Tiếp tục với Google' });
   expect(link.getAttribute('href')).toBe('/api/v1/auth/google/login');
+  expect(link.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
   expect(screen.queryByRole('region', { name: 'Sơ đồ workflow' })).toBeNull();
   expect(screen.getByText('Dùng tài khoản Google để gửi và theo dõi góp ý của bạn.')).toBeTruthy();
   expect(screen.getByRole('alert').textContent).toBe('');

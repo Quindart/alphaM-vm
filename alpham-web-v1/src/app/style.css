@@ -147,9 +147,13 @@ dialog > .error { margin-top: 12px; }
 .state[data-tone=failed] { background: color-mix(in srgb, var(--failed) 12%, var(--surface)); color: var(--failed); }
 .state[data-tone=needs] { background: color-mix(in srgb, var(--needs) 14%, var(--surface)); color: var(--needs); }
 .state[data-tone=stopped] { text-decoration: line-through; }
-.login { display: grid; place-items: center; min-height: calc(100dvh - var(--header)); padding: 24px 16px; }
-.card { width: min(400px, 100%); margin: 0 auto; padding: 28px; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 24px var(--shadow); }
-.card p { margin-top: 8px; }
+.login { display: grid; place-items: center; min-height: calc(100dvh - var(--header)); padding: 24px 16px; background: radial-gradient(var(--dots) 1.2px, transparent 1.2px) 0 0 / 20px 20px var(--page); }
+.card { width: min(400px, 100%); margin: 0 auto; padding: 40px 32px 24px; border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 16px; background: var(--surface); box-shadow: 0 16px 48px var(--shadow); text-align: center; animation: rise .4s ease-out; }
+.card h2 { font-size: 24px; }
+.card p { margin-top: 8px; color: var(--muted); }
+.card .btn { gap: 10px; min-height: 46px; margin-top: 24px; }
+.card .error { min-height: 1.5em; margin-top: 12px; color: var(--failed); }
+@keyframes rise { from { opacity: 0; translate: 0 12px; } }
 @media (max-width: 860px) {
   header { flex-wrap: wrap; gap: 0 8px; padding: 10px 16px 0; }
   h1 { flex: 1; }
