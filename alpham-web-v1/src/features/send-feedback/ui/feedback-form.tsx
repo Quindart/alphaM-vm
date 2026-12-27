@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
+import { sendFeedback } from '@/entities/feedback';
 import type { Workflow } from '@/entities/workflow';
-import { api, messageOf, unwrap } from '@/shared/api';
+import { messageOf } from '@/shared/api';
 
 interface Props {
   workflows: Workflow[];
@@ -21,7 +22,7 @@ export function FeedbackForm({ workflows, onSent }: Props) {
     setSending(true);
     try {
       const body = { message, page: location.pathname, ...(canChoose ? { workflowId } : {}) };
-      const { id } = await unwrap(api.POST('/api/v1/feedback', { body }));
+      const { id } = await sendFeedback(body);
       setMessage('');
       setResult(`Cảm ơn bạn. Mã góp ý: ${id}`);
       onSent();

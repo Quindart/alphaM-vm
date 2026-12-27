@@ -2,7 +2,7 @@ import type { Schemas } from '../api.ts';
 import { invalidRequest, notFound } from '../errors.ts';
 import type { Db } from '../models/db.ts';
 import { findProgress } from '../models/progress.model.ts';
-import { formatId } from './feedback.service.ts';
+import { formatId } from './feedback-text.ts';
 import type { WorkflowConfigService } from './workflow-config.service.ts';
 import { applyPull, currentPhase, PHASE_KEYS, phasesOf, type PhaseKey } from './progress.service.ts';
 

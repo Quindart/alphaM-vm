@@ -1,17 +1,15 @@
 import type { Schemas } from '../api.ts';
-import { invalidRequest } from '../errors.ts';
+import { invalidRequest, notFound } from '../errors.ts';
 import { transaction, type Db } from '../models/db.ts';
-import { findFeedback, insertFeedback, markFeedbackDone, type FeedbackInput } from '../models/feedback.model.ts';
+import { countFeedback, findFeedback, insertFeedback, markFeedbackDone, type FeedbackInput } from '../models/feedback.model.ts';
 import { enqueue } from '../models/outbox.model.ts';
 import { failMergedReleases, markDeployed } from '../models/progress.model.ts';
+import { escapeSlack, formatId, releaseFailedText } from './feedback-text.ts';
+import { startFix } from './progress.service.ts';
+import type { WorkflowConfigService } from './workflow-config.service.ts';
 
 /** Dạng trả cho Hermes: cố ý không có thông tin tài khoản. */
 export type PublicFeedback = Schemas['Feedback'];
-
-export const formatId = (id: number): string => `FB-${id}`;
-
-/** Chặn khách chèn <!channel>, mention hay link giả vào tin Slack. */
-const escapeSlack = (text: string): string => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 export function parseFeedback(body: unknown): { message: string; page: string } {
   const { message, page } = (body ?? {}) as Record<string, unknown>;
@@ -52,11 +50,53 @@ export function completeFeedback(db: Db, ids: number[], version: string, now: nu
   });
 }
 
-export const releaseFailedText = (id: number): string => `*${formatId(id)}* · build hoặc deploy lỗi`;
-
 export function reportFailedDeploy(db: Db, failedVersion: string, runningVersion: string, now: number): void {
   transaction(db, () => {
     enqueue(db, null, `Deploy bản ${escapeSlack(failedVersion)} thất bại. Đang chạy lại bản ${escapeSlack(runningVersion)}.`, now);
     for (const id of failMergedReleases(db, now)) enqueue(db, id, releaseFailedText(id), now);
   });
+}
+
+export interface FeedbackServiceOptions {
+  db: Db;
+  workflows: Pick<WorkflowConfigService, 'requireOpen'>;
+  release: { version: string; feedbackIds: number[] };
+  now: () => number;
+}
+
+export interface FeedbackService {
+  checkHealth(): Schemas['Health'];
+  send(userId: number, body: unknown): string;
+  read(id: number): PublicFeedback;
+  startFix(id: number): void;
+  completeRelease(): string[];
+  reportFailedDeploy(version: string): void;
+}
+
+export function createFeedbackService({ db, workflows, release, now }: FeedbackServiceOptions): FeedbackService {
+  return {
+    checkHealth() {
+      countFeedback(db);
+      return { status: 'ok', version: release.version };
+    },
+
+    send(userId, body) {
+      const input = parseFeedback(body);
+      const workflowId = workflows.requireOpen((body as { workflowId?: unknown }).workflowId);
+      return formatId(createFeedback(db, { ...input, userId, workflowId, appVersion: release.version }, now()));
+    },
+
+    read(id) {
+      const feedback = getFeedback(db, id);
+      if (!feedback) throw notFound();
+      return feedback;
+    },
+
+    startFix(id) {
+      if (!startFix(db, id, now())) throw notFound();
+    },
+
+    completeRelease: () => completeFeedback(db, release.feedbackIds, release.version, now()),
+    reportFailedDeploy: (version) => reportFailedDeploy(db, version, release.version, now()),
+  };
 }

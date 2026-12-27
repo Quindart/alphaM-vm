@@ -17,7 +17,7 @@ const openWithUser = (path = ':memory:') => {
 const input = { message: 'Nút xoá hỏng', userId: 1, page: '/todos', appVersion: 'abc' };
 
 test('mở lại database giữ nguyên dữ liệu', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'todolist-'));
+  const dir = mkdtempSync(join(tmpdir(), 'feedback-'));
   const path = join(dir, 'sub', 'app.db');
   const first = openWithUser(path);
   createFeedback(first, input, 1);
@@ -25,6 +25,26 @@ test('mở lại database giữ nguyên dữ liệu', () => {
   const second = openDb(path);
   assert.equal(getFeedback(second, 1)?.message, 'Nút xoá hỏng');
   second.close();
+  rmSync(dir, { recursive: true });
+});
+
+test('nâng cấp database cũ: xoá bảng todos, giữ nguyên tài khoản và góp ý', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'feedback-'));
+  const path = join(dir, 'app.db');
+  const old = openWithUser(path);
+  createFeedback(old, input, 1);
+  old.exec(`CREATE TABLE todos (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, title TEXT NOT NULL,
+      CONSTRAINT todos_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id));
+    CREATE INDEX todos_user_id_idx ON todos (user_id);
+    INSERT INTO todos (user_id, title) VALUES (1, 'Mua sữa');
+    PRAGMA user_version = 3;`);
+  old.close();
+  const upgraded = openDb(path);
+  assert.deepEqual(upgraded.prepare("SELECT name FROM sqlite_master WHERE name LIKE '%todo%'").all(), []);
+  assert.equal(getFeedback(upgraded, 1)?.message, 'Nút xoá hỏng');
+  assert.equal(upgraded.prepare('SELECT count(*) AS total FROM users').get()?.total, 1);
+  assert.deepEqual(upgraded.prepare('PRAGMA foreign_key_check').all(), []);
+  upgraded.close();
   rmSync(dir, { recursive: true });
 });
 

@@ -9,9 +9,9 @@ Nguồn chuẩn duy nhất cho mọi agent (Claude Code, Cursor, Codex, Copilot)
 | `alpham-api-v1/` | Node.js 24, Express 5 (MVC), SQLite, đăng nhập Google | [`alpham-api-v1/AGENTS.md`](alpham-api-v1/AGENTS.md) |
 | `alpham-web-v1/` | React 19, Vite (Feature-Sliced Design) | [`alpham-web-v1/AGENTS.md`](alpham-web-v1/AGENTS.md) |
 
-Hạ tầng dùng chung: `deploy/` (máy ảo, deployer, Cloudflare), `hermes/` (agent sửa lỗi theo góp ý), `env/` (key thật, không commit), `vm.sh` (lệnh vận hành).
+Hạ tầng dùng chung: `deploy/` (máy ảo, deployer, Cloudflare), `hermes/` (agent sửa lỗi theo góp ý), `env/` (key thật, không commit), `scripts/`, `vm.sh` (lệnh vận hành). Đọc [`docs/rules/tooling.md`](docs/rules/tooling.md) trước khi sửa các phần này hoặc CI.
 
-Hai dự án chung một npm workspace: cài, lint và test chạy từ root bằng `npm install`, `npm run lint`, `npm test`, `npm run build`. Đọc `AGENTS.md` của dự án trước khi sửa code trong đó.
+Hai dự án chung một npm workspace: cài, lint và test chạy từ root bằng `npm install`, `npm run lint`, `npm test`, `npm run build`. Sửa tool thì chạy thêm `npm run lint:tools`. Đọc `AGENTS.md` của dự án trước khi sửa code trong đó.
 
 ## Phân tầng context
 
@@ -51,7 +51,7 @@ Backlog và trạng thái tính năng nằm ở GitHub Issues và `specs/`, khô
 
 ## Spec-kit
 
-Lần đầu clone: chạy `scripts/setup.sh` (macOS; cài `uv`, `gh`, Specify CLI đúng phiên bản pin). Nâng phiên bản Specify CLI chỉ trong PR `chore` riêng.
+Lần đầu clone: chạy `scripts/setup.sh` (macOS; cài `uv`, `gh`, `shellcheck`, Specify CLI đúng phiên bản pin). Nâng phiên bản Specify CLI chỉ trong PR `chore` riêng.
 
 **Bắt buộc** đi qua `/speckit-specify` → `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement` khi task thoả ít nhất một điều kiện:
 

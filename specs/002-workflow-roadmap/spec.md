@@ -12,7 +12,7 @@
 
 **Supersedes**: 001-todolist-google-login (FR-005, FR-006, FR-007)
 
-**Superseded by**: 003-multi-workflow (FR-003, FR-012, FR-014)
+**Superseded by**: 003-multi-workflow (FR-003, FR-012, FR-014), 004-architecture-cleanup (FR-001)
 
 ## User Scenarios & Testing *(mandatory)*
 

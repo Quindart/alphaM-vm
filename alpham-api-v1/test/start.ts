@@ -6,6 +6,7 @@ import { createApp } from '../src/app.ts';
 import { createChecker } from '../src/integrations/checker.ts';
 import { createGoogle } from '../src/integrations/google.ts';
 import { openDb } from '../src/models/db.ts';
+import { createWorkflowConfigService } from '../src/services/workflow-config.service.ts';
 import { assertMatchesSpec } from './spec.ts';
 
 export const ORIGIN = 'http://localhost:5173';
@@ -39,9 +40,13 @@ export async function start(t: TestContext, options: { encryptionKey?: string | 
     hermesToken: 'hermes',
     deployerToken: 'deployer',
     adminEmails: ['an@example.com'],
-    encryptionKey: options.encryptionKey === undefined ? KEY : options.encryptionKey,
-    slackDefaults: { token: 'xoxb-env', channel: 'C0ENV' },
-    checker: createChecker({ slackApiUrl: `${services}/api`, aiApiUrl: services }),
+    workflows: createWorkflowConfigService({
+      db,
+      encryptionKey: options.encryptionKey === undefined ? KEY : options.encryptionKey,
+      slackDefaults: { token: 'xoxb-env', channel: 'C0ENV' },
+      checker: createChecker({ slackApiUrl: `${services}/api`, aiApiUrl: services }),
+      now: () => clock.now,
+    }),
     release: { version: 'v2', feedbackIds: [1] },
     now: () => clock.now,
   });

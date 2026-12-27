@@ -1,4 +1,4 @@
-# setup.sh và workflow-sync.py thay các giá trị @...@ rồi ghi vào profile Hermes của từng workflow
+# setup.sh và workflow_sync thay các giá trị @...@ rồi ghi vào profile Hermes của từng workflow
 model:
   provider: "@PROVIDER@"
   default: "@MODEL@"
