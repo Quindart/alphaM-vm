@@ -1,5 +1,6 @@
 const PATHS = {
   message: 'M4 5h16v11H9l-5 4z',
+  plus: 'M12 5v14M5 12h14',
   bell: 'M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20h4',
   code: 'M8 7l-5 5 5 5M16 7l5 5-5 5M13 4l-2 16',
   check: 'M4 12l5 5L20 6',

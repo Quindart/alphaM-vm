@@ -7,7 +7,7 @@ import { FeedbackForm } from '@/features/send-feedback';
 import { AccountMenu } from '@/features/sign-out';
 import { messageOf } from '@/shared/api';
 import { isMotionOff, usePolling } from '@/shared/lib';
-import { Dialog, IconButton, tip } from '@/shared/ui';
+import { Dialog, Icon, IconButton, tip } from '@/shared/ui';
 import { FeedbackList } from '@/widgets/feedback-list';
 import { FeedbackRun } from '@/widgets/feedback-run';
 import { PageHeader } from '@/widgets/page-header';
@@ -79,6 +79,7 @@ export function HomePage({ user, onSignedOut }: Props) {
         </button>
         {user.isAdmin && (
           <button type="button" className="btn" onClick={() => open('create')} {...tip('Tạo workflow mới với channel Slack và Hermes riêng')}>
+            <Icon name="plus" />
             Tạo workflow
           </button>
         )}
