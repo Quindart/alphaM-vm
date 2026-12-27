@@ -319,6 +319,20 @@ test('mỗi màn hình có một nút nổi bật, nút chỉ có biểu tượn
   }
 });
 
+test('đóng hộp thoại hoặc phần chi tiết thì con trỏ bàn phím về nút đã mở', async () => {
+  const { user, dialog } = await openForm();
+  await user.click(dialog.getByRole('button', { name: 'Đóng' }));
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Gửi góp ý' }));
+  const node = canvas().getByRole('button', { name: /^Hermes sửa/ });
+  await user.click(node);
+  await user.click(screen.getByRole('button', { name: 'Đóng' }));
+  expect(document.activeElement).toBe(node);
+  await user.click(node);
+  const other = canvas().getByRole('button', { name: /^Báo Slack/ });
+  await user.click(other);
+  expect(document.activeElement).toBe(other);
+});
+
 test('session hết hạn giữa chừng thì quay lại màn hình đăng nhập', async () => {
   const { user, dialog, message } = await openForm();
   signedIn = false;

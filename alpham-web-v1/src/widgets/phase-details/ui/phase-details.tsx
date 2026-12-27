@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { PHASES, type PhaseKey, type Workflow } from '@/entities/workflow';
+import { useReturnFocus } from '@/shared/lib';
 import { Disclosure, Icon, IconButton } from '@/shared/ui';
 import { PhaseConfig } from './phase-config.tsx';
 
@@ -14,9 +16,11 @@ interface Props {
 const WITHOUT_CONFIG: readonly PhaseKey[] = ['received', 'review'];
 
 export function PhaseDetails({ workflow, phase, isAdmin, onClose, onDirtyChange, onSaved }: Props) {
+  const ref = useRef<HTMLElement>(null);
+  useReturnFocus(ref);
   const { name, icon, actor, happens, doneWhen, onTrouble } = PHASES[phase];
   return (
-    <aside className="details" aria-label={`Chi tiết: ${name}`}>
+    <aside ref={ref} className="details" aria-label={`Chi tiết: ${name}`}>
       <div className="details-title">
         <span className="node-icon">
           <Icon name={icon} />
