@@ -84,6 +84,7 @@ export function HomePage({ user, onSignedOut }: Props) {
           </button>
         )}
         <button type="button" className="btn primary" onClick={() => open('feedback')} {...tip('Báo lỗi hoặc đề xuất cải tiến cho app', 'left')}>
+          <Icon name="send" />
           Gửi góp ý
         </button>
         {user.isAdmin && (

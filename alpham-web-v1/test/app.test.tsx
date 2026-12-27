@@ -439,6 +439,13 @@ test('không tải được tài khoản thì báo lỗi và cho thử lại', a
   await screen.findByText('Nút hỏng ở trang chủ');
 });
 
+test('nút gửi góp ý ở header và trong form đều có icon gửi', async () => {
+  const { dialog } = await openForm();
+  for (const button of screen.getAllByRole('button', { name: 'Gửi góp ý' }).concat(dialog.getByRole('button', { name: 'Gửi góp ý' }))) {
+    expect(button.querySelector('svg.icon[aria-hidden="true"]')).not.toBeNull();
+  }
+});
+
 test('nút "Hướng dẫn" mở hướng dẫn dùng workflow đủ 7 bước, đóng thì về lại nút', async () => {
   const user = await open();
   const button = screen.getByRole('button', { name: 'Hướng dẫn' });

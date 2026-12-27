@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { sendFeedback } from '@/entities/feedback';
 import type { Workflow } from '@/entities/workflow';
 import { messageOf } from '@/shared/api';
+import { Icon } from '@/shared/ui';
 
 interface Props {
   workflows: Workflow[];
@@ -60,6 +61,7 @@ export function FeedbackForm({ workflows, initialId, onDirtyChange, onSent }: Pr
         />
       </div>
       <button className="btn primary wide" disabled={sending}>
+        <Icon name="send" />
         Gửi góp ý
       </button>
       {error && <p className="error" role="alert">{error}</p>}
