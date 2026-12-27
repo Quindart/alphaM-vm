@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bản mẫu 005: giao diện mới</title>
+<style>
+:root { color-scheme: light dark;
+  --page: light-dark(#eaf7ee, #0f1512); --surface: light-dark(#fff, #18201c); --raised: light-dark(#f5faf7, #1f2924);
+  --text: light-dark(#16241d, #e6eee9); --muted: light-dark(#52655b, #9db0a5); --line: light-dark(#d3e2d9, #2f3c35);
+  --accent: light-dark(#0b6b43, #6fd6a4); --on-accent: light-dark(#fff, #06231a); --tint: light-dark(#dcf1e5, #1b3a2c);
+  --running: light-dark(#1d5fc4, #8db8ff); --failed: light-dark(#b3261e, #ff9c92); --stopped: light-dark(#7a5a00, #e3c35a); --shadow: rgb(0 0 0 / .18); }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--page); color: var(--text); }
+button, select, textarea, input { font: inherit; color: inherit; }
+h2 { margin: 0; font-size: 16px; line-height: 1.4; }
+.wrap { max-width: 1160px; margin: 0 auto; padding-inline: 24px; }
+header { position: sticky; top: 0; z-index: 1; background: var(--surface); border-bottom: 1px solid var(--line); }
+header .wrap { display: flex; align-items: center; gap: 24px; min-height: 60px; }
+.brand { font-weight: 700; font-size: 17px; }
+.tabs { display: flex; gap: 4px; align-self: stretch; flex: 1; min-width: 0; overflow-x: auto; }
+.tabs button { display: flex; align-items: center; gap: 8px; padding: 0 12px; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); white-space: nowrap; cursor: pointer; }
+.tabs [aria-pressed=true] { border-color: var(--accent); color: var(--text); font-weight: 600; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.dot.pending { background: var(--stopped); }
+.btn { min-height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); cursor: pointer; white-space: nowrap; }
+.btn:hover { background: var(--raised); }
+.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.primary:hover { background: var(--accent); filter: brightness(1.08); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-block: 28px 20px; }
+.head h1 { margin: 0; font-size: 24px; line-height: 1.3; }
+.head p { margin: 0; color: var(--muted); font-size: 14px; }
+.head .right { margin-left: auto; display: flex; gap: 8px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 20px 24px; }
+.flow { display: grid; grid-template-columns: repeat(7, 1fr); margin: 0; padding: 0; list-style: none; }
+.flow li { position: relative; }
+.flow li + li::before { content: ""; position: absolute; top: 25px; right: calc(50% + 24px); left: calc(-50% + 24px); height: 2px; background: var(--line); }
+.flow button { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 8px 4px; border: 0; border-radius: 8px; background: none; text-align: center; cursor: pointer; }
+.flow button:hover { background: var(--raised); }
+.node { display: grid; place-items: center; width: 36px; height: 36px; border: 2px solid var(--line); border-radius: 50%; background: var(--surface); color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+.flow .active .node { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.flow .bad .node { border-color: var(--failed); background: var(--failed); color: var(--surface); }
+.flow b { font-size: 14px; line-height: 1.3; font-weight: 600; }
+.flow li:not(.active, .bad) b { font-weight: 400; color: var(--muted); }
+.flow small { font-size: 13px; }
+.flow .bad small { color: var(--failed); font-weight: 600; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; margin-block: 20px 40px; }
+.item { padding: 16px 0; border-top: 1px solid var(--line); }
+.item:first-of-type { margin-top: 12px; }
+.item:last-child { padding-bottom: 0; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; }
+.row time { margin-left: auto; color: var(--muted); }
+.row a { color: var(--accent); }
+.id { color: var(--muted); font-variant-numeric: tabular-nums; }
+.item p { margin: 6px 0 12px; font-weight: 500; }
+.state { padding: 1px 10px; border-radius: 99px; font-size: 13px; font-weight: 600; background: var(--tint); color: var(--accent); }
+.state.running { background: color-mix(in srgb, var(--running) 14%, transparent); color: var(--running); }
+.state.failed { background: color-mix(in srgb, var(--failed) 14%, transparent); color: var(--failed); }
+.state.waiting { background: var(--raised); color: var(--muted); }
+.bar { display: flex; gap: 3px; }
+.bar i { flex: 1; height: 5px; border-radius: 3px; background: var(--line); }
+.bar .d { background: var(--accent); } .bar .r { background: var(--running); } .bar .f { background: var(--failed); }
+label { display: block; margin: 14px 0 6px; font-size: 14px; font-weight: 600; }
+input, select, textarea { width: 100%; min-height: 42px; padding: 9px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+textarea { resize: vertical; }
+.full { width: 100%; margin-top: 16px; }
+dialog { width: min(480px, 100vw); height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 24px; border: 0; background: var(--surface); color: var(--text); box-shadow: -8px 0 32px var(--shadow); }
+dialog::backdrop { background: rgb(0 0 0 / .35); }
+.dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+fieldset { margin: 24px 0 0; padding: 0; border: 0; }
+legend { padding: 0; font-weight: 700; }
+fieldset p { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+@media (max-width: 860px) {
+  .wrap { padding-inline: 16px; }
+  header .wrap { flex-wrap: wrap; gap: 0 12px; padding-top: 10px; }
+  .account { margin-left: auto; }
+  .tabs { order: 3; flex: 1 0 100%; min-height: 44px; }
+  .head .right { margin-left: 0; }
+  .cols { grid-template-columns: 1fr; }
+  .panel { padding: 16px; }
+  .flow { grid-template-columns: 1fr; }
+  .flow button { flex-direction: row; text-align: left; gap: 12px; padding: 6px 0; }
+  .flow small { margin-left: auto; }
+  .flow li + li::before { top: -8px; left: 17px; right: auto; width: 2px; height: 16px; }
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <span class="brand">AlphaM VM</span>
+  <nav class="tabs" aria-label="Workflow">
+    <button aria-pressed="true"><span class="dot"></span>Góp ý chung</button>
+    <button aria-pressed="false"><span class="dot pending"></span>Ý tưởng</button>
+  </nav>
+  <button class="btn account">an@example.com ▾</button>
+</div></header>
+<div class="wrap">
+  <div class="head">
+    <h1>Góp ý chung</h1><span class="state">Sẵn sàng</span>
+    <p>Cập nhật 14:36</p>
+    <div class="right"><button class="btn" onclick="edit.showModal()">Cấu hình</button><button class="btn" onclick="edit.showModal()">Tạo workflow</button></div>
+  </div>
+  <section class="panel" aria-label="Quy trình">
+    <ol class="flow">
+      <li><button><span class="node">1</span><b>Nhận góp ý</b></button></li>
+      <li><button><span class="node">2</span><b>Báo Slack</b></button></li>
+      <li class="active"><button><span class="node">3</span><b>Hermes sửa</b><small>2 góp ý</small></button></li>
+      <li class="bad"><button><span class="node">4</span><b>PR và CI</b><small>1 góp ý, đang lỗi</small></button></li>
+      <li class="active"><button><span class="node">5</span><b>Duyệt merge</b><small>1 góp ý</small></button></li>
+      <li><button><span class="node">6</span><b>Build và deploy</b></button></li>
+      <li><button><span class="node">7</span><b>Báo kết quả</b></button></li>
+    </ol>
+  </section>
+  <div class="cols">
+    <section class="panel">
+      <h2>Tiến độ góp ý</h2>
+      <article class="item"><div class="row"><span class="id">FB-7</span><span class="state running">Hermes đang sửa</span><time>5 phút trước</time></div><p>Nút gửi bị lệch trên điện thoại</p><div class="bar"><i class="d"></i><i class="d"></i><i class="r"></i><i></i><i></i><i></i><i></i></div></article>
+      <article class="item"><div class="row"><span class="id">FB-6</span><span class="state failed">CI thất bại</span><a href="#">Mở PR</a><time>20 phút trước</time></div><p>Chữ ở phần chân trang quá nhỏ</p><div class="bar"><i class="d"></i><i class="d"></i><i class="d"></i><i class="f"></i><i></i><i></i><i></i></div></article>
+      <article class="item"><div class="row"><span class="id">FB-5</span><span class="state running">Chờ người duyệt</span><a href="#">Mở PR</a><time>1 giờ trước</time></div><p>Thêm chế độ tối</p><div class="bar"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="r"></i><i></i><i></i></div></article>
+      <article class="item"><div class="row"><span class="id">FB-4</span><span class="state waiting">Chờ ra lệnh trong Slack</span><time>2 giờ trước</time></div><p>Cho phép đính kèm ảnh vào góp ý</p><div class="bar"><i class="d"></i><i class="d"></i><i></i><i></i><i></i><i></i><i></i></div></article>
+      <article class="item"><div class="row"><span class="id">FB-3</span><span class="state">Hoàn thành</span><a href="#">Mở PR</a><time>hôm qua</time></div><p>Đổi màu nền trang sang xanh lá nhạt</p></article>
+    </section>
+    <section class="panel">
+      <h2>Gửi góp ý</h2>
+      <label for="t">Loại góp ý</label><select id="t"><option>Góp ý chung</option><option>Ý tưởng</option></select>
+      <label for="m">Bạn gặp lỗi gì hoặc muốn cải thiện điều gì?</label><textarea id="m" rows="5"></textarea>
+      <button class="btn primary full">Gửi góp ý</button>
+    </section>
+  </div>
+</div>
+<dialog id="edit" aria-label="Cấu hình workflow">
+  <div class="dialog-head"><h2>Cấu hình: Góp ý chung</h2><button class="btn" onclick="edit.close()">Đóng</button></div>
+  <fieldset><legend>Slack</legend><p>Nơi nhận góp ý của workflow này</p><label>Tên<input value="Góp ý chung"></label><label>Channel ID<input value="C0MAIN"></label></fieldset>
+  <fieldset><legend>Hermes</legend><p>Slack app nhận lệnh sửa</p><label>Bot token<input value="xoxb-…"></label><label>App token<input value="xapp-…"></label></fieldset>
+  <fieldset><legend>AI</legend><p>Để trống thì dùng chung với workflow mặc định</p><label>Nhà cung cấp<select><option>Anthropic</option></select></label></fieldset>
+  <button class="btn primary full">Thử key và lưu</button>
+</dialog>
+</body>
+</html>
