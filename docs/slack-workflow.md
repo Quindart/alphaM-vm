@@ -66,6 +66,12 @@ App không gửi thẳng lên Slack mà ghi vào bảng `outbox` trước:
 
 Đổi lại, tin có thể bị gửi trùng nếu Slack đã nhận nhưng phản hồi bị mất giữa đường.
 
+## Tin theo từng mốc và roadmap trên web
+
+Trong thread của góp ý, Feedback Bot báo thêm: Hermes bắt đầu sửa, đã mở PR, CI thất bại, chờ người duyệt merge, đã merge, PR bị đóng, build hoặc deploy lỗi. Tin chỉ gửi khi trạng thái đổi.
+
+Các mốc PR, CI và merge do `workflow-sync` trong máy ảo đọc từ GitHub mỗi phút, nên trễ tối đa khoảng 2 phút. Chỉ PR có nhánh `fix/FB-<số>` nằm trong chính repo này được tính. Dịch vụ này cũng gửi config và key vào app để admin xem ở từng phase; app chỉ giữ chúng trong RAM.
+
 Trạng thái góp ý: `pending` (chưa lên Slack) → `notified` (đã lên Slack) → `done` (đã deploy).
 
 ## Khi có trục trặc
@@ -76,7 +82,8 @@ Trạng thái góp ý: `pending` (chưa lên Slack) → `notified` (đã lên Sl
 | `@AlphaM Hermes` không trả lời | `./vm.sh status` xem Hermes có `active` không, rồi `./vm.sh log-slack`. Kiểm tra Hermes đã được mời vào kênh và ID của bạn có trong `SLACK_ALLOWED_USERS` |
 | Hermes nhận lệnh nhưng không ra PR | `./vm.sh log-hermes` và `./vm.sh log-error` |
 | Đã merge mà chưa báo deploy | `./vm.sh prs` xem build xong chưa, `./vm.sh log-deploy` xem deploy, và tiêu đề commit có mã FB không |
-| Kênh báo "Deploy bản ... thất bại" | Bản mới không qua health check, app đã quay về bản cũ. Tin này nằm ngoài thread vì không gắn với một góp ý cụ thể |
+| Roadmap không đổi, hoặc admin thấy "Đang chờ máy ảo gửi config" | `./vm.sh status` xem "Đồng bộ phase", rồi `./vm.sh log-sync`. App phải là bản có roadmap |
+| Kênh báo "Deploy bản ... thất bại" | Bản mới không qua health check, app đã quay về bản cũ. Góp ý đã merge mà chưa deploy cũng có tin lỗi trong thread |
 
 Sửa key trong `env/` xong thì chạy `./vm.sh apply` để áp dụng. Lệnh này cần `deploy/` và `hermes/` không còn thay đổi chưa commit.
 

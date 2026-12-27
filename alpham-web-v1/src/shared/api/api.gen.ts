@@ -90,44 +90,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/todos": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Việc của tài khoản, cũ nhất trước */
-        get: operations["listTodos"];
-        put?: never;
-        /** Thêm việc */
-        post: operations["addTodo"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/todos/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Xoá việc */
-        delete: operations["deleteTodo"];
-        options?: never;
-        head?: never;
-        /** Sửa tên hoặc trạng thái, trường không gửi thì giữ nguyên */
-        patch: operations["updateTodo"];
-        trace?: never;
-    };
     "/api/v1/feedback": {
         parameters: {
             query?: never;
@@ -139,6 +101,42 @@ export interface paths {
         put?: never;
         /** Gửi góp ý. Tối đa 5 lần mỗi phút cho mỗi tài khoản. */
         post: operations["sendFeedback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workflow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Roadmap 7 phase. Admin thấy mọi góp ý, người khác chỉ thấy góp ý của mình. */
+        get: operations["getWorkflow"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/workflow-phases/{phase}/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                phase: components["schemas"]["PhaseKey"];
+            };
+            cookie?: never;
+        };
+        /** Config và key nguyên giá trị của một phase. Người không phải admin nhận 404. */
+        get: operations["getPhaseSettings"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -158,6 +156,42 @@ export interface paths {
         get: operations["getFeedback"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/feedback/{id}/fixes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hermes báo bắt đầu sửa. Gọi lại nhiều lần không báo trùng. */
+        post: operations["reportFixStarted"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/internal/workflow-snapshots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dịch vụ đồng bộ gửi trạng thái GitHub và config từng phase */
+        post: operations["reportWorkflowSnapshot"];
         delete?: never;
         options?: never;
         head?: never;
@@ -208,35 +242,12 @@ export interface components {
             id: number;
             email: string;
             name: string;
+            isAdmin: boolean;
         };
         UserEnvelope: {
             /** @constant */
             success: true;
             data: components["schemas"]["User"];
-        };
-        /** @description Độ dài tính sau khi bỏ khoảng trắng ở hai đầu */
-        TodoTitle: string;
-        Todo: {
-            id: number;
-            title: components["schemas"]["TodoTitle"];
-            done: boolean;
-        };
-        TodoEnvelope: {
-            /** @constant */
-            success: true;
-            data: components["schemas"]["Todo"];
-        };
-        TodoListEnvelope: {
-            /** @constant */
-            success: true;
-            data: components["schemas"]["Todo"][];
-        };
-        NewTodo: {
-            title: components["schemas"]["TodoTitle"];
-        };
-        TodoChanges: {
-            title?: components["schemas"]["TodoTitle"];
-            done?: boolean;
         };
         /** @example FB-12 */
         FeedbackId: string;
@@ -261,6 +272,86 @@ export interface components {
             status: "pending" | "notified" | "done";
             /** Format: date-time */
             createdAt: string;
+        };
+        /** @enum {string} */
+        PhaseKey: "received" | "notified" | "fix" | "checks" | "review" | "deploy" | "result";
+        /** @enum {string} */
+        PhaseStatus: "waiting" | "running" | "done" | "failed" | "stopped";
+        PhaseProgress: {
+            key: components["schemas"]["PhaseKey"];
+            status: components["schemas"]["PhaseStatus"];
+            /**
+             * Format: date-time
+             * @description Lúc đạt trạng thái, null nếu không rõ
+             */
+            at: string | null;
+        };
+        FeedbackProgress: {
+            id: components["schemas"]["FeedbackId"];
+            message: string;
+            /** Format: date-time */
+            createdAt: string;
+            prUrl: string | null;
+            /** @description null khi đã xong cả 7 phase */
+            currentPhase: components["schemas"]["PhaseKey"] | null;
+            phases: components["schemas"]["PhaseProgress"][];
+        };
+        Workflow: {
+            /**
+             * Format: date-time
+             * @description Lần đọc GitHub thành công gần nhất
+             */
+            updatedAt: string | null;
+            phases: {
+                key: components["schemas"]["PhaseKey"];
+                count: number;
+            }[];
+            completed: number;
+            feedback: components["schemas"]["FeedbackProgress"][];
+        };
+        WorkflowEnvelope: {
+            /** @constant */
+            success: true;
+            data: components["schemas"]["Workflow"];
+        };
+        Setting: {
+            name: string;
+            value: string;
+            secret: boolean;
+        };
+        PhaseSettings: {
+            /**
+             * Format: date-time
+             * @description null khi app chưa nhận config từ lúc khởi động
+             */
+            syncedAt: string | null;
+            settings: components["schemas"]["Setting"][];
+        };
+        PhaseSettingsEnvelope: {
+            /** @constant */
+            success: true;
+            data: components["schemas"]["PhaseSettings"];
+        };
+        PullSnapshot: {
+            feedbackId: number;
+            number: number;
+            url: string;
+            /** @enum {string} */
+            state: "open" | "closed" | "merged";
+            /** @enum {string|null} */
+            ci: "running" | "success" | "failure" | null;
+            /** @enum {string|null} */
+            build: "running" | "success" | "failure" | null;
+        };
+        WorkflowSnapshot: {
+            settings: {
+                phase: components["schemas"]["PhaseKey"];
+                name: string;
+                value: string;
+                secret: boolean;
+            }[];
+            /** @description null khi không đọc được GitHub */
+            pulls: components["schemas"]["PullSnapshot"][] | null;
         };
         ReleaseReport: {
             /** @constant */
@@ -483,113 +574,6 @@ export interface operations {
             500: components["responses"]["ServerError"];
         };
     };
-    listTodos: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Danh sách việc */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TodoListEnvelope"];
-                };
-            };
-            401: components["responses"]["Unauthenticated"];
-            500: components["responses"]["ServerError"];
-        };
-    };
-    addTodo: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["NewTodo"];
-            };
-        };
-        responses: {
-            /** @description Việc vừa thêm */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TodoEnvelope"];
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthenticated"];
-            403: components["responses"]["BadOrigin"];
-            413: components["responses"]["TooLarge"];
-            500: components["responses"]["ServerError"];
-        };
-    };
-    deleteTodo: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Đã xoá */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            401: components["responses"]["Unauthenticated"];
-            403: components["responses"]["BadOrigin"];
-            404: components["responses"]["NotFound"];
-            500: components["responses"]["ServerError"];
-        };
-    };
-    updateTodo: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: components["parameters"]["Id"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TodoChanges"];
-            };
-        };
-        responses: {
-            /** @description Việc sau khi sửa */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["TodoEnvelope"];
-                };
-            };
-            400: components["responses"]["BadRequest"];
-            401: components["responses"]["Unauthenticated"];
-            403: components["responses"]["BadOrigin"];
-            404: components["responses"]["NotFound"];
-            413: components["responses"]["TooLarge"];
-            500: components["responses"]["ServerError"];
-        };
-    };
     sendFeedback: {
         parameters: {
             query?: never;
@@ -620,6 +604,53 @@ export interface operations {
             500: components["responses"]["ServerError"];
         };
     };
+    getWorkflow: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Roadmap và 50 góp ý mới nhất */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    getPhaseSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                phase: components["schemas"]["PhaseKey"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Config của phase */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhaseSettingsEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["ServerError"];
+        };
+    };
     getFeedback: {
         parameters: {
             query?: never;
@@ -642,6 +673,55 @@ export interface operations {
             };
             401: components["responses"]["InternalError"];
             404: components["responses"]["InternalError"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    reportFixStarted: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Đã ghi nhận */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["InternalError"];
+            404: components["responses"]["InternalError"];
+            500: components["responses"]["InternalError"];
+        };
+    };
+    reportWorkflowSnapshot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkflowSnapshot"];
+            };
+        };
+        responses: {
+            /** @description Đã ghi nhận */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: components["responses"]["InternalError"];
+            401: components["responses"]["InternalError"];
+            413: components["responses"]["InternalError"];
             500: components["responses"]["InternalError"];
         };
     };

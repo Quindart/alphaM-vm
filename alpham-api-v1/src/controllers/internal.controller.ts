@@ -5,6 +5,7 @@ import type { Db } from '../models/db.ts';
 import { countFeedback } from '../models/feedback.model.ts';
 import type { Release } from '../release.ts';
 import { completeFeedback, getFeedback, reportFailedDeploy } from '../services/feedback.service.ts';
+import { startFix } from '../services/progress.service.ts';
 import { parseId } from './input.ts';
 
 export function createInternalController(db: Db, release: Release, now: () => number) {
@@ -18,6 +19,11 @@ export function createInternalController(db: Db, release: Release, now: () => nu
       const feedback = getFeedback(db, parseId(req.params.id));
       if (!feedback) throw notFound();
       res.json(feedback);
+    },
+
+    fix(req: Request, res: Reply<'reportFixStarted'>) {
+      if (!startFix(db, parseId(req.params.id), now())) throw notFound();
+      res.status(204).end();
     },
 
     release(req: Request, res: Reply<'reportRelease'>) {

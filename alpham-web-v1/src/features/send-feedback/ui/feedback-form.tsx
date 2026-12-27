@@ -1,7 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { api, messageOf, unwrap } from '@/shared/api';
 
-export function FeedbackForm() {
+interface Props {
+  onSent(): void;
+}
+
+export function FeedbackForm({ onSent }: Props) {
   const [message, setMessage] = useState('');
   const [result, setResult] = useState('');
   const [sending, setSending] = useState(false);
@@ -14,6 +18,7 @@ export function FeedbackForm() {
       const { id } = await unwrap(api.POST('/api/v1/feedback', { body }));
       setMessage('');
       setResult(`Cảm ơn bạn. Mã góp ý: ${id}`);
+      onSent();
     } catch (error) {
       setResult(messageOf(error));
     } finally {

@@ -12,6 +12,7 @@ export interface AppOptions {
   publicBaseUrl: string;
   hermesToken: string;
   deployerToken: string;
+  adminEmails: string[];
   release: Release;
   now?: () => number;
 }

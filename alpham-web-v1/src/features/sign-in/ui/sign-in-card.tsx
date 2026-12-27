@@ -17,7 +17,7 @@ export function SignInCard({ errorCode }: Props) {
   return (
     <section className="card">
       <h2>Đăng nhập</h2>
-      <p>Dùng tài khoản Google để xem danh sách việc của bạn.</p>
+      <p>Dùng tài khoản Google để gửi và theo dõi góp ý của bạn.</p>
       <a className="button-link" href="/api/v1/auth/google/login">
         Tiếp tục với Google
       </a>

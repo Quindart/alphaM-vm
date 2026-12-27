@@ -8,8 +8,8 @@ export function PageHeader({ children }: Props) {
   return (
     <header>
       <div className="wrap">
-        <h1>Việc cần làm</h1>
-        <p>Ghi lại, làm xong, đánh dấu.</p>
+        <h1>Workflow góp ý</h1>
+        <p>Theo dõi góp ý từ lúc gửi đến lúc deploy.</p>
         {children}
       </div>
     </header>

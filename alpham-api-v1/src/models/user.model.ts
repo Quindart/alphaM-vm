@@ -1,7 +1,7 @@
 import type { Schemas } from '../api.ts';
 import type { Db } from './db.ts';
 
-export type User = Schemas['User'];
+export type User = Omit<Schemas['User'], 'isAdmin'>;
 
 export interface Identity {
   sub: string;

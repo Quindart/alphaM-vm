@@ -24,8 +24,9 @@ npm run api:gen
 - Đổi API: sửa `api.spec.yaml` trước, chạy `npm run api:gen`, rồi sửa code. Không sửa tay `src/api.gen.ts`.
 - `/api/v1/*` trả envelope `{success, data}` hoặc `{success, error: {code, message}}`. `/health` và `/internal/*` không bọc envelope, vì `deploy/deploy.sh` và `hermes/fb` đang đọc shape đó.
 - URL: resource là danh từ số nhiều, kebab-case, không chứa động từ. Ngoại lệ: `/api/v1/session` là session hiện tại, `/api/v1/auth/google/*` theo luồng OAuth.
-- Mọi truy vấn `todos` phải lọc theo `user_id`. Không tìm thấy và không có quyền đều trả 404.
-- Không trả email hay mã người dùng cho Hermes hoặc Slack.
+- Người không phải admin chỉ được thấy góp ý của mình: truy vấn phải lọc theo `user_id`. Không tìm thấy và không có quyền đều trả 404.
+- Config và key từ snapshot chỉ giữ trong RAM, chỉ trả qua endpoint có `requireAdmin`. Không ghi vào database hay log.
+- Không trả email hay mã người dùng cho Hermes, Slack hoặc roadmap.
 - Không log token, cookie, mã OAuth hay key.
 
 ## Đọc thêm khi cần (L2)

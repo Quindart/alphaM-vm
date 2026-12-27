@@ -1,6 +1,6 @@
 # AlphaM VM
 
-Todolist có đăng nhập Google. Người dùng gửi góp ý trên web, tin hiện ở Slack, agent sửa code và mở PR, người duyệt merge, máy ảo tự deploy. Ngữ cảnh sản phẩm: [`memory/project-context.md`](memory/project-context.md).
+Người dùng đăng nhập Google, gửi góp ý trên web và theo dõi góp ý qua 7 phase: tin hiện ở Slack, agent sửa code và mở PR, người duyệt merge, máy ảo tự deploy. Admin xem được config và API key của từng phase. Ngữ cảnh sản phẩm: [`memory/project-context.md`](memory/project-context.md).
 
 - [`alpham-api-v1/`](alpham-api-v1/AGENTS.md) — API: Express (MVC), SQLite
 - [`alpham-web-v1/`](alpham-web-v1/AGENTS.md) — giao diện: React (Feature-Sliced Design)

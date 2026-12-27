@@ -16,6 +16,10 @@ feedback() {
   curl -fsS -m 10 -H "Authorization: Bearer $FEEDBACK_API_TOKEN" "$FEEDBACK_API_URL/internal/feedback/$id" | jq .
   echo "=== Hết góp ý ==="
 }
+report_start() {
+  curl -fsS -m 10 -X POST -H "Authorization: Bearer $FEEDBACK_API_TOKEN" "$FEEDBACK_API_URL/internal/feedback/$id/fixes" ||
+    echo "Không báo được tiến độ, vẫn tiếp tục sửa" >&2
+}
 verify() {
   [[ $(git branch --show-current) == "$branch" ]] || { echo "Phải ở nhánh $branch" >&2; exit 1; }
   [[ -z $(git status --porcelain) ]] || { echo "Còn thay đổi chưa commit" >&2; exit 1; }
@@ -28,6 +32,7 @@ case $1 in
     url=$(pr_url)
     if [[ -n $url ]]; then echo "ĐÃ CÓ PR: $url"; exit 0; fi
     feedback
+    report_start
     checkout
     git switch -q -c "$branch"
     npm ci --silent

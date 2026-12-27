@@ -31,6 +31,8 @@ vm systemctl start alpham-vm-deploy.service || { vm journalctl -u alpham-vm-depl
 gateway=/opt/alpham-vm/current/deploy/gateway.yml
 if grep -q '^TUNNEL_TOKEN=.' env/tunnel.env; then vm docker compose -f "$gateway" up -d; else vm docker compose -f "$gateway" down; fi
 vm /opt/alpham-vm/current/hermes/setup.sh
+vm systemctl enable -q --now workflow-sync.timer
+vm systemctl start workflow-sync.service || echo "Chưa đồng bộ được workflow, máy ảo sẽ tự thử lại mỗi phút"
 
 IP=$(multipass info "$VM" --format csv | awk -F, 'NR==1 {for (i=1; i<=NF; i++) if ($i=="Ipv4") c=i} NR==2 {print $c}')
 curl -fsS "http://$IP:3000/health"

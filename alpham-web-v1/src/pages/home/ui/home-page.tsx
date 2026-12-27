@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import type { User } from '@/entities/session';
+import type { PhaseKey } from '@/entities/workflow';
 import { FeedbackForm } from '@/features/send-feedback';
 import { SignOutButtons } from '@/features/sign-out';
 import { PageFooter } from '@/widgets/page-footer';
 import { PageHeader } from '@/widgets/page-header';
-import { TodoList } from '@/widgets/todo-list';
+import { PhaseSettingsPanel } from '@/widgets/phase-settings';
+import { WorkflowRoadmap } from '@/widgets/workflow-roadmap';
 
 interface Props {
   user: User;
@@ -11,6 +14,9 @@ interface Props {
 }
 
 export function HomePage({ user, onSignedOut }: Props) {
+  const [phase, setPhase] = useState<PhaseKey | null>(null);
+  const [sent, setSent] = useState(0);
+
   return (
     <>
       <PageHeader>
@@ -20,8 +26,10 @@ export function HomePage({ user, onSignedOut }: Props) {
         </div>
       </PageHeader>
       <main>
-        <TodoList />
-        <FeedbackForm />
+        <WorkflowRoadmap refreshKey={sent} selected={phase} onSelect={user.isAdmin ? setPhase : undefined}>
+          {phase && <PhaseSettingsPanel key={phase} phase={phase} onClose={() => setPhase(null)} />}
+        </WorkflowRoadmap>
+        <FeedbackForm onSent={() => setSent((count) => count + 1)} />
       </main>
       <PageFooter>
         <a href="#feedback">Góp ý cho chúng tôi</a>

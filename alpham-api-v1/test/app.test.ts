@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -8,73 +9,24 @@ import { loadRelease } from '../src/release.ts';
 import { specRoutes } from './spec.ts';
 import { dataOf, start } from './start.ts';
 
-test('thêm, đánh dấu và xoá đúng việc được chọn', async (t) => {
-  const { call, login } = await start(t);
-  const cookie = await login();
-  for (const title of ['A', ' B ', 'C']) assert.equal((await call('POST', '/api/v1/todos', { cookie, body: { title } })).status, 201);
-  const updated = await call('PATCH', '/api/v1/todos/3', { cookie, body: { done: true } });
-  assert.deepEqual(await dataOf(updated), { id: 3, title: 'C', done: true });
-  assert.equal((await call('DELETE', '/api/v1/todos/2', { cookie })).status, 204);
-  assert.deepEqual(await dataOf(await call('GET', '/api/v1/todos', { cookie })), [
-    { id: 1, title: 'A', done: false },
-    { id: 3, title: 'C', done: true },
-  ]);
-});
-
-test('mọi API việc và góp ý đều cần đăng nhập', async (t) => {
+test('mọi API roadmap và góp ý đều cần đăng nhập', async (t) => {
   const { call } = await start(t);
   for (const [method, path] of [
-    ['GET', '/api/v1/todos'], ['POST', '/api/v1/todos'], ['PATCH', '/api/v1/todos/1'],
-    ['DELETE', '/api/v1/todos/1'], ['POST', '/api/v1/feedback'],
+    ['GET', '/api/v1/workflow'], ['GET', '/api/v1/workflow-phases/fix/settings'], ['POST', '/api/v1/feedback'],
   ] as const) {
     assert.equal((await call(method, path, { cookie: 'alpham_vm_sid=sai' })).status, 401, `${method} ${path}`);
   }
 });
 
-test('không thấy, sửa hay xoá được việc của người khác', async (t) => {
-  const { call, login } = await start(t);
-  const an = await login('an');
-  const binh = await login('binh');
-  await call('POST', '/api/v1/todos', { cookie: an, body: { title: 'Của An' } });
-  assert.deepEqual(await dataOf(await call('GET', '/api/v1/todos', { cookie: binh })), []);
-  assert.equal((await call('PATCH', '/api/v1/todos/1', { cookie: binh, body: { title: 'Chiếm' } })).status, 404);
-  assert.equal((await call('DELETE', '/api/v1/todos/1', { cookie: binh })).status, 404);
-  assert.deepEqual(await dataOf(await call('GET', '/api/v1/todos', { cookie: an })), [{ id: 1, title: 'Của An', done: false }]);
-});
-
-test('từ chối dữ liệu việc sai', async (t) => {
-  const { call, login } = await start(t);
-  const cookie = await login();
-  assert.equal((await call('POST', '/api/v1/todos', { cookie, body: { title: ' ' } })).status, 400);
-  assert.equal((await call('POST', '/api/v1/todos', { cookie, body: '{sai json' })).status, 400);
-  assert.equal((await call('POST', '/api/v1/todos', { cookie })).status, 400);
-  assert.equal((await call('PATCH', '/api/v1/todos/1', { cookie, body: { done: 'yes' } })).status, 400);
-  assert.equal((await call('DELETE', '/api/v1/todos/1', { cookie })).status, 404);
-  assert.equal((await call('DELETE', '/api/v1/todos/abc', { cookie })).status, 404);
-});
-
-test('sửa tên việc, giữ nguyên trạng thái và việc khác', async (t) => {
-  const { call, login } = await start(t);
-  const cookie = await login();
-  for (const title of ['A', 'B']) await call('POST', '/api/v1/todos', { cookie, body: { title } });
-  await call('PATCH', '/api/v1/todos/2', { cookie, body: { done: true } });
-  const response = await call('PATCH', '/api/v1/todos/2', { cookie, body: { title: ' B mới ' } });
-  assert.deepEqual(await dataOf(response), { id: 2, title: 'B mới', done: true });
-  assert.deepEqual(await dataOf(await call('GET', '/api/v1/todos', { cookie })), [
-    { id: 1, title: 'A', done: false },
-    { id: 2, title: 'B mới', done: true },
-  ]);
-});
-
-test('từ chối sửa với dữ liệu sai', async (t) => {
-  const { call, login } = await start(t);
-  const cookie = await login();
-  await call('POST', '/api/v1/todos', { cookie, body: { title: 'A' } });
-  for (const body of [{}, { title: ' ' }, { title: 'x'.repeat(201) }, { title: 5 }, { title: 'B', done: 'yes' }]) {
-    assert.equal((await call('PATCH', '/api/v1/todos/1', { cookie, body })).status, 400);
-  }
-  assert.equal((await call('PATCH', '/api/v1/todos/9', { cookie, body: { title: 'B' } })).status, 404);
-  assert.deepEqual(await dataOf(await call('GET', '/api/v1/todos', { cookie })), [{ id: 1, title: 'A', done: false }]);
+test('không còn API todo, dữ liệu cũ vẫn nằm trong database', async (t) => {
+  const { app, db } = await start(t);
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise((resolve) => server.once('listening', resolve));
+  t.after(() => server.close());
+  const { port } = server.address() as AddressInfo;
+  const response = await fetch(`http://127.0.0.1:${port}/api/v1/todos`, { headers: { connection: 'close' } });
+  assert.equal(response.status, 404);
+  assert.deepEqual(db.prepare('SELECT * FROM todos').all(), []);
 });
 
 test('nhận góp ý, từ chối nội dung trống và chặn từ lần thứ 6 của từng tài khoản', async (t) => {
@@ -153,6 +105,6 @@ test('server và api.spec.yaml có cùng danh sách endpoint', async (t) => {
 
 test('body quá lớn bị từ chối', async (t) => {
   const { call, login } = await start(t);
-  const body = { title: 'x'.repeat(20_000) };
-  assert.equal((await call('POST', '/api/v1/todos', { cookie: await login(), body })).status, 413);
+  const body = { message: 'x'.repeat(20_000) };
+  assert.equal((await call('POST', '/api/v1/feedback', { cookie: await login(), body })).status, 413);
 });
