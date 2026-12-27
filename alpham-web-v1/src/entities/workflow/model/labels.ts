@@ -39,7 +39,7 @@ export const PHASES: Record<PhaseKey, PhaseInfo> = {
     summary: 'Chủ dự án ra lệnh trong Slack, AI sửa code',
     happens: 'Chủ dự án nhắn Hermes trong thread, ví dụ "fix FB-12". Hermes đọc góp ý, tìm nguyên nhân, viết test và sửa code.',
     doneWhen: 'Hermes đã mở pull request.',
-    onTrouble: 'Góp ý chưa rõ thì Hermes hỏi lại trong thread. Đang bận sửa góp ý khác thì Hermes báo để nhắn lại sau.',
+    onTrouble: 'Góp ý chưa rõ thì Hermes hỏi lại trong thread. Hermes đang sửa đủ số góp ý cho phép thì báo để nhắn lại sau.',
   },
   checks: {
     name: 'Kiểm tra tự động',
