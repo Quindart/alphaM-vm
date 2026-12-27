@@ -17,7 +17,7 @@ for f in "${ENV_FILES[@]}"; do [[ -f env/$f ]] || { echo "Thiếu env/$f"; exit 
 vm() { multipass exec "$VM" -- sudo "$@"; }
 
 if ! multipass info "$VM" >/dev/null 2>&1; then
-  multipass launch 24.04 --name "$VM" --cpus 2 --memory 4G --disk 20G --timeout 900 --cloud-init deploy/cloud-init.yaml
+  multipass launch 24.04 --name "$VM" --cpus 4 --memory 8G --disk 20G --timeout 900 --cloud-init deploy/cloud-init.yaml
 fi
 multipass start "$VM"
 multipass exec "$VM" -- cloud-init status --wait

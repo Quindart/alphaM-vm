@@ -2,7 +2,7 @@
 model:
   provider: "@PROVIDER@"
   default: "@MODEL@"
-max_concurrent_sessions: 1
+max_concurrent_sessions: 3
 agent:
   max_turns: 80
 terminal:

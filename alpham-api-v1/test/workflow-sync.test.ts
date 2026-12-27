@@ -179,7 +179,7 @@ test('ghi mỗi workflow vào profile Hermes riêng, chỉ ghi lại khi có tha
   assert.match(yaml, /provider: "openai-api"\n {2}default: "gpt-x"/);
   assert.match(yaml, /id: "C0W2"/);
   assert.match(yaml, /GITHUB_REPO: "o\/r"/);
-  assert.match(yaml, /max_concurrent_sessions: 1/);
+  assert.match(yaml, /max_concurrent_sessions: 3/);
   assert.doesNotMatch(yaml + read('home/config.yaml'), /^[^#]*@[A-Z]+@/m);
   assert.equal(statSync(join(dir, 'home/profiles/w2/.env')).mode & 0o777, 0o600);
   assert.doesNotMatch(output, /xoxb|xapp|sk-/);

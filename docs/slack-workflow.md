@@ -62,7 +62,7 @@ Admin tạo workflow trên web: nhập tên, channel và hai token Hermes, app t
 - Key nằm trong database ở dạng mã hoá. Khoá là `WORKFLOW_ENCRYPTION_KEY` trong `env/app.env`: hãy sao lưu, mất khoá thì phải nhập lại key.
 - Workflow mặc định được nhập từ `env/` đúng một lần. Sau đó sửa trên web; sửa key Slack, Hermes, AI trong `env/` không còn tác dụng.
 - `workflow-sync` ghi cấu hình vào Hermes mỗi phút: workflow mặc định ở `~/.hermes`, workflow khác ở `~/.hermes/profiles/w<id>`. Không sửa tay các file này.
-- Mỗi lúc Hermes chỉ chạy một lượt. Ra lệnh khi nó đang bận thì nó báo đã đạt giới hạn, hãy nhắn lại sau.
+- Hermes chạy tối đa 3 lượt cùng lúc, tính chung mọi workflow. Đủ 3 lượt thì nó báo đã đạt giới hạn, hãy nhắn lại sau.
 
 ## Vì sao tin không bị mất
 
