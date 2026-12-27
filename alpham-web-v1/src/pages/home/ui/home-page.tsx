@@ -13,6 +13,7 @@ import { FeedbackRun } from '@/widgets/feedback-run';
 import { PageHeader } from '@/widgets/page-header';
 import { PhaseDetails } from '@/widgets/phase-details';
 import { WorkflowCanvas } from '@/widgets/workflow-canvas';
+import { WorkflowGuide } from '@/widgets/workflow-guide';
 import { WorkflowTabs } from '@/widgets/workflow-tabs';
 
 interface Props {
@@ -20,7 +21,7 @@ interface Props {
   onSignedOut(): void;
 }
 
-type OpenDialog = 'feedback' | 'create' | 'settings' | null;
+type OpenDialog = 'feedback' | 'create' | 'settings' | 'guide' | null;
 
 const LEAVE_QUESTION = 'Bạn có thay đổi chưa lưu. Bỏ thay đổi?';
 
@@ -73,6 +74,9 @@ export function HomePage({ user, onSignedOut }: Props) {
     <>
       <PageHeader>
         <WorkflowTabs workflows={workflows ?? []} selectedId={selected?.id} onSelect={show} />
+        <button type="button" className="btn" onClick={() => open('guide')} {...tip('Cách dùng workflow và ý nghĩa từng bước')}>
+          Hướng dẫn
+        </button>
         {user.isAdmin && (
           <button type="button" className="btn" onClick={() => open('create')} {...tip('Tạo workflow mới với channel Slack và Hermes riêng')}>
             Tạo workflow
@@ -104,6 +108,11 @@ export function HomePage({ user, onSignedOut }: Props) {
           <p className={error ? 'notice error' : 'notice'} role={error ? 'alert' : 'status'}>{error || 'Đang tải…'}</p>
         )}
       </main>
+      {dialog === 'guide' && (
+        <Dialog title="Hướng dẫn sử dụng workflow" onClose={() => setDialog(null)}>
+          <WorkflowGuide isAdmin={user.isAdmin} />
+        </Dialog>
+      )}
       {dialog === 'feedback' && (
         <Dialog title="Gửi góp ý" onClose={() => form.leave(() => setDialog(null))}>
           <FeedbackForm
