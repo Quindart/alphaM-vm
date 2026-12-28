@@ -2,7 +2,7 @@
 
 ## Mục đích
 
-AlphaM VM chạy trong máy ảo, biến góp ý thành bản sửa: người dùng đăng nhập Google và gửi góp ý, tin hiện ở Slack, Hermes sửa code và mở PR, người duyệt merge, máy ảo tự deploy. App hiện roadmap 7 phase của luồng này và tiến độ từng góp ý. Admin tạo được nhiều workflow, mỗi workflow có Slack channel, Hermes và key riêng.
+AlphaM VM chạy trong máy ảo, biến góp ý thành bản sửa: người dùng đăng nhập Google và gửi góp ý, tin hiện ở Slack, Hermes sửa code và mở PR, người duyệt merge, máy ảo tự deploy. App hiện roadmap 7 phase của luồng này và tiến độ từng góp ý. Admin tạo được nhiều workflow, mỗi workflow có Slack channel, Hermes và key riêng, và quản lý chúng trong một danh sách kèm số góp ý.
 
 Dự án chạy song song với `vm-slack`, giữ luồng góp ý của nó. Khác biệt: có tài khoản, roadmap thay cho danh sách việc (spec 002), code theo MVC và FSD, workflow theo spec-kit.
 

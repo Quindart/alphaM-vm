@@ -22,7 +22,7 @@ let failure: Response | undefined;
 
 const json = (data: unknown, status = 200) => Response.json({ success: true, data }, { status });
 const workflow = (id: number, name: string, more: Partial<Workflow> = {}): Workflow => ({
-  id, name, isDefault: id === 1, enabled: true, status: isAdmin ? 'ready' : null, error: null, ...more,
+  id, name, isDefault: id === 1, enabled: true, status: isAdmin ? 'ready' : null, error: null, feedbackCount: isAdmin ? 0 : null, ...more,
 });
 
 beforeEach(() => {
@@ -108,7 +108,7 @@ test('người thường: không có nút quản lý, không có config, một w
   isAdmin = false;
   workflows = [workflow(1, 'Góp ý chung')];
   const user = await open();
-  for (const name of ['Tạo workflow', 'Cài đặt workflow']) expect(screen.queryByRole('button', { name })).toBeNull();
+  for (const name of ['Tạo workflow', 'Cài đặt workflow', 'Quản lý workflow']) expect(screen.queryByRole('button', { name })).toBeNull();
   await user.click(node(/^Hermes sửa/));
   expect(screen.getByRole('complementary')).toBeTruthy();
   expect(screen.queryByText('Cấu hình và API key')).toBeNull();
@@ -244,6 +244,7 @@ test('cài đặt workflow: đổi tên, bỏ key AI riêng thì xoá cả nhóm
   expect(panel.queryByLabelText('API key AI')).toBeNull();
   await user.click(panel.getByRole('button', { name: 'Thử key và lưu' }));
   await waitFor(() => expect(calls).toEqual([{ route: 'PATCH /api/v1/workflows/2', body: { provider: '', model: '', apiKey: '' } }]));
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
 });
 
 test('tắt và bật lại trong cài đặt, workflow mặc định không có nút tắt', async () => {
@@ -251,6 +252,7 @@ test('tắt và bật lại trong cài đặt, workflow mặc định không có
   await user.click(screen.getByRole('button', { name: 'Cài đặt workflow' }));
   expect(screen.queryByRole('button', { name: 'Tắt workflow' })).toBeNull();
   await user.click(dialog('Cài đặt: Góp ý chung').getByRole('button', { name: 'Đóng' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
   await user.click(tabs().getByRole('button', { name: /Ý tưởng/ }));
   await user.click(screen.getByRole('button', { name: 'Cài đặt workflow' }));
   await user.click(screen.getByRole('button', { name: 'Tắt workflow' }));
@@ -259,6 +261,106 @@ test('tắt và bật lại trong cài đặt, workflow mặc định không có
   expect(calls.map(({ route, body }) => [route, body])).toEqual([
     ['PATCH /api/v1/workflows/2', { enabled: false }], ['PATCH /api/v1/workflows/2', { enabled: true }],
   ]);
+});
+
+async function manage() {
+  const user = await open();
+  await user.click(screen.getByRole('button', { name: 'Quản lý workflow' }));
+  return user;
+}
+
+const row = (name: string) => within(dialog('Quản lý workflow').getByRole('listitem', { name }));
+const pressed = (name: RegExp) => tabs().getByRole('button', { name }).getAttribute('aria-pressed');
+
+test('danh sách quản lý: tên, nhãn mặc định, trạng thái, lỗi và số góp ý của mọi workflow', async () => {
+  workflows = [
+    workflow(1, 'Góp ý chung', { feedbackCount: 4 }),
+    workflow(2, 'Ý tưởng', { status: 'failed', error: 'Hermes chưa nối được Slack' }),
+    workflow(3, 'Cũ', { enabled: false, status: 'disabled', feedbackCount: 12 }),
+  ];
+  await manage();
+  const rows = dialog('Quản lý workflow').getAllByRole('listitem');
+  expect(rows.map((item) => item.getAttribute('aria-label'))).toEqual(['Góp ý chung', 'Ý tưởng', 'Cũ']);
+  for (const text of ['Mặc định', 'Sẵn sàng', '4 góp ý']) expect(row('Góp ý chung').getByText(text)).toBeTruthy();
+  for (const text of ['Lỗi', 'Hermes chưa nối được Slack', '0 góp ý']) expect(row('Ý tưởng').getByText(text)).toBeTruthy();
+  for (const text of ['Đã tắt', '12 góp ý']) expect(row('Cũ').getByText(text)).toBeTruthy();
+  expect(dialog('Quản lý workflow').getAllByText('Mặc định')).toHaveLength(1);
+});
+
+test('bấm tên trong danh sách thì đóng danh sách và hiện sơ đồ workflow đó', async () => {
+  const user = await manage();
+  await user.click(row('Ý tưởng').getByRole('button', { name: 'Ý tưởng' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  await screen.findByText('Góp ý của workflow 2');
+  expect(pressed(/Ý tưởng/)).toBe('true');
+});
+
+test('tắt workflow ngay trong danh sách, workflow mặc định không có nút tắt', async () => {
+  const user = await manage();
+  expect(row('Góp ý chung').queryByRole('button', { name: 'Tắt workflow' })).toBeNull();
+  await user.click(row('Ý tưởng').getByRole('button', { name: 'Tắt workflow' }));
+  expect(await row('Ý tưởng').findByText('Đã tắt')).toBeTruthy();
+  expect(row('Ý tưởng').getByRole('button', { name: 'Bật workflow' })).toBeTruthy();
+  expect(calls).toEqual([{ route: 'PATCH /api/v1/workflows/2', body: { enabled: false } }]);
+});
+
+test('tắt bị lỗi thì báo ở đúng dòng và giữ nguyên trạng thái', async () => {
+  const user = await manage();
+  failure = rejectWith({});
+  await user.click(row('Ý tưởng').getByRole('button', { name: 'Tắt workflow' }));
+  expect((await row('Ý tưởng').findByRole('alert')).textContent).toBe('Kiểm tra lại các ô được đánh dấu');
+  expect(row('Ý tưởng').getByText('Sẵn sàng')).toBeTruthy();
+  expect(row('Góp ý chung').queryByRole('alert')).toBeNull();
+});
+
+test('sửa workflow khác từ danh sách, lưu xong quay lại danh sách và giữ workflow đang xem', async () => {
+  const user = await manage();
+  await user.click(row('Ý tưởng').getByRole('button', { name: 'Sửa' }));
+  const panel = dialog('Cài đặt: Ý tưởng');
+  const name = await panel.findByLabelText('Tên');
+  await user.clear(name);
+  await user.type(name, 'Sáng kiến');
+  await user.click(panel.getByRole('button', { name: 'Thử key và lưu' }));
+  await screen.findByRole('dialog', { name: 'Quản lý workflow' });
+  expect(calls).toEqual([{ route: 'PATCH /api/v1/workflows/2', body: { name: 'Sáng kiến' } }]);
+  expect(pressed(/Góp ý chung/)).toBe('true');
+  expect(screen.getByText('Góp ý của workflow 1')).toBeTruthy();
+});
+
+test('đóng phần sửa đang dở thì hỏi lại rồi quay lại danh sách', async () => {
+  const user = await manage();
+  await user.click(row('Ý tưởng').getByRole('button', { name: 'Sửa' }));
+  const panel = dialog('Cài đặt: Ý tưởng');
+  await user.type(await panel.findByLabelText('Tên'), 'z');
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  await user.click(panel.getByRole('button', { name: 'Đóng' }));
+  expect(panel.getByLabelText<HTMLInputElement>('Tên').value).toBe('Ý tưởngz');
+  confirm.mockReturnValue(true);
+  await user.click(panel.getByRole('button', { name: 'Đóng' }));
+  expect(screen.getByRole('dialog', { name: 'Quản lý workflow' })).toBeTruthy();
+  expect(confirm).toHaveBeenCalledTimes(2);
+  expect(pressed(/Góp ý chung/)).toBe('true');
+  confirm.mockRestore();
+});
+
+test('tắt trong phần sửa mở từ danh sách thì nút và dòng cập nhật theo', async () => {
+  const user = await manage();
+  await user.click(row('Ý tưởng').getByRole('button', { name: 'Sửa' }));
+  const panel = dialog('Cài đặt: Ý tưởng');
+  await user.click(panel.getByRole('button', { name: 'Tắt workflow' }));
+  expect(await panel.findByRole('button', { name: 'Bật workflow' })).toBeTruthy();
+  await user.click(panel.getByRole('button', { name: 'Đóng' }));
+  expect(row('Ý tưởng').getByText('Đã tắt')).toBeTruthy();
+});
+
+test('tạo workflow từ danh sách rồi chuyển sang workflow mới', async () => {
+  const user = await manage();
+  await user.click(dialog('Quản lý workflow').getByRole('button', { name: 'Tạo workflow' }));
+  const panel = dialog('Tạo workflow');
+  await fillRequired(user, panel);
+  await user.click(panel.getByRole('button', { name: 'Thử key và lưu' }));
+  await waitFor(() => expect(pressed(/Báo lỗi/)).toBe('true'));
+  expect(screen.queryByRole('dialog')).toBeNull();
 });
 
 test('manifest Hermes khớp với file trong env và đặt tên theo workflow', () => {

@@ -66,7 +66,7 @@ beforeEach(() => {
       reads.push(pathname);
       if (pathname === '/api/v1/session') return json({ id: 1, email: 'an@example.com', name: 'An', isAdmin });
       if (pathname === '/api/v1/workflows') {
-        return json([{ id: 1, name: 'Góp ý chung', isDefault: true, enabled: true, status: isAdmin ? 'ready' : null, error: null }]);
+        return json([{ id: 1, name: 'Góp ý chung', isDefault: true, enabled: true, status: isAdmin ? 'ready' : null, error: null, feedbackCount: isAdmin ? 0 : null }]);
       }
       if (pathname === '/api/v1/workflows/1/roadmap') return workflowFailure?.clone() ?? json(workflow);
       return json(settings);

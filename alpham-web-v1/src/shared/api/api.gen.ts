@@ -459,6 +459,8 @@ export interface components {
             /** @description null với người không phải admin */
             status: components["schemas"]["WorkflowStatus"] | null;
             error: string | null;
+            /** @description null với người không phải admin */
+            feedbackCount: number | null;
         };
         WorkflowListEnvelope: {
             /** @constant */

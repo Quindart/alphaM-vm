@@ -5,10 +5,11 @@ import { tip } from '@/shared/ui';
 
 interface Props {
   workflow: Workflow;
+  side?: 'left';
   onChanged(): void;
 }
 
-export function ToggleWorkflowButton({ workflow, onChanged }: Props) {
+export function ToggleWorkflowButton({ workflow, side, onChanged }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -27,7 +28,7 @@ export function ToggleWorkflowButton({ workflow, onChanged }: Props) {
 
   return (
     <>
-      <button type="button" className="btn" disabled={busy} onClick={() => void toggle()} {...tip(workflow.enabled ? 'Ngừng nhận góp ý mới, giữ lại lịch sử' : 'Nhận góp ý trở lại')}>
+      <button type="button" className="btn" disabled={busy} onClick={() => void toggle()} {...tip(workflow.enabled ? 'Ngừng nhận góp ý mới, giữ lại lịch sử' : 'Nhận góp ý trở lại', side)}>
         {workflow.enabled ? 'Tắt workflow' : 'Bật workflow'}
       </button>
       {error && <span className="error" role="alert">{error}</span>}

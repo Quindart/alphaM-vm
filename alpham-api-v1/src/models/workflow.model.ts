@@ -10,9 +10,11 @@ export interface WorkflowRecord {
   appliedRevision: string | null;
   applyError: string | null;
   updatedAt: number;
+  feedbackCount: number;
 }
 
-const SELECT = `SELECT id, name, enabled, config, applied_revision AS appliedRevision, apply_error AS applyError, updated_at AS updatedAt
+const SELECT = `SELECT id, name, enabled, config, applied_revision AS appliedRevision, apply_error AS applyError, updated_at AS updatedAt,
+  (SELECT count(*) FROM feedback WHERE coalesce(workflow_id, ${DEFAULT_WORKFLOW_ID}) = workflows.id) AS feedbackCount
   FROM workflows`;
 
 const toRecord = (row: unknown): WorkflowRecord => {

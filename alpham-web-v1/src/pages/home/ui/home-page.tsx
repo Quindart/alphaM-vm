@@ -15,6 +15,7 @@ import { PhaseDetails } from '@/widgets/phase-details';
 import { UserList } from '@/widgets/user-list';
 import { WorkflowCanvas } from '@/widgets/workflow-canvas';
 import { WorkflowGuide } from '@/widgets/workflow-guide';
+import { WorkflowList } from '@/widgets/workflow-list';
 import { WorkflowTabs } from '@/widgets/workflow-tabs';
 
 interface Props {
@@ -22,7 +23,7 @@ interface Props {
   onSignedOut(): void;
 }
 
-type OpenDialog = 'feedback' | 'create' | 'settings' | 'guide' | 'users' | null;
+type OpenDialog = { name: 'settings'; id: number; fromList: boolean } | { name: 'feedback' | 'create' | 'guide' | 'manage' | 'users' } | null;
 
 const LEAVE_QUESTION = 'Bạn có thay đổi chưa lưu. Bỏ thay đổi?';
 
@@ -50,6 +51,9 @@ export function HomePage({ user, onSignedOut }: Props) {
   const details = useLeaveGuard();
   const form = useLeaveGuard();
   const refresh = () => setVersion((count) => count + 1);
+  const settings = dialog?.name === 'settings' ? dialog : null;
+  const edited = workflows?.find(({ id }) => id === settings?.id);
+  const leaveSettings = () => setDialog(settings?.fromList ? { name: 'manage' } : null);
 
   function show(id: number | undefined) {
     if (id === undefined || id === selected?.id) return;
@@ -71,28 +75,44 @@ export function HomePage({ user, onSignedOut }: Props) {
     refresh();
   }
 
+  function saved(id: number) {
+    if (!settings?.fromList) return finish(id);
+    form.setDirty(false);
+    leaveSettings();
+    refresh();
+  }
+
   return (
     <>
       <PageHeader>
         <WorkflowTabs workflows={workflows ?? []} selectedId={selected?.id} onSelect={show} />
-        <button type="button" className="btn" onClick={() => open('guide')} {...tip('Cách dùng workflow và ý nghĩa từng bước')}>
+        <button type="button" className="btn" onClick={() => open({ name: 'guide' })} {...tip('Cách dùng workflow và ý nghĩa từng bước')}>
           Hướng dẫn
         </button>
         {user.isAdmin && (
-          <button type="button" className="btn" onClick={() => open('create')} {...tip('Tạo workflow mới với channel Slack và Hermes riêng')}>
+          <button type="button" className="btn" onClick={() => open({ name: 'create' })} {...tip('Tạo workflow mới với channel Slack và Hermes riêng')}>
             <Icon name="plus" />
             Tạo workflow
           </button>
         )}
-        <button type="button" className="btn primary" onClick={() => open('feedback')} {...tip('Báo lỗi hoặc đề xuất cải tiến cho app', 'left')}>
+        <button type="button" className="btn primary" onClick={() => open({ name: 'feedback' })} {...tip('Báo lỗi hoặc đề xuất cải tiến cho app', 'left')}>
           <Icon name="send" />
           Gửi góp ý
         </button>
         {user.isAdmin && (
-          <IconButton icon="settings" label="Cài đặt workflow" hint="Đổi tên, thay key, tắt hoặc bật workflow đang xem" side="left" onClick={() => open('settings')} />
+          <>
+            <IconButton icon="list" label="Quản lý workflow" hint="Xem, sửa, bật hoặc tắt mọi workflow" side="left" onClick={() => open({ name: 'manage' })} />
+            <IconButton
+              icon="settings"
+              label="Cài đặt workflow"
+              hint="Đổi tên, thay key, tắt hoặc bật workflow đang xem"
+              side="left"
+              onClick={() => selected && open({ name: 'settings', id: selected.id, fromList: false })}
+            />
+          </>
         )}
         {user.isAdmin && (
-          <IconButton icon="people" label="Quản lý người dùng" hint="Xem người đã đăng nhập, khoá hoặc mở khoá tài khoản" side="left" onClick={() => open('users')} />
+          <IconButton icon="people" label="Quản lý người dùng" hint="Xem người đã đăng nhập, khoá hoặc mở khoá tài khoản" side="left" onClick={() => open({ name: 'users' })} />
         )}
         <AccountMenu email={user.email} onSignedOut={onSignedOut} />
       </PageHeader>
@@ -114,17 +134,17 @@ export function HomePage({ user, onSignedOut }: Props) {
           <p className={error ? 'notice error' : 'notice'} role={error ? 'alert' : 'status'}>{error || 'Đang tải…'}</p>
         )}
       </main>
-      {dialog === 'guide' && (
+      {dialog?.name === 'guide' && (
         <Dialog title="Hướng dẫn sử dụng workflow" onClose={() => setDialog(null)}>
           <WorkflowGuide isAdmin={user.isAdmin} />
         </Dialog>
       )}
-      {dialog === 'users' && (
+      {dialog?.name === 'users' && (
         <Dialog title="Quản lý người dùng" onClose={() => setDialog(null)}>
           <UserList />
         </Dialog>
       )}
-      {dialog === 'feedback' && (
+      {dialog?.name === 'feedback' && (
         <Dialog title="Gửi góp ý" onClose={() => form.leave(() => setDialog(null))}>
           <FeedbackForm
             workflows={workflows?.filter(({ enabled }) => enabled) ?? []}
@@ -137,17 +157,31 @@ export function HomePage({ user, onSignedOut }: Props) {
           />
         </Dialog>
       )}
-      {dialog === 'create' && (
+      {dialog?.name === 'create' && (
         <Dialog title="Tạo workflow" onClose={() => form.leave(() => setDialog(null))}>
           <WorkflowForm workflow={null} onDirtyChange={form.setDirty} onSaved={finish} />
         </Dialog>
       )}
-      {dialog === 'settings' && selected && (
-        <Dialog title={`Cài đặt: ${selected.name}`} onClose={() => form.leave(() => setDialog(null))}>
-          <WorkflowForm workflow={selected} onDirtyChange={form.setDirty} onSaved={finish} />
-          {!selected.isDefault && (
+      {dialog?.name === 'manage' && (
+        <Dialog title="Quản lý workflow" onClose={() => setDialog(null)}>
+          <WorkflowList
+            workflows={workflows ?? []}
+            onOpen={(id) => {
+              setDialog(null);
+              show(id);
+            }}
+            onEdit={(id) => open({ name: 'settings', id, fromList: true })}
+            onCreate={() => open({ name: 'create' })}
+            onChanged={refresh}
+          />
+        </Dialog>
+      )}
+      {edited && (
+        <Dialog title={`Cài đặt: ${edited.name}`} onClose={() => form.leave(leaveSettings)}>
+          <WorkflowForm workflow={edited} onDirtyChange={form.setDirty} onSaved={saved} />
+          {!edited.isDefault && (
             <div className="danger">
-              <ToggleWorkflowButton workflow={selected} onChanged={refresh} />
+              <ToggleWorkflowButton workflow={edited} onChanged={refresh} />
             </div>
           )}
         </Dialog>
