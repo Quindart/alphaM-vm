@@ -184,6 +184,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin xem mọi tài khoản, người đăng nhập gần nhất đứng đầu. Người khác nhận 404. */
+        get: operations["listUsers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Khoá hoặc mở khoá một tài khoản. Khoá thì huỷ mọi session của tài khoản đó. */
+        patch: operations["updateUser"];
+        trace?: never;
+    };
     "/internal/feedback/{id}": {
         parameters: {
             query?: never;
@@ -294,7 +330,7 @@ export interface components {
             error: string;
         };
         /** @enum {string} */
-        LoginError: "cancelled" | "invalid_state" | "email_not_verified" | "failed";
+        LoginError: "cancelled" | "invalid_state" | "email_not_verified" | "failed" | "blocked";
         Health: {
             /** @constant */
             status: "ok";
@@ -310,6 +346,29 @@ export interface components {
             /** @constant */
             success: true;
             data: components["schemas"]["User"];
+        };
+        UserAccount: {
+            id: number;
+            name: string;
+            email: string;
+            isAdmin: boolean;
+            blocked: boolean;
+            /** Format: date-time */
+            lastLoginAt: string;
+            feedbackCount: number;
+        };
+        UserAccountEnvelope: {
+            /** @constant */
+            success: true;
+            data: components["schemas"]["UserAccount"];
+        };
+        UserListEnvelope: {
+            /** @constant */
+            success: true;
+            data: components["schemas"]["UserAccount"][];
+        };
+        UserUpdate: {
+            blocked: boolean;
         };
         /** @example FB-12 */
         FeedbackId: string;
@@ -526,6 +585,15 @@ export interface components {
         };
         /** @description Không tìm thấy trong dữ liệu của tài khoản */
         NotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ErrorEnvelope"];
+            };
+        };
+        /** @description Trái với trạng thái hiện tại */
+        Conflict: {
             headers: {
                 [name: string]: unknown;
             };
@@ -892,6 +960,62 @@ export interface operations {
             };
             401: components["responses"]["Unauthenticated"];
             404: components["responses"]["NotFound"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    listUsers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Danh sách tài khoản */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserListEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    updateUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["parameters"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserUpdate"];
+            };
+        };
+        responses: {
+            /** @description Tài khoản sau khi sửa */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserAccountEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["BadOrigin"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
             500: components["responses"]["ServerError"];
         };
     };

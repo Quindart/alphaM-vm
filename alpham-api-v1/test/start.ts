@@ -26,7 +26,7 @@ export interface CallOptions {
   origin?: string | null;
 }
 
-export async function start(t: TestContext, options: { encryptionKey?: string | null } = {}) {
+export async function start(t: TestContext, options: { encryptionKey?: string | null; adminEmails?: string[] } = {}) {
   const clock = { now: 0 };
   const redirectUrl = `${ORIGIN}/api/v1/auth/google/callback`;
   const issuerUrl = await listen(t, await createFakeGoogle({ ...CLIENT, redirectUrl }));
@@ -39,7 +39,7 @@ export async function start(t: TestContext, options: { encryptionKey?: string | 
     publicBaseUrl: ORIGIN,
     hermesToken: 'hermes',
     deployerToken: 'deployer',
-    adminEmails: ['an@example.com'],
+    adminEmails: options.adminEmails ?? ['an@example.com'],
     workflows: createWorkflowConfigService({
       db,
       encryptionKey: options.encryptionKey === undefined ? KEY : options.encryptionKey,

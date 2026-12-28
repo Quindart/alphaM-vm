@@ -21,7 +21,7 @@ export function findSession(db: Db, tokenHash: string, now: number): SessionReco
     .prepare(
       `SELECT s.created_at AS createdAt, s.expires_at AS expiresAt, u.id, u.email, u.name
        FROM sessions s JOIN users u ON u.id = s.user_id
-       WHERE s.token_hash = ? AND s.expires_at > ?`,
+       WHERE s.token_hash = ? AND s.expires_at > ? AND u.blocked_at IS NULL`,
     )
     .get(tokenHash, now) as unknown as (User & { createdAt: number; expiresAt: number }) | undefined;
   if (!row) return undefined;

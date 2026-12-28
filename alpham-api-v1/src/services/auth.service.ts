@@ -65,6 +65,7 @@ export function createAuthService(db: Db, google: Google, now: () => number): Au
       const verifier = takeOAuthState(db, state, now());
       if (!verifier) throw new LoginError('invalid_state');
       const user = upsertUser(db, await identify(code, verifier), now());
+      if (!user) throw new LoginError('blocked');
       const token = randomToken();
       deleteExpiredSessions(db, now());
       insertSession(db, hash(token), user.id, now(), now() + SESSION_IDLE_MS);
