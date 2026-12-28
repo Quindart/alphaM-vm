@@ -12,6 +12,7 @@ import { FeedbackList } from '@/widgets/feedback-list';
 import { FeedbackRun } from '@/widgets/feedback-run';
 import { PageHeader } from '@/widgets/page-header';
 import { PhaseDetails } from '@/widgets/phase-details';
+import { UserList } from '@/widgets/user-list';
 import { WorkflowCanvas } from '@/widgets/workflow-canvas';
 import { WorkflowGuide } from '@/widgets/workflow-guide';
 import { WorkflowTabs } from '@/widgets/workflow-tabs';
@@ -21,7 +22,7 @@ interface Props {
   onSignedOut(): void;
 }
 
-type OpenDialog = 'feedback' | 'create' | 'settings' | 'guide' | null;
+type OpenDialog = 'feedback' | 'create' | 'settings' | 'guide' | 'users' | null;
 
 const LEAVE_QUESTION = 'Bạn có thay đổi chưa lưu. Bỏ thay đổi?';
 
@@ -90,6 +91,9 @@ export function HomePage({ user, onSignedOut }: Props) {
         {user.isAdmin && (
           <IconButton icon="settings" label="Cài đặt workflow" hint="Đổi tên, thay key, tắt hoặc bật workflow đang xem" side="left" onClick={() => open('settings')} />
         )}
+        {user.isAdmin && (
+          <IconButton icon="people" label="Quản lý người dùng" hint="Xem người đã đăng nhập, khoá hoặc mở khoá tài khoản" side="left" onClick={() => open('users')} />
+        )}
         <AccountMenu email={user.email} onSignedOut={onSignedOut} />
       </PageHeader>
       <main>
@@ -113,6 +117,11 @@ export function HomePage({ user, onSignedOut }: Props) {
       {dialog === 'guide' && (
         <Dialog title="Hướng dẫn sử dụng workflow" onClose={() => setDialog(null)}>
           <WorkflowGuide isAdmin={user.isAdmin} />
+        </Dialog>
+      )}
+      {dialog === 'users' && (
+        <Dialog title="Quản lý người dùng" onClose={() => setDialog(null)}>
+          <UserList />
         </Dialog>
       )}
       {dialog === 'feedback' && (
