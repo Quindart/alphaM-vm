@@ -34,7 +34,10 @@ export function WorkflowForm({ workflow, only, onSaved, onDirtyChange }: Props) 
   const shows = (name: WorkflowField) => !only || only.includes(name);
   const dirty = saved !== null && FIELDS.some((name) => values[name] !== saved[name]);
 
-  useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
+  useEffect(() => {
+    onDirtyChange(dirty);
+    return () => onDirtyChange(false);
+  }, [dirty, onDirtyChange]);
 
   useEffect(() => {
     if (!original) return;

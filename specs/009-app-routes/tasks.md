@@ -8,3 +8,4 @@
 - [x] T006 [US2] `shared/lib/leave-guard.ts`, dùng lại trong `pages/home`
 - [x] T007 Cập nhật `docs/rules/architecture.md` của hai dự án
 - [x] T008 Chạy lint, test, build và kiểm trên trình duyệt với server thật
+- [x] T009 Sửa theo review: đường dẫn API viết hoa, form bị thu gọn, mục lịch sử không có số thứ tự, quay lại liên tiếp, tải lại khi đang sửa dở (FR-001, FR-004, FR-005)

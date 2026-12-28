@@ -1,34 +1,44 @@
 import { useEffect, useState } from 'react';
 import { confirmLeave } from './leave-guard.ts';
 
+const SETTLE_MS = 100;
 const listeners = new Set<() => void>();
-let current = 0;
-let restoring = false;
+let shown = { index: 0, path: '' };
+let settling: ReturnType<typeof setTimeout> | undefined;
 
-const indexOfEntry = (): number => (history.state as { index?: number } | null)?.index ?? 0;
+function entryIndex(fallback: number): number {
+  const state = history.state as { index?: number } | null;
+  if (state?.index !== undefined) return state.index;
+  history.replaceState({ ...state, index: fallback }, '');
+  return fallback;
+}
 
 function notify() {
-  current = indexOfEntry();
+  shown = { index: entryIndex(shown.index + 1), path: location.pathname };
   listeners.forEach((listener) => listener());
 }
 
+function returnToShown() {
+  clearTimeout(settling);
+  settling = undefined;
+  const offset = shown.index - entryIndex(shown.index + 1);
+  if (offset === 0) return;
+  history.go(offset);
+  settling = setTimeout(returnToShown, SETTLE_MS);
+}
+
 function onPopState() {
-  if (restoring) {
-    restoring = false;
+  if (settling !== undefined) {
+    if (entryIndex(shown.index + 1) === shown.index) returnToShown();
     return;
   }
-  const target = indexOfEntry();
-  if (target !== current && !confirmLeave()) {
-    restoring = true;
-    history.go(current - target);
-    return;
-  }
+  if (location.pathname !== shown.path && !confirmLeave()) return returnToShown();
   notify();
 }
 
 export function navigate(path: string): void {
   if (path === location.pathname || !confirmLeave()) return;
-  history.pushState({ index: indexOfEntry() + 1 }, '', path);
+  history.pushState({ index: entryIndex(shown.index) + 1 }, '', path);
   notify();
   window.scrollTo(0, 0);
 }
@@ -39,7 +49,7 @@ export function usePath(): string {
   useEffect(() => {
     const listener = () => setPath(location.pathname);
     if (listeners.size === 0) {
-      current = indexOfEntry();
+      shown = { index: entryIndex(0), path: location.pathname };
       window.addEventListener('popstate', onPopState);
     }
     listeners.add(listener);

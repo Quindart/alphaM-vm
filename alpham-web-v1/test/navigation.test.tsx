@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { App } from '@/app/app.tsx';
@@ -124,4 +124,50 @@ test('chưa đăng nhập thì đường dẫn nào cũng hiện màn hình đă
   openAt('/khong-co');
   expect(await screen.findByRole('link', { name: /Google/ })).toBeTruthy();
   expect(screen.queryByText('Không tìm thấy trang này')).toBeNull();
+});
+
+async function editModel(user: ReturnType<typeof openAt>) {
+  await notFound();
+  await user.click(screen.getByRole('link', { name: 'Về trang chính' }));
+  await home();
+  await user.click(within(await screen.findByRole('region', { name: 'Sơ đồ workflow' })).getByRole('button', { name: /^Hermes sửa/ }));
+  await user.click(screen.getByText('Cấu hình và API key'));
+  await user.click(await screen.findByRole('button', { name: 'Sửa cấu hình' }));
+  await user.type(await screen.findByLabelText('Model'), 'z');
+}
+
+const asksBeforeUnload = () => !window.dispatchEvent(new Event('beforeunload', { cancelable: true }));
+
+test('thu gọn form đang sửa dở thì không còn gì để hỏi khi quay lại', async () => {
+  const user = openAt('/khong-co');
+  await editModel(user);
+  await user.click(screen.getByText('Cấu hình và API key'));
+  expect(screen.queryByLabelText('Model')).toBeNull();
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  history.back();
+  expect(await notFound()).toBeTruthy();
+  expect(confirm).not.toHaveBeenCalled();
+});
+
+test('tải lại hoặc đóng tab chỉ bị hỏi khi có thay đổi chưa lưu', async () => {
+  const user = openAt('/khong-co');
+  expect(asksBeforeUnload()).toBe(false);
+  await editModel(user);
+  expect(asksBeforeUnload()).toBe(true);
+  await user.type(screen.getByLabelText('Model'), '{Backspace}');
+  expect(asksBeforeUnload()).toBe(false);
+});
+
+test('đổi neo trong cùng trang không hỏi, lần quay lại sau vẫn hỏi và giữ nguyên trang', async () => {
+  const user = openAt('/khong-co');
+  await editModel(user);
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+  location.hash = 'x';
+  await waitFor(() => expect(location.hash).toBe('#x'));
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  expect(confirm).not.toHaveBeenCalled();
+  history.go(-2);
+  await waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(location.pathname + location.hash).toBe('/#x'));
+  expect(screen.getByLabelText<HTMLInputElement>('Model').value).toBe('claude-xz');
 });

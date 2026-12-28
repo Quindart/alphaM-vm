@@ -48,7 +48,7 @@ export function createApp({ db, google, adminEmails, workflows, release, now = D
     }),
   );
   app.use((req, res, next) => {
-    const isPage = ['GET', 'HEAD'].includes(req.method) && !SERVER_PATHS.includes(req.path.split('/')[1]!) && !req.path.includes('.');
+    const isPage = ['GET', 'HEAD'].includes(req.method) && !SERVER_PATHS.includes(req.path.split('/')[1]!.toLowerCase()) && !req.path.includes('.');
     if (!isPage) return next();
     res.sendFile('index.html', { root: webRoot }, (error) => error && !res.headersSent && next());
   });

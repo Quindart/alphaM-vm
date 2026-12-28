@@ -45,8 +45,11 @@ Người đang sửa dở được hỏi trước khi chuyển sang trang khác 
 
 ### Edge Cases
 
-- Đường dẫn API hoặc nội bộ không tồn tại → vẫn trả lỗi như trước, không trả trang app.
+- Đường dẫn API hoặc nội bộ không tồn tại → vẫn trả lỗi như trước, không trả trang app, kể cả khi viết hoa.
 - File tĩnh không tồn tại → vẫn trả lỗi không tìm thấy.
+- Form đang sửa dở bị thu gọn hoặc đóng → không còn gì để hỏi.
+- Đổi phần sau dấu `#` trong cùng trang → không hỏi, nút quay lại vẫn đúng.
+- Bấm quay lại nhiều lần liên tiếp rồi chọn ở lại → đường dẫn vẫn khớp với trang đang hiện.
 - Mở link bằng Ctrl, Cmd hoặc nút giữa chuột → mở tab mới như link thường.
 
 ## Requirements *(mandatory)*
@@ -57,6 +60,7 @@ Người đang sửa dở được hỏi trước khi chuyển sang trang khác 
 - **FR-002**: System MUST hiện trang "không tìm thấy" có link về trang chính khi đường dẫn không tồn tại trong app.
 - **FR-003**: Chuyển trang trong app MUST không tải lại app, và nút quay lại, đi tới của trình duyệt MUST hoạt động.
 - **FR-004**: System MUST hỏi trước khi chuyển trang làm mất thay đổi chưa lưu; chọn ở lại thì giữ nguyên đường dẫn và nội dung.
+- **FR-005**: System MUST để trình duyệt hỏi trước khi tải lại, đóng tab hoặc rời app khi có thay đổi chưa lưu, và không hỏi khi không có gì để mất.
 
 ## Success Criteria *(mandatory)*
 
@@ -68,4 +72,4 @@ Người đang sửa dở được hỏi trước khi chuyển sang trang khác 
 ## Assumptions
 
 - Đăng nhập xong vẫn về trang chính, chưa quay lại đường dẫn đã mở trước đó.
-- Tải lại trang hoặc đóng tab khi đang sửa dở không được hỏi, giống hiện nay.
+- Nội dung câu hỏi khi tải lại hoặc đóng tab do trình duyệt quyết định.

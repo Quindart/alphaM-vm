@@ -120,7 +120,7 @@ test('đường dẫn của app trả index.html; API, file tĩnh và lệnh ghi
   }
   assert.deepEqual(await request('/workflows', 'HEAD'), { status: 200, type: 'text/html', body: '' });
   for (const [path, method] of [
-    ['/api/v1/khong-co', 'GET'], ['/api', 'GET'], ['/internal/x', 'GET'], ['/health/x', 'GET'], ['/assets/cu.js', 'GET'], ['/workflows', 'POST'],
+    ['/api/v1/khong-co', 'GET'], ['/api', 'GET'], ['/internal/x', 'GET'], ['/health/x', 'GET'], ['/API/v1/khong-co', 'GET'], ['/Internal/x', 'GET'], ['/assets/cu.js', 'GET'], ['/workflows', 'POST'],
   ] as const) {
     const { status, body } = await request(path, method);
     assert.equal(status, 404, `${method} ${path}`);
