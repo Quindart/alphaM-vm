@@ -472,6 +472,6 @@ test('hướng dẫn cho chủ dự án có thêm cách ra lệnh sửa và qu�
 test('nút "Tạo workflow" có biểu tượng cạnh chữ', async () => {
   isAdmin = true;
   await open();
-  const button = screen.getByRole('button', { name: 'Tạo workflow' });
+  const button = screen.getByRole('link', { name: 'Tạo workflow' });
   expect(button.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
 });

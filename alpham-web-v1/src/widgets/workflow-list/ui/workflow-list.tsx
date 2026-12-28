@@ -1,12 +1,10 @@
 import { WORKFLOW_STATUS_NAMES, type Tone, type Workflow } from '@/entities/workflow';
 import { ToggleWorkflowButton } from '@/features/edit-workflow';
-import { Icon, tip } from '@/shared/ui';
+import { Icon, Link, tip } from '@/shared/ui';
 
 interface Props {
   workflows: Workflow[];
   onOpen(id: number): void;
-  onEdit(id: number): void;
-  onCreate(): void;
   onChanged(): void;
 }
 
@@ -17,7 +15,7 @@ const STATUS_TONES: Record<NonNullable<Workflow['status']>, Tone> = {
   disabled: 'waiting',
 };
 
-export function WorkflowList({ workflows, onOpen, onEdit, onCreate, onChanged }: Props) {
+export function WorkflowList({ workflows, onOpen, onChanged }: Props) {
   return (
     <>
       <ul className="workflows">
@@ -31,18 +29,18 @@ export function WorkflowList({ workflows, onOpen, onEdit, onCreate, onChanged }:
             <span className="workflow-note">{`${workflow.feedbackCount} góp ý`}</span>
             {workflow.error && <p className="error">{workflow.error}</p>}
             <div className="workflow-actions">
-              <button type="button" className="btn" onClick={() => onEdit(workflow.id)} {...tip('Đổi tên, thay key', 'left')}>
+              <Link className="btn" href={`/workflows/${workflow.id}`} {...tip('Đổi tên, thay key', 'left')}>
                 Sửa
-              </button>
+              </Link>
               {!workflow.isDefault && <ToggleWorkflowButton workflow={workflow} side="left" onChanged={onChanged} />}
             </div>
           </li>
         ))}
       </ul>
-      <button type="button" className="btn" onClick={onCreate}>
+      <Link className="btn" href="/workflows/new">
         <Icon name="plus" />
         Tạo workflow
-      </button>
+      </Link>
     </>
   );
 }
