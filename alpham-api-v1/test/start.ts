@@ -26,7 +26,7 @@ export interface CallOptions {
   origin?: string | null;
 }
 
-export async function start(t: TestContext, options: { encryptionKey?: string | null; adminEmails?: string[] } = {}) {
+export async function start(t: TestContext, options: { encryptionKey?: string | null; adminEmails?: string[]; webRoot?: string } = {}) {
   const clock = { now: 0 };
   const redirectUrl = `${ORIGIN}/api/v1/auth/google/callback`;
   const issuerUrl = await listen(t, await createFakeGoogle({ ...CLIENT, redirectUrl }));
@@ -49,6 +49,7 @@ export async function start(t: TestContext, options: { encryptionKey?: string | 
     }),
     release: { version: 'v2', feedbackIds: [1] },
     now: () => clock.now,
+    webRoot: options.webRoot,
   });
   const server = app.listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
@@ -91,7 +92,7 @@ export async function start(t: TestContext, options: { encryptionKey?: string | 
     return cookieOf(response, 'alpham_vm_sid');
   };
 
-  return { app, slack, db, clock, call, cookieOf, beginLogin, login };
+  return { app, base, slack, db, clock, call, cookieOf, beginLogin, login };
 }
 
 export const dataOf = async (response: Response): Promise<unknown> => ((await response.json()) as { data: unknown }).data;

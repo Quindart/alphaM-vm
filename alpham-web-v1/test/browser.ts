@@ -7,6 +7,8 @@ HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
   this.open = false;
 };
 
+window.scrollTo = () => {};
+
 let reduced = true;
 const listeners = new Set<() => void>();
 

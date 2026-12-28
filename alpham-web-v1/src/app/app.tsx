@@ -2,13 +2,17 @@ import { useCallback, useEffect, useState } from 'react';
 import { getCurrentUser, type User } from '@/entities/session';
 import { HomePage } from '@/pages/home';
 import { LoginPage } from '@/pages/login';
+import { NotFoundPage } from '@/pages/not-found';
 import { messageOf, setUnauthenticatedHandler } from '@/shared/api';
+import { usePath } from '@/shared/lib';
 
 type State = { status: 'loading' } | { status: 'failed'; message: string } | { status: 'ready'; user: User | null };
 
 export function App() {
   const [state, setState] = useState<State>({ status: 'loading' });
   const [loginError] = useState(() => new URLSearchParams(location.search).get('login_error'));
+
+  const path = usePath();
 
   const load = useCallback(async () => {
     setState({ status: 'loading' });
@@ -21,7 +25,7 @@ export function App() {
   const showLogin = useCallback(() => setState({ status: 'ready', user: null }), []);
 
   useEffect(() => {
-    if (location.search) history.replaceState(null, '', location.pathname);
+    if (location.search) history.replaceState(history.state, '', location.pathname);
     setUnauthenticatedHandler(showLogin);
     void load();
     return () => setUnauthenticatedHandler(() => {});
@@ -38,5 +42,6 @@ export function App() {
       </section>
     );
   }
-  return state.user ? <HomePage user={state.user} onSignedOut={showLogin} /> : <LoginPage errorCode={loginError} />;
+  if (!state.user) return <LoginPage errorCode={loginError} />;
+  return path === '/' ? <HomePage user={state.user} onSignedOut={showLogin} /> : <NotFoundPage />;
 }

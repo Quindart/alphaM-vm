@@ -105,6 +105,29 @@ test('server và api.spec.yaml có cùng danh sách endpoint', async (t) => {
   assert.deepEqual(routes.sort(), specRoutes());
 });
 
+test('đường dẫn của app trả index.html; API, file tĩnh và lệnh ghi không khớp thì 404', async (t) => {
+  const webRoot = mkdtempSync(join(tmpdir(), 'web-'));
+  t.after(() => rmSync(webRoot, { recursive: true }));
+  writeFileSync(join(webRoot, 'index.html'), '<!doctype html><title>app</title>');
+  const { base } = await start(t, { webRoot });
+  const request = async (path: string, method = 'GET') => {
+    const response = await fetch(base + path, { method, headers: { connection: 'close' } });
+    const type = response.headers.get('content-type')?.split(';')[0];
+    return { status: response.status, type, body: await response.text() };
+  };
+  for (const path of ['/workflows', '/workflows/2']) {
+    assert.deepEqual(await request(path), { status: 200, type: 'text/html', body: '<!doctype html><title>app</title>' }, path);
+  }
+  assert.deepEqual(await request('/workflows', 'HEAD'), { status: 200, type: 'text/html', body: '' });
+  for (const [path, method] of [
+    ['/api/v1/khong-co', 'GET'], ['/api', 'GET'], ['/internal/x', 'GET'], ['/health/x', 'GET'], ['/assets/cu.js', 'GET'], ['/workflows', 'POST'],
+  ] as const) {
+    const { status, body } = await request(path, method);
+    assert.equal(status, 404, `${method} ${path}`);
+    assert.doesNotMatch(body, /<title>app/, `${method} ${path}`);
+  }
+});
+
 test('body quá lớn bị từ chối', async (t) => {
   const { call, login } = await start(t);
   const body = { message: 'x'.repeat(20_000) };

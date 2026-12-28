@@ -6,7 +6,7 @@ import { ToggleWorkflowButton, WorkflowForm } from '@/features/edit-workflow';
 import { FeedbackForm } from '@/features/send-feedback';
 import { AccountMenu } from '@/features/sign-out';
 import { messageOf } from '@/shared/api';
-import { isMotionOff, usePolling } from '@/shared/lib';
+import { isMotionOff, useLeaveGuard, usePolling } from '@/shared/lib';
 import { Dialog, Icon, IconButton, tip } from '@/shared/ui';
 import { FeedbackList } from '@/widgets/feedback-list';
 import { FeedbackRun } from '@/widgets/feedback-run';
@@ -24,21 +24,6 @@ interface Props {
 }
 
 type OpenDialog = { name: 'settings'; id: number; fromList: boolean } | { name: 'feedback' | 'create' | 'guide' | 'manage' | 'users' } | null;
-
-const LEAVE_QUESTION = 'Bạn có thay đổi chưa lưu. Bỏ thay đổi?';
-
-function useLeaveGuard() {
-  const dirty = useRef(false);
-  const setDirty = useCallback((value: boolean) => {
-    dirty.current = value;
-  }, []);
-  const leave = (action: () => void) => {
-    if (dirty.current && !window.confirm(LEAVE_QUESTION)) return;
-    dirty.current = false;
-    action();
-  };
-  return { setDirty, leave };
-}
 
 export function HomePage({ user, onSignedOut }: Props) {
   const [version, setVersion] = useState(0);
