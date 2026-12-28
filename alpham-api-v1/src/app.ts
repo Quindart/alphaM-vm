@@ -21,13 +21,17 @@ export interface AppOptions {
   workflows: WorkflowConfigService;
   release: Release;
   now?: () => number;
+  webRoot?: string;
 }
+
+const SERVER_PATHS = ['api', 'internal', 'health'];
 
 export function createApp({ db, google, adminEmails, workflows, release, now = Date.now, ...options }: AppOptions): Express {
   const { publicBaseUrl, hermesToken, deployerToken } = options;
+  const webRoot = options.webRoot ?? fileURLToPath(new URL('../../alpham-web-v1/dist', import.meta.url));
   const app = express();
   app.disable('x-powered-by');
-  app.use(express.static(fileURLToPath(new URL('../../alpham-web-v1/dist', import.meta.url))));
+  app.use(express.static(webRoot));
   app.use(express.json({ limit: '16kb' }));
   const isAdmin = (email: string) => adminEmails.includes(email);
   app.use(
@@ -43,6 +47,11 @@ export function createApp({ db, google, adminEmails, workflows, release, now = D
       deployerToken,
     }),
   );
+  app.use((req, res, next) => {
+    const isPage = ['GET', 'HEAD'].includes(req.method) && !SERVER_PATHS.includes(req.path.split('/')[1]!.toLowerCase()) && !req.path.includes('.');
+    if (!isPage) return next();
+    res.sendFile('index.html', { root: webRoot }, (error) => error && !res.headersSent && next());
+  });
   app.use(errorHandler);
   return app;
 }
