@@ -36,6 +36,7 @@ test('nâng cấp database cũ: xoá bảng todos, giữ nguyên tài khoản v�
   old.exec(`CREATE TABLE todos (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL, title TEXT NOT NULL,
       CONSTRAINT todos_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id));
     CREATE INDEX todos_user_id_idx ON todos (user_id);
+    ALTER TABLE users DROP COLUMN blocked_at;
     INSERT INTO todos (user_id, title) VALUES (1, 'Mua sữa');
     PRAGMA user_version = 3;`);
   old.close();

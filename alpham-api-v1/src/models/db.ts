@@ -95,6 +95,7 @@ const MIGRATIONS = [
    ALTER TABLE feedback ADD COLUMN workflow_id INTEGER CONSTRAINT feedback_workflow_id_fkey REFERENCES workflows(id);
    CREATE INDEX feedback_workflow_id_idx ON feedback (workflow_id);`,
   'DROP TABLE todos;',
+  'ALTER TABLE users ADD COLUMN blocked_at INTEGER;',
 ];
 
 export function openDb(path: string): Db {

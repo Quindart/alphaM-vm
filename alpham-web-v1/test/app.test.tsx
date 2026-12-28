@@ -408,6 +408,7 @@ test.each([
   ['invalid_state', 'Lượt đăng nhập đã hết hạn, hãy thử lại.'],
   ['email_not_verified', 'Email Google của bạn chưa được xác minh.'],
   ['failed', 'Đăng nhập thất bại, hãy thử lại.'],
+  ['blocked', 'Tài khoản này đã bị khoá. Hãy liên hệ chủ dự án nếu cần dùng lại.'],
   ['<script>', 'Đăng nhập thất bại, hãy thử lại.'],
 ])('báo lỗi đăng nhập %s rồi xoá khỏi địa chỉ', async (code, message) => {
   signedIn = false;

@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { createAuthController } from '../controllers/auth.controller.ts';
 import { createFeedbackController } from '../controllers/feedback.controller.ts';
 import { createInternalController } from '../controllers/internal.controller.ts';
+import { createUserController } from '../controllers/user.controller.ts';
 import { createWorkflowController } from '../controllers/workflow.controller.ts';
 import { feedbackLimit } from '../middlewares/feedback-limit.ts';
 import { requireAdmin } from '../middlewares/require-admin.ts';
@@ -10,6 +11,7 @@ import { requireSession } from '../middlewares/require-session.ts';
 import { requireToken } from '../middlewares/require-token.ts';
 import type { AuthService } from '../services/auth.service.ts';
 import type { FeedbackService } from '../services/feedback.service.ts';
+import type { UserService } from '../services/user.service.ts';
 import type { WorkflowConfigService } from '../services/workflow-config.service.ts';
 import type { WorkflowService } from '../services/workflow.service.ts';
 
@@ -18,6 +20,7 @@ export interface RouteOptions {
   configs: WorkflowConfigService;
   workflow: WorkflowService;
   feedback: FeedbackService;
+  users: UserService;
   isAdmin: (email: string) => boolean;
   publicBaseUrl: string;
   hermesToken: string;
@@ -29,6 +32,7 @@ export function createRoutes({ configs, isAdmin, publicBaseUrl, hermesToken, dep
   const workflow = createWorkflowController(services.workflow, configs, isAdmin);
   const feedback = createFeedbackController(services.feedback);
   const internal = createInternalController(services.feedback);
+  const users = createUserController(services.users);
   const admin = requireAdmin(isAdmin);
   const signedIn = [requireSession(services.auth), requireOrigin(publicBaseUrl)];
 
@@ -49,6 +53,9 @@ export function createRoutes({ configs, isAdmin, publicBaseUrl, hermesToken, dep
   router.get('/api/v1/workflows/:id/phases/:phase/settings', signedIn, admin, workflow.settings);
 
   router.post('/api/v1/feedback', signedIn, feedbackLimit(), feedback.send);
+
+  router.get('/api/v1/users', signedIn, admin, users.list);
+  router.patch('/api/v1/users/:id', signedIn, admin, users.update);
 
   router.get('/internal/feedback/:id', requireToken(hermesToken), internal.feedback);
   router.post('/internal/feedback/:id/fixes', requireToken(hermesToken), internal.fix);

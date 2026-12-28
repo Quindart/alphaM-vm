@@ -8,6 +8,7 @@ tags:
   - name: auth
   - name: workflow
   - name: feedback
+  - name: user
   - name: internal
     description: Chỉ gọi được từ trong máy ảo. nginx chặn /internal ở link công khai.
   - name: system
@@ -225,6 +226,49 @@ paths:
         "404": { $ref: "#/components/responses/NotFound" }
         "500": { $ref: "#/components/responses/ServerError" }
 
+  /api/v1/users:
+    get:
+      operationId: listUsers
+      tags: [user]
+      summary: Admin xem mọi tài khoản, người đăng nhập gần nhất đứng đầu. Người khác nhận 404.
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200":
+          description: Danh sách tài khoản
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserListEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /api/v1/users/{id}:
+    parameters:
+      - $ref: "#/components/parameters/Id"
+    patch:
+      operationId: updateUser
+      tags: [user]
+      summary: Khoá hoặc mở khoá một tài khoản. Khoá thì huỷ mọi session của tài khoản đó.
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/UserUpdate" }
+      responses:
+        "200":
+          description: Tài khoản sau khi sửa
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserAccountEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/BadOrigin" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "413": { $ref: "#/components/responses/TooLarge" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
   /internal/feedback/{id}:
     parameters:
       - $ref: "#/components/parameters/Id"
@@ -355,6 +399,11 @@ components:
       content:
         application/json:
           schema: { $ref: "#/components/schemas/ErrorEnvelope" }
+    Conflict:
+      description: Trái với trạng thái hiện tại
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/ErrorEnvelope" }
     TooLarge:
       description: Body lớn hơn 16 KB
       content:
@@ -402,7 +451,7 @@ components:
         error: { type: string }
     LoginError:
       type: string
-      enum: [cancelled, invalid_state, email_not_verified, failed]
+      enum: [cancelled, invalid_state, email_not_verified, failed, blocked]
     Health:
       type: object
       additionalProperties: false
@@ -426,6 +475,39 @@ components:
       properties:
         success: { type: boolean, const: true }
         data: { $ref: "#/components/schemas/User" }
+    UserAccount:
+      type: object
+      additionalProperties: false
+      required: [id, name, email, isAdmin, blocked, lastLoginAt, feedbackCount]
+      properties:
+        id: { type: integer, minimum: 1 }
+        name: { type: string }
+        email: { type: string }
+        isAdmin: { type: boolean }
+        blocked: { type: boolean }
+        lastLoginAt: { type: string, format: date-time }
+        feedbackCount: { type: integer, minimum: 0 }
+    UserAccountEnvelope:
+      type: object
+      additionalProperties: false
+      required: [success, data]
+      properties:
+        success: { type: boolean, const: true }
+        data: { $ref: "#/components/schemas/UserAccount" }
+    UserListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [success, data]
+      properties:
+        success: { type: boolean, const: true }
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/UserAccount" }
+    UserUpdate:
+      type: object
+      required: [blocked]
+      properties:
+        blocked: { type: boolean }
     FeedbackId:
       type: string
       pattern: "^FB-[1-9][0-9]*$"

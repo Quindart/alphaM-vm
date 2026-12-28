@@ -1,11 +1,10 @@
-import type { Request, Response } from 'express';
+import type { Request } from 'express';
 import type { Reply, SessionLocals } from '../api.ts';
 import type { WorkflowConfigService } from '../services/workflow-config.service.ts';
 import { parsePhase, parseSnapshot, type WorkflowService } from '../services/workflow.service.ts';
 import { ok } from '../views/envelope.ts';
 import { parseId } from './input.ts';
-
-const noStore = <T extends Response>(res: T): T => res.set('Cache-Control', 'no-store');
+import { noStore } from './no-store.ts';
 
 export function createWorkflowController(workflow: WorkflowService, configs: WorkflowConfigService, isAdmin: (email: string) => boolean) {
   const viewer = ({ user }: SessionLocals) => ({ id: user.id, isAdmin: isAdmin(user.email) });

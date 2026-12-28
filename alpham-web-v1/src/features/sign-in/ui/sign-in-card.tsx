@@ -5,6 +5,7 @@ const MESSAGES: Record<Schemas['LoginError'], string> = {
   invalid_state: 'Lượt đăng nhập đã hết hạn, hãy thử lại.',
   email_not_verified: 'Email Google của bạn chưa được xác minh.',
   failed: 'Đăng nhập thất bại, hãy thử lại.',
+  blocked: 'Tài khoản này đã bị khoá. Hãy liên hệ chủ dự án nếu cần dùng lại.',
 };
 
 const messageFor = (code: string): string => (Object.hasOwn(MESSAGES, code) ? MESSAGES[code as Schemas['LoginError']] : MESSAGES.failed);
