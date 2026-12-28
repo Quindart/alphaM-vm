@@ -9,7 +9,7 @@ Dự án chạy song song với `vm-slack`, giữ luồng góp ý của nó. Kh�
 ## Đối tượng người dùng
 
 - Người dùng app: đăng nhập bằng Google, gửi góp ý, theo dõi góp ý của mình.
-- Chủ dự án (admin, khai báo ở `ADMIN_EMAILS`): xem mọi góp ý, config và key từng phase; ra lệnh cho Hermes trong Slack, duyệt và merge PR, vận hành máy ảo bằng `vm.sh`.
+- Chủ dự án (admin, khai báo ở `ADMIN_EMAILS`): xem mọi góp ý, config và key từng phase; xem danh sách người dùng, khoá và mở khoá tài khoản; ra lệnh cho Hermes trong Slack, duyệt và merge PR, vận hành máy ảo bằng `vm.sh`.
 
 ## Nguyên tắc
 
