@@ -11,6 +11,7 @@ a { color: var(--accent); }
 .icon { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); white-space: nowrap; text-decoration: none; }
 .btn:hover { background: var(--raised); }
+a.btn:not(.primary) { color: var(--text); }
 .primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 .primary:hover { background: var(--accent); filter: brightness(1.08); }
 .wide { width: 100%; margin-top: 16px; }
@@ -32,6 +33,7 @@ h1 { margin-right: 16px; font-size: 16px; white-space: nowrap; }
 .dot[data-status=failed] { background: var(--failed); }
 .dot[data-status=disabled] { background: var(--line); }
 .account { position: relative; }
+header > .account { margin-left: auto; }
 .account-menu { position: absolute; z-index: 8; top: calc(100% + 8px); right: 0; width: 260px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 8px 24px var(--shadow); }
 .account-menu p { margin-bottom: 12px; overflow-wrap: anywhere; }
 .account-menu .btn { width: 100%; margin-top: 8px; }
@@ -135,6 +137,15 @@ dialog > .error { margin-top: 12px; }
 .workflow-name { min-width: 0; padding: 0; border: 0; background: none; font-weight: 600; text-align: left; }
 .workflow-note { font-size: 13px; color: var(--muted); }
 .workflow-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-left: auto; text-align: right; }
+.layout { display: flex; align-items: flex-start; }
+.layout-page { flex: 1; min-width: 0; }
+.sidebar { position: sticky; top: 0; display: flex; flex: 0 0 88px; flex-direction: column; gap: 4px; height: 100dvh; padding: 8px; border-right: 1px solid var(--line); background: var(--surface); }
+.sidebar a { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 0; border-radius: 8px; color: var(--muted); font-size: 12px; text-decoration: none; }
+.sidebar a:hover { background: var(--raised); color: var(--text); }
+.sidebar a[aria-current] { background: var(--tint); color: var(--accent); font-weight: 600; }
+.page { max-width: 720px; margin: 0 auto; padding: 28px 20px 48px; }
+.page.narrow { max-width: 560px; }
+.page h2 { margin-top: 12px; }
 .list { max-width: 1110px; margin: 0 auto; padding: 28px 20px 48px; }
 .list-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 8px; }
 .list-title span { font-size: 13px; color: var(--muted); }
@@ -174,6 +185,9 @@ dialog > .error { margin-top: 12px; }
   h1 { flex: 1; }
   .tabs { order: 9; flex: 1 0 100%; min-height: 44px; }
   header { position: static; }
+  .layout { display: block; }
+  .sidebar { position: static; flex-direction: row; height: auto; padding: 4px 8px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .sidebar a { flex-direction: row; gap: 8px; padding: 6px 12px; }
   .run-slot { scroll-margin-top: 0; }
   .canvas { height: auto; }
   .tools, .cut, .port, .wires { display: none; }
@@ -182,7 +196,7 @@ dialog > .error { margin-top: 12px; }
   .node-main { cursor: pointer; touch-action: auto; }
   .node-summary { min-height: 0; }
   .details-slot { position: fixed; inset: 0; z-index: 20; height: auto; border-left: 0; }
-  .list { padding-inline: 16px; }
+  .list, .page { padding-inline: 16px; }
   .run { flex-wrap: wrap; padding-inline: 16px; }
   .run-text { flex-basis: 100%; }
   .row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; }

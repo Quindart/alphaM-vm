@@ -7,8 +7,8 @@ Tham khảo: <https://feature-sliced.design>.
 | Layer | Thư mục | Chứa gì | Có sẵn |
 |---|---|---|---|
 | app | `src/app/` | Khởi động, chọn màn hình theo session, style toàn cục | `app.tsx`, `main.tsx` |
-| pages | `src/pages/` | Một màn hình đầy đủ | `home`, `login`, `not-found` |
-| widgets | `src/widgets/` | Khối UI lớn, có thể tự lấy dữ liệu | `workflow-canvas`, `workflow-guide`, `workflow-list`, `workflow-tabs`, `phase-details`, `feedback-list`, `feedback-run`, `page-header`, `user-list` |
+| pages | `src/pages/` | Một màn hình đầy đủ | `home`, `login`, `not-found`, `workflows` (danh sách, tạo, sửa) |
+| widgets | `src/widgets/` | Khối UI lớn, có thể tự lấy dữ liệu | `workflow-canvas`, `workflow-guide`, `workflow-list`, `workflow-tabs`, `phase-details`, `feedback-list`, `feedback-run`, `page-header`, `user-list`, `app-sidebar` |
 | features | `src/features/` | Một hành động của người dùng (động từ) | `send-feedback`, `act-on-feedback`, `edit-workflow`, `sign-in`, `sign-out`, `block-user` |
 | entities | `src/entities/` | Đối tượng nghiệp vụ (danh từ): kiểu, hàm gọi API | `workflow`, `feedback`, `session`, `user` |
 | shared | `src/shared/` | Hạ tầng không biết nghiệp vụ | `api`, `lib`, `ui` |
@@ -45,7 +45,8 @@ Slice đặt tên kebab-case. Chỉ tạo segment khi cần:
 
 | Bạn đang viết | Đặt ở |
 |---|---|
-| Màn hình mới | `pages/<tên>/`, chọn màn hình theo đường dẫn trong `app/app.tsx`; đường dẫn lạ về `pages/not-found` |
+| Màn hình mới | `pages/<tên>/`; thêm đường dẫn vào `Route` và `parseRoute` ở `app/route.ts`, chọn trang trong `app/app.tsx`, thêm test ở `test/route.test.ts`; đường dẫn lạ về `pages/not-found` |
+| Mục trên thanh bên (chỉ admin) | `widgets/app-sidebar` |
 | Link và chuyển trang trong app | `Link` ở `shared/ui`; `navigate`, `usePath` ở `shared/lib` |
 | Chặn rời trang khi form sửa dở | `useLeaveGuard`, `confirmLeave` ở `shared/lib` |
 | Hàm gọi API của một đối tượng | `entities/<đối-tượng>/api/` |
