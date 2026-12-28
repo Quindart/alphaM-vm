@@ -85,7 +85,8 @@ export function createWorkflowConfigService({ db, encryptionKey, slackDefaults, 
     createHash('sha256').update(JSON.stringify([record.enabled, CONFIG_FIELDS.map((field) => config[field])])).digest('hex').slice(0, 16);
 
   function view(record: WorkflowRecord): Schemas['Workflow'] {
-    const base = { id: record.id, name: record.name, isDefault: isDefault(record), enabled: record.enabled };
+    const { id, name, enabled, feedbackCount } = record;
+    const base = { id, name, isDefault: isDefault(record), enabled, feedbackCount };
     const config = readEffective(record);
     if (!config) {
       if (!box) return { ...base, status: 'pending', error: MISSING_KEY };
@@ -141,7 +142,7 @@ export function createWorkflowConfigService({ db, encryptionKey, slackDefaults, 
     list: ({ id: userId, isAdmin }) =>
       findWorkflows(db)
         .filter((record) => isAdmin || record.enabled || hasFeedback(db, record.id, userId))
-        .map((record) => (isAdmin ? view(record) : { ...view(record), status: null, error: null })),
+        .map((record) => (isAdmin ? view(record) : { ...view(record), status: null, error: null, feedbackCount: null })),
 
     detail,
 

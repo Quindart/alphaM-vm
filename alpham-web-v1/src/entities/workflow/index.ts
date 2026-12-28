@@ -12,6 +12,7 @@ export {
   type PhaseActivity,
   type PhaseInfo,
   type RunStep,
+  type Tone,
 } from './model/labels.ts';
 export type {
   FeedbackProgress,

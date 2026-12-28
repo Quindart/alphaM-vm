@@ -129,6 +129,12 @@ dialog > .error { margin-top: 12px; }
 .users li > .error { flex-basis: 100%; font-size: 14px; }
 .panel-title { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .danger { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
+.workflows { margin: 8px 0 16px; padding: 0; list-style: none; }
+.workflows li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 12px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.workflows .error { flex-basis: 100%; font-size: 14px; }
+.workflow-name { min-width: 0; padding: 0; border: 0; background: none; font-weight: 600; text-align: left; }
+.workflow-note { font-size: 13px; color: var(--muted); }
+.workflow-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-left: auto; text-align: right; }
 .list { max-width: 1110px; margin: 0 auto; padding: 28px 20px 48px; }
 .list-title { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 8px; }
 .list-title span { font-size: 13px; color: var(--muted); }
@@ -191,7 +197,8 @@ dialog > .error { margin-top: 12px; }
   header { gap: 0 4px; }
   h1 { margin-right: 0; }
   header > .primary { padding-inline: 8px; }
-  header .btn:not(.primary) { order: 10; margin: 8px 0; }
+  header .btn:not(.primary) { order: 10; margin: 8px 0; padding-inline: 10px; }
+  header > .icon-btn:has(+ .icon-btn) { order: 10; margin: 8px 0; }
   .account-menu .btn { order: 0; margin: 8px 0 0; }
 }
 @media (prefers-reduced-motion: reduce) {

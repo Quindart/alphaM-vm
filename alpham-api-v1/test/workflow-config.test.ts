@@ -43,7 +43,7 @@ async function setup(t: TestContext, options: { encryptionKey?: string | null; s
 test('nhập key hiện có vào workflow mặc định đúng một lần', async (t) => {
   const { detail, snapshot, patch, configs } = await setup(t);
   const { workflow, config } = await detail(1);
-  assert.deepEqual(workflow, { id: 1, name: 'Góp ý chung', isDefault: true, enabled: true, status: 'pending', error: null });
+  assert.deepEqual(workflow, { id: 1, name: 'Góp ý chung', isDefault: true, enabled: true, status: 'pending', error: null, feedbackCount: 0 });
   assert.deepEqual(config, {
     channelId: 'C0MAIN', hermesBotToken: 'xoxb-hermes', hermesAppToken: 'xapp-hermes', feedbackBotToken: 'xoxb-gopy',
     allowedUsers: 'U1', provider: 'anthropic', model: 'claude-x', apiKey: 'sk-goc',
@@ -170,6 +170,22 @@ test('góp ý vào đúng workflow, roadmap riêng từng workflow', async (t) =
     ((await dataOf(await call('GET', `/api/v1/workflows/${id}/roadmap`, { cookie: binh }))) as Schemas['Roadmap']).feedback.map((item) => item.id);
   assert.deepEqual([await ids(1), await ids(2)], [['FB-2', 'FB-1'], ['FB-3']]);
   assert.equal((await configs()).length, 2);
+});
+
+test('admin thấy số góp ý của từng workflow, góp ý cũ không gắn workflow tính cho mặc định', async (t) => {
+  const { create, list, detail, call, an, binh, db } = await setup(t);
+  await create(idea);
+  assert.deepEqual((await list()).map(({ feedbackCount }) => feedbackCount), [0, 0]);
+  const send = (cookie: string, workflowId: number) => call('POST', '/api/v1/feedback', { cookie, body: { message: 'x', workflowId } });
+  await send(an, 1);
+  await send(binh, 1);
+  await send(binh, 1);
+  await send(an, 2);
+  await send(binh, 2);
+  db.prepare('UPDATE feedback SET workflow_id = NULL WHERE id = 1').run();
+  assert.deepEqual((await list()).map(({ feedbackCount }) => feedbackCount), [3, 2]);
+  assert.equal((await detail(2)).workflow.feedbackCount, 2);
+  assert.deepEqual((await list(binh)).map(({ feedbackCount }) => feedbackCount), [null, null]);
 });
 
 test('người thường không thấy workflow đang tắt mà họ chưa từng góp ý', async (t) => {
