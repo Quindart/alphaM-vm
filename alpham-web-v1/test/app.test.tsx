@@ -32,6 +32,7 @@ beforeEach(() => {
   signedIn = true;
   isAdmin = false;
   localStorage.clear();
+  localStorage.setItem('alpham:welcomed:1', '1');
   history.replaceState(null, '', '/');
   workflow = {
     updatedAt: AT,
@@ -474,4 +475,28 @@ test('nút "Tạo workflow" có biểu tượng cạnh chữ', async () => {
   await open();
   const button = screen.getByRole('link', { name: 'Tạo workflow' });
   expect(button.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+});
+
+test('lần đầu vào app thì hiện lời chào, đóng rồi thì lần sau không hiện lại', async () => {
+  localStorage.clear();
+  const user = await open();
+  const welcome = within(screen.getByRole('dialog', { name: 'Xin chào An' }));
+  await user.click(welcome.getByRole('button', { name: 'Bắt đầu' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  cleanup();
+  await open();
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+test('trình duyệt không cho đọc và lưu thì lời chào vẫn đóng được', async () => {
+  const fail = () => {
+    throw new Error('bị chặn');
+  };
+  const read = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(fail);
+  const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(fail);
+  const user = await open();
+  await user.click(screen.getByRole('button', { name: 'Bắt đầu' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  read.mockRestore();
+  write.mockRestore();
 });
