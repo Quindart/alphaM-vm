@@ -55,6 +55,7 @@ export function FeedbackRow({ item, isAdmin, selected, isNew = false, onSelect }
         <time dateTime={item.createdAt} title={formatTime(item.createdAt)}>
           {formatAgo(item.createdAt)}
         </time>
+        {item.closure && <p className="row-reason">Lý do đóng: {item.closure.reason}</p>}
       </div>
     </motion.article>
   );

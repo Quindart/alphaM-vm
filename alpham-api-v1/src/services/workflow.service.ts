@@ -2,9 +2,8 @@ import type { Schemas } from '../api.ts';
 import { invalidRequest, notFound } from '../errors.ts';
 import type { Db } from '../models/db.ts';
 import { findProgress } from '../models/progress.model.ts';
-import { formatId } from './feedback-text.ts';
 import type { WorkflowConfigService } from './workflow-config.service.ts';
-import { applyPull, currentPhase, PHASE_KEYS, phasesOf, type PhaseKey } from './progress.service.ts';
+import { applyPull, PHASE_KEYS, toProgress, type PhaseKey } from './progress.service.ts';
 
 type Snapshot = Schemas['WorkflowSnapshot'];
 type Pull = Schemas['PullSnapshot'];
@@ -67,22 +66,14 @@ export function createWorkflowService(db: Db, configs: WorkflowConfigService, no
 
   return {
     roadmap(workflowId, userId) {
-      const feedback = findProgress(db, workflowId, userId).map((state) => {
-        const phases = phasesOf(state);
-        return {
-          id: formatId(state.id),
-          message: state.message,
-          createdAt: new Date(state.createdAt).toISOString(),
-          prUrl: state.prUrl,
-          currentPhase: currentPhase(phases),
-          phases,
-        };
-      });
-      const countAt = (key: PhaseKey | null) => feedback.filter((item) => item.currentPhase === key).length;
+      const feedback = findProgress(db, workflowId, userId).map(toProgress);
+      const open = feedback.filter(({ closure }) => !closure);
+      const countAt = (key: PhaseKey | null) => open.filter((item) => item.currentPhase === key).length;
       return {
         updatedAt,
         phases: PHASE_KEYS.map((key) => ({ key, count: countAt(key) })),
         completed: countAt(null),
+        closed: feedback.length - open.length,
         feedback: feedback.slice(0, FEEDBACK_LIMIT),
       };
     },

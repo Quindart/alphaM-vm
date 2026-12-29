@@ -26,6 +26,7 @@ test('roadmap trống vẫn có đủ 7 phase', async (t) => {
     updatedAt: null,
     phases: ['received', 'notified', 'fix', 'checks', 'review', 'deploy', 'result'].map((key) => ({ key, count: 0 })),
     completed: 0,
+    closed: 0,
     feedback: [],
   });
 });

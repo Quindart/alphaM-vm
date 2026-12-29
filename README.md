@@ -19,6 +19,7 @@
 - **Automatic deploys with rollback.** If a new version is unhealthy, the previous one is restored and Slack is notified.
 - **Multiple workflows.** Each has its own Slack channel, Hermes bot, model, and API keys, all managed from the web.
 - **Encrypted keys.** Workflow keys are encrypted at rest, the encryption key lives outside the database, and only admins can view them.
+- **Feedback management.** Admins search and filter every feedback item, and close or reopen one with a reason the sender can read.
 - **User management.** Admins see who has signed in and can block or unblock an account.
 - **Customizable diagram.** Drag and reconnect steps to suit how you think. The real pipeline stays the same.
 

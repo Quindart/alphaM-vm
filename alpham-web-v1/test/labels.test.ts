@@ -5,6 +5,7 @@ const KEYS: PhaseKey[] = ['received', 'notified', 'fix', 'checks', 'review', 'de
 const item = (currentPhase: PhaseKey | null, status: PhaseProgress['status'] = 'done'): FeedbackProgress => ({
   id: 'FB-1', message: 'x', createdAt: '2026-12-27T00:00:00Z', prUrl: 'https://github.com/o/r/pull/7', currentPhase,
   phases: KEYS.map((key) => ({ key, status: key === currentPhase ? status : 'waiting', at: null })),
+  closure: null,
 });
 
 test.each([
@@ -65,4 +66,25 @@ test('các bước của riêng một góp ý, chưa chạy tới đâu thì ghi
   ]);
   expect(runSteps(failed, 1).map(({ tone }) => tone)).toEqual(['done', 'done', 'waiting', 'waiting', 'waiting', 'waiting', 'waiting']);
   expect(runSteps(failed, 6)[0]!.at).toBe('2026-12-27T00:00:00Z');
+});
+
+const closed = (phase: PhaseKey, status: PhaseProgress['status']): FeedbackProgress => ({
+  ...item(phase, status), closure: { at: '2026-12-28T00:00:00Z', reason: 'Trùng' },
+});
+
+test('góp ý đã đóng hiện Đã đóng kèm lý do, không có hành động', () => {
+  expect(feedbackStatus(closed('fix', 'waiting'))).toEqual({ text: 'Đã đóng', tone: 'stopped' });
+  expect(feedbackStatus(closed('review', 'stopped'))).toEqual({ text: 'Đã đóng', tone: 'stopped' });
+  expect(feedbackGuide(closed('fix', 'waiting'), true)).toEqual({ text: 'Góp ý đã đóng: Trùng' });
+  expect(feedbackGuide(closed('review', 'stopped'), true)).toEqual({ text: 'Góp ý đã đóng: Trùng' });
+});
+
+test('góp ý đã đóng không được báo là xong bước đang dừng', () => {
+  const steps = runSteps(closed('fix', 'waiting'), 6).map(({ text, tone }) => `${text}:${tone}`);
+  expect(steps.slice(2)).toEqual(['Đã đóng:stopped', 'Chưa tới:waiting', 'Chưa tới:waiting', 'Chưa tới:waiting', 'Chưa tới:waiting']);
+});
+
+test('tình trạng của một bước bỏ qua góp ý đã đóng', () => {
+  const all = [item('fix', 'waiting'), closed('fix', 'running')];
+  expect(phaseActivity('fix', 1, all)).toEqual({ text: '1 chờ lệnh', failed: false, running: false, needs: true });
 });

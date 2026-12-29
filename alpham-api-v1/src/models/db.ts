@@ -96,6 +96,8 @@ const MIGRATIONS = [
    CREATE INDEX feedback_workflow_id_idx ON feedback (workflow_id);`,
   'DROP TABLE todos;',
   'ALTER TABLE users ADD COLUMN blocked_at INTEGER;',
+  `ALTER TABLE feedback ADD COLUMN closed_at INTEGER;
+   ALTER TABLE feedback ADD COLUMN close_reason TEXT;`,
 ];
 
 export function openDb(path: string): Db {

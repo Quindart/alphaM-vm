@@ -86,6 +86,20 @@ paths:
         "500": { $ref: "#/components/responses/ServerError" }
 
   /api/v1/feedback:
+    get:
+      operationId: listFeedback
+      tags: [feedback]
+      summary: Admin xem mọi góp ý của mọi workflow, mới nhất đứng đầu. Người khác nhận 404.
+      security: [{ sessionCookie: [] }]
+      responses:
+        "200":
+          description: Danh sách góp ý
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ManagedFeedbackListEnvelope" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "500": { $ref: "#/components/responses/ServerError" }
     post:
       operationId: sendFeedback
       tags: [feedback]
@@ -107,6 +121,36 @@ paths:
         "403": { $ref: "#/components/responses/BadOrigin" }
         "413": { $ref: "#/components/responses/TooLarge" }
         "429": { $ref: "#/components/responses/RateLimited" }
+        "500": { $ref: "#/components/responses/ServerError" }
+
+  /api/v1/feedback/{feedbackId}:
+    parameters:
+      - name: feedbackId
+        in: path
+        required: true
+        schema: { $ref: "#/components/schemas/FeedbackId" }
+    patch:
+      operationId: updateFeedback
+      tags: [feedback]
+      summary: Đóng kèm lý do hoặc mở lại một góp ý. Lặp lại thì không đổi gì.
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FeedbackUpdate" }
+      responses:
+        "200":
+          description: Góp ý sau khi sửa
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ManagedFeedbackEnvelope" }
+        "400": { $ref: "#/components/responses/BadRequest" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "403": { $ref: "#/components/responses/BadOrigin" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/Conflict" }
+        "413": { $ref: "#/components/responses/TooLarge" }
         "500": { $ref: "#/components/responses/ServerError" }
 
   /api/v1/workflows:
@@ -299,6 +343,7 @@ paths:
         "204": { description: Đã ghi nhận }
         "401": { $ref: "#/components/responses/InternalError" }
         "404": { $ref: "#/components/responses/InternalError" }
+        "409": { $ref: "#/components/responses/InternalError" }
         "500": { $ref: "#/components/responses/InternalError" }
 
   /internal/workflow-configs:
@@ -559,7 +604,7 @@ components:
     FeedbackProgress:
       type: object
       additionalProperties: false
-      required: [id, message, createdAt, prUrl, currentPhase, phases]
+      required: [id, message, createdAt, prUrl, currentPhase, phases, closure]
       properties:
         id: { $ref: "#/components/schemas/FeedbackId" }
         message: { type: string }
@@ -573,10 +618,68 @@ components:
         phases:
           type: array
           items: { $ref: "#/components/schemas/PhaseProgress" }
+        closure:
+          description: null khi góp ý đang mở
+          oneOf:
+            - $ref: "#/components/schemas/FeedbackClosure"
+            - type: "null"
+    FeedbackClosure:
+      type: object
+      additionalProperties: false
+      required: [at, reason]
+      properties:
+        at: { type: string, format: date-time }
+        reason: { type: string }
+    ManagedFeedback:
+      type: object
+      additionalProperties: false
+      required: [progress, page, appVersion, workflow, sender, closable]
+      properties:
+        progress: { $ref: "#/components/schemas/FeedbackProgress" }
+        page: { type: string }
+        appVersion: { type: string }
+        workflow:
+          type: object
+          additionalProperties: false
+          required: [id, name]
+          properties:
+            id: { type: integer, minimum: 1 }
+            name: { type: string }
+        sender:
+          type: object
+          additionalProperties: false
+          required: [name, email]
+          properties:
+            name: { type: string }
+            email: { type: string }
+        closable: { type: boolean }
+    ManagedFeedbackEnvelope:
+      type: object
+      additionalProperties: false
+      required: [success, data]
+      properties:
+        success: { type: boolean, const: true }
+        data: { $ref: "#/components/schemas/ManagedFeedback" }
+    ManagedFeedbackListEnvelope:
+      type: object
+      additionalProperties: false
+      required: [success, data]
+      properties:
+        success: { type: boolean, const: true }
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/ManagedFeedback" }
+    FeedbackUpdate:
+      type: object
+      required: [closeReason]
+      properties:
+        closeReason:
+          description: Chuỗi từ 1 đến 300 ký tự sau khi cắt khoảng trắng là đóng, null là mở lại
+          type: [string, "null"]
     Roadmap:
       type: object
       additionalProperties: false
-      required: [updatedAt, phases, completed, feedback]
+      required: [updatedAt, phases, completed, closed, feedback]
       properties:
         updatedAt: { type: [string, "null"], format: date-time, description: "Lần đọc GitHub thành công gần nhất" }
         phases:
@@ -589,6 +692,7 @@ components:
               key: { $ref: "#/components/schemas/PhaseKey" }
               count: { type: integer, minimum: 0 }
         completed: { type: integer, minimum: 0 }
+        closed: { type: integer, minimum: 0 }
         feedback:
           type: array
           items: { $ref: "#/components/schemas/FeedbackProgress" }

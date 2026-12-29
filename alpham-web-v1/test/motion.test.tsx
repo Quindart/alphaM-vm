@@ -12,9 +12,10 @@ const KEYS: PhaseKey[] = ['received', 'notified', 'fix', 'checks', 'review', 'de
 const item = (id: number, currentPhase: PhaseKey | null, status: PhaseProgress['status'] = 'running'): FeedbackProgress => ({
   id: `FB-${id}`, message: `Góp ý ${id}`, createdAt: '2026-12-27T00:00:00Z', prUrl: null, currentPhase,
   phases: KEYS.map((key) => ({ key, status: key === currentPhase ? status : currentPhase ? 'waiting' : 'done', at: null })),
+  closure: null,
 });
 const roadmap = (...feedback: FeedbackProgress[]): Roadmap => ({
-  updatedAt: null, feedback, completed: feedback.filter(({ currentPhase }) => currentPhase === null).length,
+  updatedAt: null, feedback, closed: 0, completed: feedback.filter(({ currentPhase }) => currentPhase === null).length,
   phases: KEYS.map((key) => ({ key, count: feedback.filter(({ currentPhase }) => currentPhase === key).length })),
 });
 
@@ -41,6 +42,11 @@ test('biết góp ý nào vừa chuyển bước, bỏ qua lần tải đầu, g
   expect(movedFeedback(before, after)).toEqual([{ id: 'FB-1', from: 'fix', to: 'checks' }]);
   expect(movedFeedback(null, after)).toEqual([]);
   expect(movedFeedback(after, after)).toEqual([]);
+});
+
+test('góp ý đã đóng không chạy chấm chuyển bước', () => {
+  const closedItem = { ...item(1, 'review', 'stopped'), closure: { at: '2026-12-27T00:00:00Z', reason: 'Trùng' } };
+  expect(movedFeedback(roadmap(item(1, 'fix')), roadmap(closedItem))).toEqual([]);
 });
 
 const draw = (data: Roadmap | null) => <WorkflowCanvas workflowId={1} roadmap={data} selected={null} run={null} onSelect={() => {}} />;

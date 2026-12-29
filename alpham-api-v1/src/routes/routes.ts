@@ -52,7 +52,9 @@ export function createRoutes({ configs, isAdmin, publicBaseUrl, hermesToken, dep
   router.get('/api/v1/workflows/:id/roadmap', signedIn, workflow.roadmap);
   router.get('/api/v1/workflows/:id/phases/:phase/settings', signedIn, admin, workflow.settings);
 
+  router.get('/api/v1/feedback', signedIn, admin, feedback.list);
   router.post('/api/v1/feedback', signedIn, feedbackLimit(), feedback.send);
+  router.patch('/api/v1/feedback/:feedbackId', signedIn, admin, feedback.update);
 
   router.get('/api/v1/users', signedIn, admin, users.list);
   router.patch('/api/v1/users/:id', signedIn, admin, users.update);

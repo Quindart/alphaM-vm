@@ -16,8 +16,10 @@ interface Props {
 export function FeedbackList({ roadmap, error, isAdmin, selectedId, onSelect }: Props) {
   const { added, justDone } = useListChanges(roadmap);
   const isActive = ({ id, currentPhase }: FeedbackProgress) => currentPhase !== null || justDone.has(id);
-  const active = roadmap?.feedback.filter(isActive) ?? [];
-  const finished = roadmap?.feedback.filter((item) => !isActive(item)) ?? [];
+  const open = roadmap?.feedback.filter(({ closure }) => !closure) ?? [];
+  const closed = roadmap?.feedback.filter(({ closure }) => closure) ?? [];
+  const active = open.filter(isActive);
+  const finished = open.filter((item) => !isActive(item));
 
   return (
     <section className="list" aria-label="Góp ý đang xử lý">
@@ -39,6 +41,13 @@ export function FeedbackList({ roadmap, error, isAdmin, selectedId, onSelect }: 
       {roadmap && roadmap.completed > 0 && (
         <Disclosure title={`Đã hoàn thành (${roadmap.completed})`}>
           {finished.map((item) => (
+            <FeedbackRow key={item.id} item={item} isAdmin={isAdmin} selected={selectedId === item.id} onSelect={() => onSelect(item.id)} />
+          ))}
+        </Disclosure>
+      )}
+      {roadmap && roadmap.closed > 0 && (
+        <Disclosure title={`Đã đóng (${roadmap.closed})`}>
+          {closed.map((item) => (
             <FeedbackRow key={item.id} item={item} isAdmin={isAdmin} selected={selectedId === item.id} onSelect={() => onSelect(item.id)} />
           ))}
         </Disclosure>

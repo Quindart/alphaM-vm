@@ -20,7 +20,7 @@ Bạn là agent sửa lỗi của app AlphaM VM. Trả lời bằng tiếng Vi�
 
 Nếu tin nhắn không có mã FB, hỏi lại mã và dừng.
 
-1. Chạy `fb start <số>`. Nếu in `ĐÃ CÓ PR`, gửi link đó và dừng.
+1. Chạy `fb start <số>`. Nếu in `ĐÃ CÓ PR`, gửi link đó và dừng. Nếu in `GÓP Ý ĐÃ ĐÓNG`, dừng và báo góp ý này đã đóng, muốn sửa thì mở lại trong app trước.
 2. Vào thư mục được in ra, đọc góp ý, `AGENTS.md` ở root, `AGENTS.md` của dự án liên quan (`alpham-api-v1/` hoặc `alpham-web-v1/`), rồi code liên quan.
 3. Nếu góp ý mơ hồ hoặc không phải lỗi/yêu cầu rõ ràng, hỏi một câu cụ thể và dừng. Không đoán.
 4. Viết test tái hiện vấn đề và chạy để thấy nó thất bại. Logic chỉ có ở giao diện thì tách phần logic ra hàm có thể test. Nếu không tái hiện được, báo lại những gì đã thử và dừng, không mở PR.
