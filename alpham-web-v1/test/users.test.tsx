@@ -23,6 +23,7 @@ const account = (id: number, name: string, email: string, more: Partial<UserAcco
 });
 
 beforeEach(() => {
+  history.replaceState(null, '', '/');
   localStorage.clear();
   isAdmin = true;
   users = [account(2, 'Bình', 'binh@example.com', { feedbackCount: 2 }), account(1, 'An', 'an@example.com', { isAdmin: true })];
@@ -66,8 +67,8 @@ async function open() {
 
 async function openUsers() {
   const user = await open();
-  await user.click(screen.getByRole('button', { name: 'Quản lý người dùng' }));
-  const panel = within(screen.getByRole('dialog', { name: 'Quản lý người dùng' }));
+  await user.click(within(screen.getByRole('navigation', { name: 'Trang' })).getByRole('link', { name: 'Người dùng' }));
+  const panel = within(screen.getByRole('main'));
   return { user, panel };
 }
 
@@ -92,7 +93,11 @@ test('admin mở danh sách và thấy từng người, admin không có nút kh
 test('người thường không có lối vào quản lý người dùng', async () => {
   isAdmin = false;
   await open();
-  expect(screen.queryByRole('button', { name: 'Quản lý người dùng' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Người dùng' })).toBeNull();
+  cleanup();
+  history.replaceState(null, '', '/users');
+  render(<App />);
+  expect(await screen.findByRole('heading', { name: /Không tìm thấy/ })).toBeTruthy();
 });
 
 test('huỷ câu hỏi xác nhận thì không gửi gì', async () => {
@@ -145,10 +150,10 @@ test('danh sách có trạng thái đang tải, trống và lỗi', async () => 
   expect(first.panel.getByRole('status').textContent).toBe('Đang tải…');
   release();
   expect(await first.panel.findByText('Chưa có ai đăng nhập.')).toBeTruthy();
-  await first.user.click(first.panel.getByRole('button', { name: 'Đóng' }));
+  await first.user.click(screen.getByRole('link', { name: 'Góp ý' }));
   readFailure = errorJson('INTERNAL_SERVER_ERROR', 'Lỗi máy chủ', 500);
-  await first.user.click(screen.getByRole('button', { name: 'Quản lý người dùng' }));
-  const panel = within(screen.getByRole('dialog', { name: 'Quản lý người dùng' }));
+  await first.user.click(screen.getByRole('link', { name: 'Người dùng' }));
+  const panel = within(screen.getByRole('main'));
   expect((await panel.findByRole('alert')).textContent).toBe('Lỗi máy chủ');
   expect(panel.queryByRole('status')).toBeNull();
 });

@@ -6,12 +6,11 @@ import { FeedbackForm } from '@/features/send-feedback';
 import { AccountMenu } from '@/features/sign-out';
 import { messageOf } from '@/shared/api';
 import { isMotionOff, useLeaveGuard, usePolling } from '@/shared/lib';
-import { Dialog, Icon, IconButton, Link, tip } from '@/shared/ui';
+import { Dialog, Icon, Link, tip } from '@/shared/ui';
 import { FeedbackList } from '@/widgets/feedback-list';
 import { FeedbackRun } from '@/widgets/feedback-run';
 import { PageHeader } from '@/widgets/page-header';
 import { PhaseDetails } from '@/widgets/phase-details';
-import { UserList } from '@/widgets/user-list';
 import { WorkflowCanvas } from '@/widgets/workflow-canvas';
 import { WorkflowGuide } from '@/widgets/workflow-guide';
 import { WorkflowTabs } from '@/widgets/workflow-tabs';
@@ -84,9 +83,6 @@ export function HomePage({ user, chosenId, onChoose, onSignedOut }: Props) {
             <Icon name="settings" />
           </Link>
         )}
-        {user.isAdmin && (
-          <IconButton icon="people" label="Quản lý người dùng" hint="Xem người đã đăng nhập, khoá hoặc mở khoá tài khoản" side="left" onClick={() => open('users')} />
-        )}
         <AccountMenu email={user.email} onSignedOut={onSignedOut} />
       </PageHeader>
       <main>
@@ -118,11 +114,6 @@ export function HomePage({ user, chosenId, onChoose, onSignedOut }: Props) {
       {dialog === 'guide' && (
         <Dialog title="Hướng dẫn sử dụng workflow" onClose={() => setDialog(null)}>
           <WorkflowGuide isAdmin={user.isAdmin} />
-        </Dialog>
-      )}
-      {dialog === 'users' && (
-        <Dialog title="Quản lý người dùng" onClose={() => setDialog(null)}>
-          <UserList />
         </Dialog>
       )}
       {dialog === 'feedback' && (
