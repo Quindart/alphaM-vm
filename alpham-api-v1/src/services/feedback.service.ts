@@ -1,11 +1,19 @@
 import type { Schemas } from '../api.ts';
-import { invalidRequest, notFound } from '../errors.ts';
+import { AppError, invalidRequest, notFound } from '../errors.ts';
 import { transaction, type Db } from '../models/db.ts';
-import { countFeedback, findFeedback, insertFeedback, markFeedbackDone, type FeedbackInput } from '../models/feedback.model.ts';
+import {
+  closeFeedback,
+  countFeedback,
+  findFeedback,
+  insertFeedback,
+  markFeedbackDone,
+  reopenFeedback,
+  type FeedbackInput,
+} from '../models/feedback.model.ts';
 import { enqueue } from '../models/outbox.model.ts';
-import { failMergedReleases, markDeployed } from '../models/progress.model.ts';
+import { failMergedReleases, findManaged, findManagedOf, markDeployed, saveProgress, type ManagedState } from '../models/progress.model.ts';
 import { escapeSlack, formatId, releaseFailedText } from './feedback-text.ts';
-import { startFix } from './progress.service.ts';
+import { isClosable, startFix, toProgress } from './progress.service.ts';
 import type { WorkflowConfigService } from './workflow-config.service.ts';
 
 /** Dạng trả cho Hermes: cố ý không có thông tin tài khoản. */
@@ -57,6 +65,39 @@ export function reportFailedDeploy(db: Db, failedVersion: string, runningVersion
   });
 }
 
+const toManaged = (state: ManagedState): Schemas['ManagedFeedback'] => ({
+  progress: toProgress(state),
+  page: state.page,
+  appVersion: state.appVersion,
+  workflow: { id: state.workflowId, name: state.workflowName },
+  sender: { name: state.senderName, email: state.senderEmail },
+  closable: isClosable(state),
+});
+
+function refusal({ status, prState }: ManagedState): string {
+  if (status === 'done') return 'Góp ý đã deploy nên không đóng được';
+  if (prState === 'merged') return 'Bản sửa đã được merge nên không đóng được góp ý';
+  return 'Góp ý đang có bản sửa mở, hãy đóng pull request trước';
+}
+
+export function setClosure(db: Db, id: number, closeReason: string | null, now: number): Schemas['ManagedFeedback'] {
+  return transaction(db, () => {
+    const state = findManagedOf(db, id);
+    if (!state) throw notFound();
+    if ((state.closedAt !== null) === (closeReason !== null)) return toManaged(state);
+    if (closeReason === null) {
+      reopenFeedback(db, id);
+      if (state.prState === null && state.hermesStartedAt !== null) saveProgress(db, id, { ...state, hermesStartedAt: null });
+      enqueue(db, id, `*${formatId(id)}* đã mở lại`, now);
+    } else {
+      if (!isClosable(state)) throw new AppError(409, 'FEEDBACK_IN_PROGRESS', refusal(state));
+      closeFeedback(db, id, closeReason, now);
+      enqueue(db, id, `*${formatId(id)}* đã đóng · lý do: ${escapeSlack(closeReason)}`, now);
+    }
+    return toManaged(findManagedOf(db, id)!);
+  });
+}
+
 export interface FeedbackServiceOptions {
   db: Db;
   workflows: Pick<WorkflowConfigService, 'requireOpen'>;
@@ -68,6 +109,8 @@ export interface FeedbackService {
   checkHealth(): Schemas['Health'];
   send(userId: number, body: unknown): string;
   read(id: number): PublicFeedback;
+  list(): Schemas['ManagedFeedback'][];
+  setClosure(id: number, closeReason: string | null): Schemas['ManagedFeedback'];
   startFix(id: number): void;
   completeRelease(): string[];
   reportFailedDeploy(version: string): void;
@@ -91,6 +134,9 @@ export function createFeedbackService({ db, workflows, release, now }: FeedbackS
       if (!feedback) throw notFound();
       return feedback;
     },
+
+    list: () => findManaged(db).map(toManaged),
+    setClosure: (id, closeReason) => setClosure(db, id, closeReason, now()),
 
     startFix(id) {
       if (!startFix(db, id, now())) throw notFound();

@@ -24,16 +24,36 @@ export interface FeedbackState extends Progress {
   firstSentAt: number | null;
   lastSentAt: number | null;
   unsent: number;
+  closedAt: number | null;
+  closeReason: string | null;
 }
 
-const SELECT = `SELECT f.id, f.message, f.created_at AS createdAt, f.status,
+export interface ManagedState extends FeedbackState {
+  page: string;
+  appVersion: string;
+  workflowId: number;
+  workflowName: string;
+  senderName: string;
+  senderEmail: string;
+}
+
+const COLUMNS = `f.id, f.message, f.created_at AS createdAt, f.status, f.closed_at AS closedAt, f.close_reason AS closeReason,
     (SELECT min(sent_at) FROM outbox WHERE feedback_id = f.id) AS firstSentAt,
     (SELECT max(sent_at) FROM outbox WHERE feedback_id = f.id) AS lastSentAt,
     (SELECT count(*) FROM outbox WHERE feedback_id = f.id AND sent_at IS NULL) AS unsent,
     p.hermes_started_at AS hermesStartedAt, p.pr_number AS prNumber, p.pr_url AS prUrl, p.pr_state AS prState,
     p.pr_opened_at AS prOpenedAt, p.pr_closed_at AS prClosedAt, p.ci, p.ci_at AS ciAt,
-    p.release, p.release_at AS releaseAt, p.deployed_at AS deployedAt
-  FROM feedback f LEFT JOIN feedback_progress p ON p.feedback_id = f.id`;
+    p.release, p.release_at AS releaseAt, p.deployed_at AS deployedAt`;
+
+const FROM = 'FROM feedback f LEFT JOIN feedback_progress p ON p.feedback_id = f.id';
+
+const SELECT = `SELECT ${COLUMNS} ${FROM}`;
+
+const SELECT_MANAGED = `SELECT ${COLUMNS}, f.page, f.app_version AS appVersion, w.id AS workflowId, w.name AS workflowName,
+    u.name AS senderName, u.email AS senderEmail
+  ${FROM}
+  JOIN users u ON u.id = f.user_id
+  JOIN workflows w ON w.id = coalesce(f.workflow_id, ${DEFAULT_WORKFLOW_ID})`;
 
 export function findProgress(db: Db, workflowId = DEFAULT_WORKFLOW_ID, userId?: number): FeedbackState[] {
   const where = `${SELECT} WHERE coalesce(f.workflow_id, ${DEFAULT_WORKFLOW_ID}) = ?`;
@@ -46,6 +66,14 @@ export function findProgress(db: Db, workflowId = DEFAULT_WORKFLOW_ID, userId?: 
 
 export function findProgressOf(db: Db, id: number): FeedbackState | undefined {
   return db.prepare(`${SELECT} WHERE f.id = ?`).get(id) as unknown as FeedbackState | undefined;
+}
+
+export function findManaged(db: Db): ManagedState[] {
+  return db.prepare(`${SELECT_MANAGED} ORDER BY f.id DESC`).all() as unknown as ManagedState[];
+}
+
+export function findManagedOf(db: Db, id: number): ManagedState | undefined {
+  return db.prepare(`${SELECT_MANAGED} WHERE f.id = ?`).get(id) as unknown as ManagedState | undefined;
 }
 
 export function saveProgress(db: Db, id: number, progress: Progress): void {

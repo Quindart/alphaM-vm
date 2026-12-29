@@ -5,6 +5,7 @@ const KEYS: PhaseKey[] = ['received', 'notified', 'fix', 'checks', 'review', 'de
 const item = (currentPhase: PhaseKey | null, status: PhaseProgress['status'] = 'done'): FeedbackProgress => ({
   id: 'FB-1', message: 'x', createdAt: '2026-12-27T00:00:00Z', prUrl: 'https://github.com/o/r/pull/7', currentPhase,
   phases: KEYS.map((key) => ({ key, status: key === currentPhase ? status : 'waiting', at: null })),
+  closure: null,
 });
 
 test.each([

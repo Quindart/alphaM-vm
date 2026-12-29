@@ -33,7 +33,15 @@ export function findFeedback(db: Db, id: number): FeedbackRecord | undefined {
 }
 
 export function markFeedbackDone(db: Db, id: number): boolean {
-  return db.prepare("UPDATE feedback SET status = 'done' WHERE id = ? AND status <> 'done'").run(id).changes > 0;
+  return db.prepare("UPDATE feedback SET status = 'done', closed_at = NULL, close_reason = NULL WHERE id = ? AND status <> 'done'").run(id).changes > 0;
+}
+
+export function closeFeedback(db: Db, id: number, reason: string, now: number): void {
+  db.prepare('UPDATE feedback SET closed_at = ?, close_reason = ? WHERE id = ?').run(now, reason, id);
+}
+
+export function reopenFeedback(db: Db, id: number): void {
+  db.prepare('UPDATE feedback SET closed_at = NULL, close_reason = NULL WHERE id = ?').run(id);
 }
 
 export function countFeedback(db: Db): number {

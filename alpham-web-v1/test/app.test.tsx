@@ -38,14 +38,17 @@ beforeEach(() => {
     updatedAt: AT,
     phases: KEYS.map((key) => ({ key, count: key === 'checks' ? 1 : 0 })),
     completed: 3,
+    closed: 0,
     feedback: [
       {
         id: 'FB-2', message: 'Nút hỏng ở trang chủ', createdAt: AT, prUrl: 'https://github.com/o/r/pull/7',
         currentPhase: 'checks', phases: phases('done', 'done', 'done', 'failed'),
+        closure: null,
       },
       {
         id: 'FB-1', message: 'Chữ quá nhỏ', createdAt: AT, prUrl: null, currentPhase: null,
         phases: phases('done', 'done', 'done', 'done', 'done', 'done', 'done'),
+        closure: null,
       },
     ],
   };
@@ -304,7 +307,7 @@ test('admin sao chép lệnh cho Hermes khi góp ý đang chờ', async () => {
 });
 
 test('chưa có góp ý', async () => {
-  workflow = { updatedAt: null, phases: KEYS.map((key) => ({ key, count: 0 })), completed: 0, feedback: [] };
+  workflow = { updatedAt: null, phases: KEYS.map((key) => ({ key, count: 0 })), completed: 0, closed: 0, feedback: [] };
   render(<App />);
   expect(await screen.findByText(/Chưa có góp ý nào đang xử lý/)).toBeTruthy();
   expect(nodes()).toHaveLength(7);

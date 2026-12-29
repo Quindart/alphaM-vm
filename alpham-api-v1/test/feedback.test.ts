@@ -37,6 +37,8 @@ test('nâng cấp database cũ: xoá bảng todos, giữ nguyên tài khoản v�
       CONSTRAINT todos_user_id_fkey FOREIGN KEY (user_id) REFERENCES users(id));
     CREATE INDEX todos_user_id_idx ON todos (user_id);
     ALTER TABLE users DROP COLUMN blocked_at;
+    ALTER TABLE feedback DROP COLUMN closed_at;
+    ALTER TABLE feedback DROP COLUMN close_reason;
     INSERT INTO todos (user_id, title) VALUES (1, 'Mua sữa');
     PRAGMA user_version = 3;`);
   old.close();

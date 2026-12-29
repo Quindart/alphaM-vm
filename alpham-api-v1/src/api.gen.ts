@@ -97,7 +97,8 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** Admin xem mọi góp ý của mọi workflow, mới nhất đứng đầu. Người khác nhận 404. */
+        get: operations["listFeedback"];
         put?: never;
         /** Gửi góp ý. Tối đa 5 lần mỗi phút cho mỗi tài khoản. */
         post: operations["sendFeedback"];
@@ -105,6 +106,25 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/feedback/{feedbackId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                feedbackId: components["schemas"]["FeedbackId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Đóng kèm lý do hoặc mở lại một góp ý. Lặp lại thì không đổi gì. */
+        patch: operations["updateFeedback"];
         trace?: never;
     };
     "/api/v1/workflows": {
@@ -418,6 +438,41 @@ export interface components {
             /** @description null khi đã xong cả 7 phase */
             currentPhase: components["schemas"]["PhaseKey"] | null;
             phases: components["schemas"]["PhaseProgress"][];
+            /** @description null khi góp ý đang mở */
+            closure: components["schemas"]["FeedbackClosure"] | null;
+        };
+        FeedbackClosure: {
+            /** Format: date-time */
+            at: string;
+            reason: string;
+        };
+        ManagedFeedback: {
+            progress: components["schemas"]["FeedbackProgress"];
+            page: string;
+            appVersion: string;
+            workflow: {
+                id: number;
+                name: string;
+            };
+            sender: {
+                name: string;
+                email: string;
+            };
+            closable: boolean;
+        };
+        ManagedFeedbackEnvelope: {
+            /** @constant */
+            success: true;
+            data: components["schemas"]["ManagedFeedback"];
+        };
+        ManagedFeedbackListEnvelope: {
+            /** @constant */
+            success: true;
+            data: components["schemas"]["ManagedFeedback"][];
+        };
+        FeedbackUpdate: {
+            /** @description Chuỗi từ 1 đến 300 ký tự sau khi cắt khoảng trắng là đóng, null là mở lại */
+            closeReason: string | null;
         };
         Roadmap: {
             /**
@@ -430,6 +485,7 @@ export interface components {
                 count: number;
             }[];
             completed: number;
+            closed: number;
             feedback: components["schemas"]["FeedbackProgress"][];
         };
         RoadmapEnvelope: {
@@ -775,6 +831,29 @@ export interface operations {
             500: components["responses"]["ServerError"];
         };
     };
+    listFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Danh sách góp ý */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedFeedbackListEnvelope"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            404: components["responses"]["NotFound"];
+            500: components["responses"]["ServerError"];
+        };
+    };
     sendFeedback: {
         parameters: {
             query?: never;
@@ -802,6 +881,39 @@ export interface operations {
             403: components["responses"]["BadOrigin"];
             413: components["responses"]["TooLarge"];
             429: components["responses"]["RateLimited"];
+            500: components["responses"]["ServerError"];
+        };
+    };
+    updateFeedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                feedbackId: components["schemas"]["FeedbackId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeedbackUpdate"];
+            };
+        };
+        responses: {
+            /** @description Góp ý sau khi sửa */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedFeedbackEnvelope"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["BadOrigin"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            413: components["responses"]["TooLarge"];
             500: components["responses"]["ServerError"];
         };
     };
@@ -1066,6 +1178,7 @@ export interface operations {
             };
             401: components["responses"]["InternalError"];
             404: components["responses"]["InternalError"];
+            409: components["responses"]["InternalError"];
             500: components["responses"]["InternalError"];
         };
     };

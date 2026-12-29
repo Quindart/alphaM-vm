@@ -1,5 +1,7 @@
 import type { Schemas } from '../api.ts';
+import { AppError } from '../errors.ts';
 import { transaction, type Db } from '../models/db.ts';
+import { reopenFeedback } from '../models/feedback.model.ts';
 import { enqueue } from '../models/outbox.model.ts';
 import { findProgressOf, saveProgress, type FeedbackState, type Progress } from '../models/progress.model.ts';
 import { formatId, releaseFailedText } from './feedback-text.ts';
@@ -63,10 +65,27 @@ export function currentPhase(phases: Phase[]): PhaseKey | null {
   return phases[index]?.key ?? null;
 }
 
+export function toProgress(state: FeedbackState): Schemas['FeedbackProgress'] {
+  const phases = phasesOf(state);
+  return {
+    id: formatId(state.id),
+    message: state.message,
+    createdAt: new Date(state.createdAt).toISOString(),
+    prUrl: state.prUrl,
+    currentPhase: currentPhase(phases),
+    phases,
+    closure: state.closedAt === null ? null : { at: new Date(state.closedAt).toISOString(), reason: state.closeReason! },
+  };
+}
+
+export const isClosable = ({ closedAt, status, prState }: Pick<FeedbackState, 'closedAt' | 'status' | 'prState'>): boolean =>
+  closedAt === null && status !== 'done' && (prState === null || prState === 'closed');
+
 export function startFix(db: Db, id: number, now: number): boolean {
   return transaction(db, () => {
     const state = findProgressOf(db, id);
     if (!state) return false;
+    if (state.closedAt !== null) throw new AppError(409, 'FEEDBACK_CLOSED', 'Góp ý đã đóng, mở lại trong app trước khi sửa');
     if (state.hermesStartedAt === null && state.status !== 'done') {
       saveProgress(db, id, { ...state, hermesStartedAt: now });
       enqueue(db, id, `*${formatId(id)}* · Hermes bắt đầu sửa`, now);
@@ -121,6 +140,7 @@ export function applyPull(db: Db, snapshot: Pull, now: number): void {
     const pull: Pull = merged ? { ...snapshot, state: 'merged', ci: previous.ci } : snapshot;
     const next = nextProgress(previous, pull, now);
     saveProgress(db, snapshot.feedbackId, next);
+    if (next.prState !== 'closed') reopenFeedback(db, snapshot.feedbackId);
     for (const text of milestones(snapshot.feedbackId, previous, next)) enqueue(db, snapshot.feedbackId, text, now);
   });
 }
