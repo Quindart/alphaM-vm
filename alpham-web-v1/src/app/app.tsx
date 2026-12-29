@@ -3,6 +3,7 @@ import { getCurrentUser, type User } from '@/entities/session';
 import { HomePage } from '@/pages/home';
 import { LoginPage } from '@/pages/login';
 import { NotFoundPage } from '@/pages/not-found';
+import { UsersPage } from '@/pages/users';
 import { EditWorkflowPage, NewWorkflowPage, WorkflowsPage } from '@/pages/workflows';
 import { messageOf, setUnauthenticatedHandler } from '@/shared/api';
 import { usePath } from '@/shared/lib';
@@ -56,6 +57,7 @@ export function App() {
   function pageOf(route: Route) {
     if (route.name === 'home') return <HomePage {...session} chosenId={chosenId} onChoose={setChosenId} />;
     if (route.name === 'not-found' || !user.isAdmin) return <NotFoundPage />;
+    if (route.name === 'users') return <UsersPage {...session} />;
     if (route.name === 'workflows') return <WorkflowsPage {...session} onChoose={setChosenId} />;
     if (route.name === 'workflow-new') return <NewWorkflowPage {...session} onChoose={setChosenId} />;
     return <EditWorkflowPage key={route.id} {...session} id={route.id} notFound={<NotFoundPage />} />;

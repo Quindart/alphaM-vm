@@ -7,6 +7,7 @@ interface Props {
 const PAGES: { href: string; icon: IconName; label: string }[] = [
   { href: '/', icon: 'message', label: 'Góp ý' },
   { href: '/workflows', icon: 'grid', label: 'Workflow' },
+  { href: '/users', icon: 'people', label: 'Người dùng' },
 ];
 
 export function AppSidebar({ path }: Props) {

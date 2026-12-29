@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { parseRoute } from '@/app/route.ts';
 
 test('đường dẫn đúng đổi thành route, chấp nhận dấu gạch chéo cuối', () => {
-  expect(['/', '/workflows', '/workflows/', '/workflows/new', '/workflows/new/', '/workflows/2', '/workflows/12/'].map(parseRoute)).toEqual([
+  expect(['/', '/workflows', '/workflows/', '/workflows/new', '/workflows/new/', '/workflows/2', '/workflows/12/', '/users', '/users/'].map(parseRoute)).toEqual([
     { name: 'home' },
     { name: 'workflows' },
     { name: 'workflows' },
@@ -10,6 +10,8 @@ test('đường dẫn đúng đổi thành route, chấp nhận dấu gạch ch�
     { name: 'workflow-new' },
     { name: 'workflow', id: 2 },
     { name: 'workflow', id: 12 },
+    { name: 'users' },
+    { name: 'users' },
   ]);
 });
 
