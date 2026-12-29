@@ -15,6 +15,7 @@ import { UserList } from '@/widgets/user-list';
 import { WorkflowCanvas } from '@/widgets/workflow-canvas';
 import { WorkflowGuide } from '@/widgets/workflow-guide';
 import { WorkflowTabs } from '@/widgets/workflow-tabs';
+import { isWelcomed, markWelcomed } from '../model/welcome.ts';
 
 interface Props {
   user: User;
@@ -23,14 +24,14 @@ interface Props {
   onSignedOut(): void;
 }
 
-type OpenDialog = 'feedback' | 'guide' | 'users' | null;
+type OpenDialog = 'feedback' | 'guide' | 'users' | 'welcome' | null;
 
 export function HomePage({ user, chosenId, onChoose, onSignedOut }: Props) {
   const [version, setVersion] = useState(0);
   const { data: workflows, error } = usePolling(listWorkflows, messageOf, version);
   const selected = workflows?.find(({ id }) => id === chosenId) ?? workflows?.[0];
   const [phase, setPhase] = useState<PhaseKey | null>(null);
-  const [dialog, setDialog] = useState<OpenDialog>(null);
+  const [dialog, setDialog] = useState<OpenDialog>(() => (isWelcomed(user.id) ? null : 'welcome'));
   const [notice, setNotice] = useState('');
   const details = useLeaveGuard();
   const form = useLeaveGuard();
@@ -47,6 +48,11 @@ export function HomePage({ user, chosenId, onChoose, onSignedOut }: Props) {
   function open(next: OpenDialog) {
     setNotice('');
     setDialog(next);
+  }
+
+  function closeWelcome() {
+    markWelcomed(user.id);
+    setDialog(null);
   }
 
   function finish(id: number | undefined) {
@@ -101,6 +107,14 @@ export function HomePage({ user, chosenId, onChoose, onSignedOut }: Props) {
           <p className={error ? 'notice error' : 'notice'} role={error ? 'alert' : 'status'}>{error || 'Đang tải…'}</p>
         )}
       </main>
+      {dialog === 'welcome' && (
+        <Dialog title={`Xin chào ${user.name}`} onClose={closeWelcome}>
+          <p>Chào mừng bạn đến với AlphaM. Bạn có thể gửi góp ý và theo dõi tiến độ xử lý ngay tại đây.</p>
+          <button type="button" className="btn primary" onClick={closeWelcome}>
+            Bắt đầu
+          </button>
+        </Dialog>
+      )}
       {dialog === 'guide' && (
         <Dialog title="Hướng dẫn sử dụng workflow" onClose={() => setDialog(null)}>
           <WorkflowGuide isAdmin={user.isAdmin} />

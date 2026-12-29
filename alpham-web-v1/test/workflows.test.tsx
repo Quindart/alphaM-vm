@@ -29,6 +29,7 @@ const workflow = (id: number, name: string, more: Partial<Workflow> = {}): Workf
 
 beforeEach(() => {
   localStorage.clear();
+  localStorage.setItem('alpham:welcomed:1', '1');
   history.replaceState(null, '', '/');
   isAdmin = true;
   workflows = [workflow(1, 'Góp ý chung'), workflow(2, 'Ý tưởng')];
