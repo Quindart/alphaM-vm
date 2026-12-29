@@ -44,6 +44,11 @@ test('biết góp ý nào vừa chuyển bước, bỏ qua lần tải đầu, g
   expect(movedFeedback(after, after)).toEqual([]);
 });
 
+test('góp ý đã đóng không chạy chấm chuyển bước', () => {
+  const closedItem = { ...item(1, 'review', 'stopped'), closure: { at: '2026-12-27T00:00:00Z', reason: 'Trùng' } };
+  expect(movedFeedback(roadmap(item(1, 'fix')), roadmap(closedItem))).toEqual([]);
+});
+
 const draw = (data: Roadmap | null) => <WorkflowCanvas workflowId={1} roadmap={data} selected={null} run={null} onSelect={() => {}} />;
 const card = (name: string) => screen.getByRole('group', { name }).querySelector<HTMLElement>('.node-card')!;
 

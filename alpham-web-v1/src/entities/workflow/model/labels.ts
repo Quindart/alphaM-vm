@@ -127,6 +127,7 @@ const NEEDS_PERSON: Partial<Record<PhaseKey, Status>> = { fix: 'waiting', review
 const toneOf = (key: PhaseKey, status: Status): Tone => (NEEDS_PERSON[key] === status ? 'needs' : status);
 
 export function feedbackStatus(item: FeedbackProgress): { text: string; tone: Tone } {
+  if (item.closure) return { text: 'Đã đóng', tone: 'stopped' };
   if (item.currentPhase === null) return { text: 'Hoàn thành', tone: 'done' };
   const status = statusAt(item, item.currentPhase);
   return { text: FEEDBACK_TEXTS[item.currentPhase][status] ?? STATUS_NAMES[status], tone: toneOf(item.currentPhase, status) };
@@ -137,6 +138,7 @@ export type FeedbackAction = { kind: 'link'; label: string; href: string } | { k
 export function feedbackGuide(item: FeedbackProgress, isAdmin: boolean): { text: string; action?: FeedbackAction } {
   const link = (label: string, path = ''): { action?: FeedbackAction } =>
     item.prUrl ? { action: { kind: 'link', label, href: item.prUrl + path } } : {};
+  if (item.closure) return { text: `Góp ý đã đóng: ${item.closure.reason}` };
   if (item.currentPhase === null) return { text: 'Góp ý đã được sửa và app đang chạy bản mới.', ...link('Xem bản sửa') };
   const status = statusAt(item, item.currentPhase);
   switch (item.currentPhase) {
@@ -197,7 +199,7 @@ export interface PhaseActivity {
 
 export function phaseActivity(key: PhaseKey, count: number, feedback: FeedbackProgress[]): PhaseActivity | null {
   if (count === 0) return null;
-  const statuses = feedback.filter((item) => item.currentPhase === key).map((item) => statusAt(item, key));
+  const statuses = feedback.filter((item) => !item.closure && item.currentPhase === key).map((item) => statusAt(item, key));
   const failed = statuses.includes('failed');
   const needs = statuses.some((status) => toneOf(key, status) === 'needs');
   const running = statuses.some((status) => toneOf(key, status) === 'running');
