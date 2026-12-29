@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { listFeedback, type ManagedFeedback } from '@/entities/feedback';
 import { feedbackGuide, feedbackStatus, type Tone } from '@/entities/workflow';
 import { FeedbackActionButton } from '@/features/act-on-feedback';
-import { CloseFeedbackButton } from '@/features/close-feedback';
+import { CloseFeedbackDialog, ReopenFeedbackButton } from '@/features/close-feedback';
 import { messageOf } from '@/shared/api';
 import { formatAgo, formatTime, usePolling } from '@/shared/lib';
+import { tip } from '@/shared/ui';
 
 interface StatusGroup {
   value: string;
@@ -36,6 +37,7 @@ export function FeedbackTable() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
   const [workflowId, setWorkflowId] = useState('all');
+  const [closingId, setClosingId] = useState<string | null>(null);
   const refresh = () => setVersion((count) => count + 1);
 
   const workflows = [...new Map(items?.map(({ workflow }) => [workflow.id, workflow])).values()].sort((a, b) => a.id - b.id);
@@ -80,14 +82,30 @@ export function FeedbackTable() {
       {items && items.length > 0 && shown.length === 0 && <p className="empty">Không có góp ý nào khớp bộ lọc.</p>}
       <ul className="feedback">
         {shown.map((item) => (
-          <FeedbackItem key={item.progress.id} item={item} onChanged={refresh} />
+          <FeedbackItem key={item.progress.id} item={item} onClose={() => setClosingId(item.progress.id)} onReopened={refresh} />
         ))}
       </ul>
+      {closingId && (
+        <CloseFeedbackDialog
+          id={closingId}
+          onCancel={() => setClosingId(null)}
+          onClosed={() => {
+            setClosingId(null);
+            refresh();
+          }}
+        />
+      )}
     </>
   );
 }
 
-function FeedbackItem({ item, onChanged }: { item: ManagedFeedback; onChanged(): void }) {
+interface ItemProps {
+  item: ManagedFeedback;
+  onClose(): void;
+  onReopened(): void;
+}
+
+function FeedbackItem({ item, onClose, onReopened }: ItemProps) {
   const { progress, sender, workflow } = item;
   const { text, tone } = feedbackStatus(progress);
   const { action } = feedbackGuide(progress, true);
@@ -112,7 +130,12 @@ function FeedbackItem({ item, onChanged }: { item: ManagedFeedback; onChanged():
       {progress.closure && <p className="feedback-reason">Lý do đóng: {progress.closure.reason}</p>}
       <div className="feedback-actions">
         {action && <FeedbackActionButton key={action.label} action={action} />}
-        <CloseFeedbackButton item={item} onChanged={onChanged} />
+        {item.closable && (
+          <button type="button" className="btn" aria-label={`Đóng ${progress.id}`} onClick={onClose} {...tip('Không làm góp ý này, kèm lý do', 'left')}>
+            Đóng
+          </button>
+        )}
+        {progress.closure && <ReopenFeedbackButton id={progress.id} onReopened={onReopened} />}
       </div>
     </li>
   );

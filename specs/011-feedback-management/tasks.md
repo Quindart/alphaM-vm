@@ -24,4 +24,4 @@
 ## Hoàn thiện
 
 - [x] T013 Cập nhật `docs/rules/architecture.md` (web), `memory/project-context.md`, `README.md` nếu có mục liên quan
-- [ ] T014 Chạy lint, lint:tools, test, build và thử trên trình duyệt với Slack giả, Google giả
+- [X] T014 Chạy lint, lint:tools, test, build và thử trên trình duyệt với Slack giả, Google giả

@@ -1,1 +1,2 @@
-export { CloseFeedbackButton } from './ui/close-feedback-button.tsx';
+export { CloseFeedbackDialog } from './ui/close-feedback-dialog.tsx';
+export { ReopenFeedbackButton } from './ui/reopen-feedback-button.tsx';

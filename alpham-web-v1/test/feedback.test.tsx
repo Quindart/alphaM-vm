@@ -269,6 +269,22 @@ test('bỏ hộp thoại khi đã gõ lý do thì hỏi lại', async () => {
   expect(calls).toEqual([]);
 });
 
+test('góp ý rời bộ lọc sau khi tự tải lại thì lý do đang gõ vẫn còn', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  history.replaceState(null, '', '/feedback');
+  render(<App />);
+  const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+  const panel = within(await screen.findByRole('main'));
+  await panel.findByText('5 góp ý');
+  await user.selectOptions(statusFilter(panel), 'Cần xử lý');
+  await user.click(panel.getByRole('button', { name: 'Đóng FB-5' }));
+  await user.type(screen.getByRole('textbox', { name: 'Lý do đóng' }), 'Trùng');
+  items = items.map((item) => (item.progress.id === 'FB-5' ? { ...item, progress: progress(5, 'Đổi màu nút', 'fix', 'running') } : item));
+  await act(async () => vi.advanceTimersByTime(30_000));
+  expect(await panel.findByText('0 góp ý')).toBeTruthy();
+  expect(screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Lý do đóng' }).value).toBe('Trùng');
+});
+
 test('mở lại gửi ngay, không hỏi', async () => {
   const confirm = vi.spyOn(window, 'confirm');
   const { user, panel } = await openPage();
